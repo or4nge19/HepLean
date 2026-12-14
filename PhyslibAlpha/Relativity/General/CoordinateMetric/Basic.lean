@@ -391,6 +391,13 @@ lemma contract_ginvComp_gComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime 
   rw [C.sum_ginvComp_mul_gComp_eq_mulVec x v ρ, Matrix.mulVec_mulVec,
     C.ginvMatrix_mul_gMatrix hx, Matrix.one_mulVec]
 
+/-- Raising the components of a covector and lowering them again recovers the covector. -/
+lemma contract_gComp_ginvComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+    (hx : x ∈ C.domain) (ρ : Fin 1 ⊕ Fin d) (v : Fin 1 ⊕ Fin d → ℝ) :
+    (∑ l, C.gComp x ρ l * (∑ a, C.ginvComp x l a * v a)) = v ρ := by
+  have h := congrFun (Matrix.mulVec_mulVec v (C.gMatrix x) (C.ginvMatrix x)) ρ
+  rwa [C.gMatrix_mul_ginvMatrix hx, Matrix.one_mulVec] at h
+
 /-- On the regular domain, the inverse metric matrix equals the matrix inverse of `gMatrix`. -/
 lemma ginvMatrix_eq_inv {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} (hx : x ∈ C.domain) :
     C.ginvMatrix x = (C.gMatrix x)⁻¹ :=
@@ -657,22 +664,25 @@ lemma metricForm_isInvertible (hx : x ∈ C.domain) : (C.metricForm x).IsInverti
   exact ⟨(LinearEquiv.ofInjectiveOfFinrankEq (C.metricForm x).toLinearMap hinj
     hrank).toContinuousLinearEquiv, rfl⟩
 
+/-- Pointwise differentiability of the metric is equivalent to that of its components. -/
+lemma differentiableAt_metricForm_iff :
+    DifferentiableAt ℝ C.metricForm x ↔ ∀ i j, DifferentiableAt ℝ (fun y => C.gComp y i j) x := by
+  let e (F : Type) [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] :
+      ((Fin 1 ⊕ Fin d) → F) ≃L[ℝ] (SpaceTime d →L[ℝ] F) :=
+    ((basis.constr ℝ).trans LinearMap.toContinuousLinearMap).toContinuousLinearEquiv
+  exact ((e (SpaceTime d →L[ℝ] ℝ)).comp_differentiableAt_iff
+    (f := fun y i => e ℝ (C.gComp y i))).trans (differentiableAt_pi.trans
+      (forall_congr' fun i => (e ℝ).comp_differentiableAt_iff.trans differentiableAt_pi))
+
 /-- The metric has regularity `Cⁿ` at a point exactly when each component does. -/
 lemma contDiffAt_metricForm_iff {n : WithTop ℕ∞} :
     ContDiffAt ℝ n C.metricForm x ↔ ∀ i j, ContDiffAt ℝ n (fun y => C.gComp y i j) x := by
-  constructor
-  · intro h i j
-    simpa only [C.metricForm_basis] using
-      (h.clm_apply (contDiffAt_const (c := basis i))).clm_apply (contDiffAt_const (c := basis j))
-  · intro h
-    have lift {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-        {f : SpaceTime d → (Fin 1 ⊕ Fin d) → F}
-        (hf : ∀ i, ContDiffAt ℝ n (fun y => f y i) x) :
-        ContDiffAt ℝ n (fun y => LinearMap.toContinuousLinearMap (basis.constr ℝ (f y))) x := by
-      let e : ((Fin 1 ⊕ Fin d) → F) ≃ₗ[ℝ] (SpaceTime d →L[ℝ] F) :=
-        (basis.constr ℝ).trans LinearMap.toContinuousLinearMap
-      exact e.toContinuousLinearEquiv.contDiff.contDiffAt.comp x (contDiffAt_pi.mpr hf)
-    exact lift fun i => lift (h i)
+  let e (F : Type) [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] :
+      ((Fin 1 ⊕ Fin d) → F) ≃L[ℝ] (SpaceTime d →L[ℝ] F) :=
+    ((basis.constr ℝ).trans LinearMap.toContinuousLinearMap).toContinuousLinearEquiv
+  exact ((e (SpaceTime d →L[ℝ] ℝ)).comp_contDiffAt_iff
+    (f := fun y i => e ℝ (C.gComp y i))).trans (contDiffAt_pi.trans
+      (forall_congr' fun i => (e ℝ).comp_contDiffAt_iff.trans contDiffAt_pi))
 
 /-- For fixed vectors, differentiating their pairing differentiates only the metric. -/
 lemma fderiv_metricForm_apply (hg : DifferentiableAt ℝ C.metricForm x) (u v w : SpaceTime d) :
