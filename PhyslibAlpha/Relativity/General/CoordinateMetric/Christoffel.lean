@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Alex Vergara Gil. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alex Vergara Gil
+Authors: Matteo Cipollina, Alex Vergara Gil
 -/
 module
 
@@ -27,6 +27,11 @@ domain, the Levi-Civita connection satisfies metric compatibility `∇_l g_{kj} 
 this relation once more yields the second partial derivative expansion `∂_p ∂_q g_{ασ}` used to
 establish first-pair antisymmetry of the covariant Riemann curvature tensor.
 
+In the geodesic equation, the connection term `Γ(v, v)` contracts the two lower indices with the
+velocity. At a regular point where the metric is differentiable, the Koszul formula gives
+`g(Γ(u, v), w)` for every constant coordinate field `w`. Nondegeneracy of the metric then
+determines `Γ(u, v)` uniquely.
+
 ## ii. Key results
 
 - `CoordinateMetric.christoffel` : Levi-Civita Christoffel symbols `Γ^k_{ij}` of a coordinate
@@ -45,10 +50,13 @@ establish first-pair antisymmetry of the covariant Riemann curvature tensor.
   metric in the interior of its regular domain.
 - `CoordinateMetric.deriv_deriv_g` : second spacetime partial derivatives of a regular `C²` metric
   in terms of Christoffel derivatives and quadratic connection products.
+- `CoordinateMetric.metricForm_christoffelMap` gives the Koszul formula in a coordinate frame.
+- `CoordinateMetric.eq_christoffelMap_iff` characterizes the Levi-Civita connection at a point.
 
 ## iii. Table of contents
 
 - A. Christoffel symbols from a coordinate metric
+- B. The Christoffel map and the Levi-Civita connection
 
 ## iv. References
 
@@ -394,6 +402,90 @@ lemma deriv_deriv_g {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
   simp_rw [C.deriv_christoffel_mul_g hdom hgC2, mul_add, Finset.mul_sum,
     Finset.sum_add_distrib, mul_assoc]
   ring
+
+/-!
+
+## B. The Christoffel map and the Levi-Civita connection
+
+For constant coordinate fields the directional derivative of the second field vanishes, so
+`∇_u v = Γ(u, v)`. The calculation uses no choice of metric signature.
+
+-/
+
+open Lorentz.Vector (basis ext_of_apply)
+
+variable {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+
+/-- The connection term `Γ(u, v)` in a fixed chart, obtained by contracting both lower indices
+of the Christoffel symbols. -/
+noncomputable def christoffelMap (x : SpaceTime d) :
+    SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] SpaceTime d :=
+  LinearMap.toContinuousLinearMap (basis.constr ℝ fun i =>
+    LinearMap.toContinuousLinearMap (basis.constr ℝ fun j =>
+      (⟨fun a => C.christoffel x a i j⟩ : SpaceTime d)))
+
+/-- On coordinate vectors the connection term has components `Γᵃᵢⱼ`. -/
+@[simp]
+lemma christoffelMap_basis (x : SpaceTime d) (i j a : Fin 1 ⊕ Fin d) :
+    C.christoffelMap x (basis i) (basis j) a = C.christoffel x a i j := by
+  simp [christoffelMap]
+
+/-- Symmetry of the lower indices makes the Christoffel map symmetric everywhere.
+Where the symbols define a connection, this is the zero torsion condition. -/
+lemma christoffelMap_symm (x u v : SpaceTime d) :
+    C.christoffelMap x u v = C.christoffelMap x v u := by
+  have h : C.christoffelMap x = (C.christoffelMap x).flip := by
+    refine ContinuousLinearMap.coe_injective (basis.ext fun i => ?_)
+    refine ContinuousLinearMap.coe_injective (basis.ext fun j => ?_)
+    refine ext_of_apply fun a => ?_
+    simp only [ContinuousLinearMap.coe_coe, ContinuousLinearMap.flip_apply, christoffelMap_basis,
+      C.christoffel_symm x a i j]
+  exact congrArg (fun B : SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] SpaceTime d => B u v) h
+
+/-- The Koszul formula for constant coordinate fields at a regular point of differentiability. -/
+lemma metricForm_christoffelMap (hx : x ∈ C.domain) (hg : DifferentiableAt ℝ C.metricForm x)
+    (u v w : SpaceTime d) :
+    C.metricForm x (C.christoffelMap x u v) w =
+      (fderiv ℝ C.metricForm x u v w + fderiv ℝ C.metricForm x v u w -
+        fderiv ℝ C.metricForm x w u v) / 2 := by
+  iterate 3
+    first | rw [← basis.sum_repr u] | rw [← basis.sum_repr v] | rw [← basis.sum_repr w]
+    simp only [map_sum, map_smul, sum_apply, smul_apply, smul_eq_mul, ← Finset.sum_add_distrib,
+      ← Finset.sum_sub_distrib, Finset.sum_div, ← mul_add, ← mul_sub, mul_div_assoc]
+    refine Finset.sum_congr rfl fun _ _ => congrArg (fun z : ℝ => (_ : ℝ) * z) ?_
+  rw [C.metricForm_apply_basis]
+  simp only [C.christoffelMap_basis, C.sum_christoffel_mul_g hx,
+    C.fderiv_metricForm_apply hg, C.metricForm_basis, SpaceTime.deriv_eq]
+  ring
+
+/-- Metric compatibility expresses the derivative of the pairing through the connection. -/
+lemma fderiv_metricForm_eq (hx : x ∈ C.domain) (hg : DifferentiableAt ℝ C.metricForm x)
+    (u v w : SpaceTime d) :
+    fderiv ℝ C.metricForm x u v w = C.metricForm x (C.christoffelMap x u v) w +
+      C.metricForm x v (C.christoffelMap x u w) := by
+  have hsym (a b c : SpaceTime d) :
+      fderiv ℝ C.metricForm x a b c = fderiv ℝ C.metricForm x a c b := by
+    simp only [C.fderiv_metricForm_apply hg, C.metricForm_symm _ b c]
+  rw [C.metricForm_symm x v, C.metricForm_christoffelMap hx hg, C.metricForm_christoffelMap hx hg,
+    hsym u w v]
+  ring
+
+/-- At a regular point where the metric is differentiable, symmetry and metric compatibility
+uniquely determine the Christoffel map. -/
+lemma eq_christoffelMap_iff (hx : x ∈ C.domain) (hg : DifferentiableAt ℝ C.metricForm x)
+    (Γ : SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] SpaceTime d) :
+    Γ = C.christoffelMap x ↔ (∀ u v, Γ u v = Γ v u) ∧
+      ∀ u v w, fderiv ℝ C.metricForm x u v w =
+        C.metricForm x (Γ u v) w + C.metricForm x v (Γ u w) := by
+  constructor
+  · rintro rfl
+    exact ⟨C.christoffelMap_symm x, C.fderiv_metricForm_eq hx hg⟩
+  · rintro ⟨hs, hm⟩
+    refine ContinuousLinearMap.ext fun u => ContinuousLinearMap.ext fun v => ?_
+    refine (C.metricForm_isInvertible hx).injective (ContinuousLinearMap.ext fun w => ?_)
+    rw [C.metricForm_christoffelMap hx hg, hm u v w, hm v u w, hm w u v,
+      hs v u, hs w u, hs w v, C.metricForm_symm x v, C.metricForm_symm x u]
+    ring
 
 end CoordinateMetric
 
