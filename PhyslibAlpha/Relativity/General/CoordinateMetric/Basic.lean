@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Alex Vergara Gil. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alex Vergara Gil
+Authors: Matteo Cipollina, Alex Vergara Gil
 -/
 module
 
@@ -31,7 +31,8 @@ coordinate carrier and tensor index space, while all curved-space contractions a
 raising/lowering are carried out explicitly with the chart metric `g` and inverse `ginv` rather
 than the flat Minkowski metric `η`. On `domain`, the inverse metric is automatically symmetric,
 agrees with the matrix inverse of the covariant components, and inherits componentwise
-differentiability from `g`.
+differentiability from `g`. Evaluating the metric on arbitrary vectors gives the bilinear pairing
+used to lower indices in the Levi-Civita connection.
 
 ## ii. Key results
 
@@ -60,6 +61,8 @@ differentiability from `g`.
   the inverse metric matrix and both matrix inverse relations on the regular domain.
 - `CoordinateMetric.contract_ginvComp_gComp` : recovering a vector from its metric-lowered
   components by raising the index with the inverse metric.
+- `CoordinateMetric.metricForm` pairs two spacetime vectors using the chart metric.
+- `CoordinateMetric.contDiffAt_metricForm_iff` relates its regularity to that of its components.
 
 ## iii. Table of contents
 
@@ -68,6 +71,7 @@ differentiability from `g`.
   - A.2. Constant and Minkowski metrics
   - A.3. Inverse metric symmetry, differentiability, and contractions
   - A.4. Metrics from component functions
+- B. The metric on spacetime vectors
 
 ## iv. References
 
@@ -589,6 +593,93 @@ lemma ofComponents_ginvComp {d : ℕ} {g ginv : SpaceTime d → Fin 1 ⊕ Fin d 
       if μ = ν then 1 else 0} (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
     (ofComponents g ginv domain hg hinv).ginvComp x μ ν = ginv x μ ν := by
   simp [ginvComp]
+
+/-!
+
+## B. The metric on spacetime vectors
+
+The metric lowers a vector index. On the regular domain the inverse metric raises it back.
+
+-/
+
+open Lorentz.Vector (basis basis_repr_apply ext_of_apply)
+
+variable {d : ℕ} (C : CoordinateMetric d)
+
+/-- The covariant metric acting on a pair of spacetime vectors. -/
+noncomputable def metricForm (x : SpaceTime d) : SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] ℝ :=
+  LinearMap.toContinuousLinearMap (basis.constr ℝ fun i =>
+    LinearMap.toContinuousLinearMap (basis.constr ℝ (C.gComp x i)))
+
+/-- The coordinate vectors recover the covariant metric components. -/
+@[simp]
+lemma metricForm_basis (x : SpaceTime d) (i j : Fin 1 ⊕ Fin d) :
+    C.metricForm x (basis i) (basis j) = C.gComp x i j := by
+  simp [metricForm]
+
+/-- The metric pairing is symmetric on arbitrary spacetime vectors. -/
+lemma metricForm_symm (x u v : SpaceTime d) : C.metricForm x u v = C.metricForm x v u := by
+  have h : C.metricForm x = (C.metricForm x).flip := by
+    refine ContinuousLinearMap.coe_injective (basis.ext fun i => ?_)
+    refine ContinuousLinearMap.coe_injective (basis.ext fun j => ?_)
+    simp only [ContinuousLinearMap.coe_coe, ContinuousLinearMap.flip_apply, metricForm_basis,
+      C.gComp_symm x i j]
+  exact congrArg (fun B : SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] ℝ => B u v) h
+
+/-- Pairing a vector with the `j`-th coordinate vector gives its lowered component `vⱼ`. -/
+lemma metricForm_apply_basis (x v : SpaceTime d) (j : Fin 1 ⊕ Fin d) :
+    C.metricForm x v (basis j) = ∑ i, v i * C.gComp x i j := by
+  simpa only [map_sum, map_smul, sum_apply, smul_apply, smul_eq_mul,
+    basis_repr_apply, metricForm_basis] using
+    congrArg (fun w : SpaceTime d => C.metricForm x w (basis j)) (basis.sum_repr v).symm
+
+variable {x : SpaceTime d}
+
+/-- Raising the lowered components of a vector recovers its original components. -/
+lemma sum_ginvComp_mul_metricForm (hx : x ∈ C.domain) (v : SpaceTime d) (i : Fin 1 ⊕ Fin d) :
+    ∑ j, C.ginvComp x i j * C.metricForm x v (basis j) = v i := by
+  refine Eq.trans ?_ (C.contract_ginvComp_gComp hx i v)
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [metricForm_apply_basis]
+  congr 1
+  exact Finset.sum_congr rfl fun a _ => by rw [C.gComp_symm x j a, mul_comm]
+
+/-- On the regular domain the metric identifies vectors with covectors. -/
+lemma metricForm_isInvertible (hx : x ∈ C.domain) : (C.metricForm x).IsInvertible := by
+  have hinj : Function.Injective (C.metricForm x) := by
+    intro v w h
+    refine ext_of_apply fun i => ?_
+    rw [← C.sum_ginvComp_mul_metricForm hx v i, h, C.sum_ginvComp_mul_metricForm hx]
+  have hrank : Module.finrank ℝ (SpaceTime d) = Module.finrank ℝ (SpaceTime d →L[ℝ] ℝ) := by
+    rw [← (LinearMap.toContinuousLinearMap :
+      (SpaceTime d →ₗ[ℝ] ℝ) ≃ₗ[ℝ] (SpaceTime d →L[ℝ] ℝ)).finrank_eq]
+    exact Subspace.dual_finrank_eq.symm
+  exact ⟨(LinearEquiv.ofInjectiveOfFinrankEq (C.metricForm x).toLinearMap hinj
+    hrank).toContinuousLinearEquiv, rfl⟩
+
+/-- The metric has regularity `Cⁿ` at a point exactly when each component does. -/
+lemma contDiffAt_metricForm_iff {n : WithTop ℕ∞} :
+    ContDiffAt ℝ n C.metricForm x ↔ ∀ i j, ContDiffAt ℝ n (fun y => C.gComp y i j) x := by
+  constructor
+  · intro h i j
+    simpa only [C.metricForm_basis] using
+      (h.clm_apply (contDiffAt_const (c := basis i))).clm_apply (contDiffAt_const (c := basis j))
+  · intro h
+    have lift {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+        {f : SpaceTime d → (Fin 1 ⊕ Fin d) → F}
+        (hf : ∀ i, ContDiffAt ℝ n (fun y => f y i) x) :
+        ContDiffAt ℝ n (fun y => LinearMap.toContinuousLinearMap (basis.constr ℝ (f y))) x := by
+      let e : ((Fin 1 ⊕ Fin d) → F) ≃ₗ[ℝ] (SpaceTime d →L[ℝ] F) :=
+        (basis.constr ℝ).trans LinearMap.toContinuousLinearMap
+      exact e.toContinuousLinearEquiv.contDiff.contDiffAt.comp x (contDiffAt_pi.mpr hf)
+    exact lift fun i => lift (h i)
+
+/-- For fixed vectors, differentiating their pairing differentiates only the metric. -/
+lemma fderiv_metricForm_apply (hg : DifferentiableAt ℝ C.metricForm x) (u v w : SpaceTime d) :
+    fderiv ℝ C.metricForm x u v w = fderiv ℝ (fun y => C.metricForm y v w) x u := by
+  rw [fderiv_clm_apply (hg.clm_apply (differentiableAt_const v)) (differentiableAt_const w),
+    fderiv_clm_apply hg (differentiableAt_const v)]
+  simp
 
 end CoordinateMetric
 
