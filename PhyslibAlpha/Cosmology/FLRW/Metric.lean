@@ -252,24 +252,6 @@ lemma contDiffOn_scaleFactor_real :
   exact (Time.hasDerivAt_comp_toRealCLE_symm U.a τ
     (U.differentiableOn_a.differentiableAt (U.isOpen_I.mem_nhds hτ))).deriv
 
-/-- The diagonal entries vary as smoothly as the three scale functions. -/
-private lemma contDiffAt_polarDiagonal {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {n : ℕ∞ω} {x : E} {a s t : E → ℝ} (ha : ContDiffAt ℝ n a x)
-    (hs : ContDiffAt ℝ n s x) (ht : ContDiffAt ℝ n t x) (c : ℝ) (i j : Fin 1 ⊕ Fin 3) :
-    ContDiffAt ℝ n (fun y => diagonal (Sum.elim (fun _ => c ^ 2)
-      ![-(a y) ^ 2, -(a y * s y) ^ 2, -(a y * s y * t y) ^ 2]) i j) x := by
-  by_cases h : i = j
-  · subst j
-    simp only [diagonal_apply_eq]
-    rcases i with u | k
-    · exact contDiffAt_const
-    · fin_cases k
-      · exact (ha.pow 2).neg
-      · exact ((ha.mul hs).pow 2).neg
-      · exact (((ha.mul hs).mul ht).pow 2).neg
-  · simp only [diagonal_apply_ne _ h]
-    exact contDiffAt_const
-
 /-- Component regularity on the entire regular chart follows from the scale factor alone. -/
 lemma contDiffOn_polarMetric_gComp (c : SpeedOfLight) {n : ℕ∞ω}
     (ha : ContDiffOn ℝ n (fun τ : ℝ => U.a (Time.toRealCLE.symm τ)) (Time.toRealCLE.symm ⁻¹' U.I))
@@ -282,7 +264,18 @@ lemma contDiffOn_polarMetric_gComp (c : SpeedOfLight) {n : ℕ∞ω}
     (coordCLM k).contDiff.contDiffAt
   have hA := ht.comp x (he (.inl 0))
   have hs := (U.geometry.contDiff_S (n := n)).contDiffAt.comp x (he (.inr 0))
-  exact (contDiffAt_polarDiagonal hA hs (he (.inr 1)).sin c i j).contDiffWithinAt
+  apply ContDiffAt.contDiffWithinAt
+  by_cases h : i = j
+  · subst j
+    simp only [diagonal_apply_eq]
+    rcases i with t | k
+    · exact contDiffAt_const
+    · fin_cases k
+      · exact (hA.pow 2).neg
+      · exact ((hA.mul hs).pow 2).neg
+      · exact (((hA.mul hs).mul (he (.inr 1)).sin).pow 2).neg
+  · simp only [diagonal_apply_ne _ h]
+    exact contDiffAt_const
 
 /-- Every FLRW model supplies a `C¹` pseudo-Riemannian metric on its regular polar chart. -/
 lemma isContMDiffPseudoRiemannianBundle_polar (c : SpeedOfLight) :
