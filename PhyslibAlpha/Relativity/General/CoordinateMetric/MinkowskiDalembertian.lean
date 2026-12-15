@@ -1,20 +1,18 @@
 /-
 Copyright (c) 2026 Alex Vergara Gil. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alex Vergara Gil
+Authors: Matteo Cipollina, Alex Vergara Gil
 -/
 module
 
-public import PhyslibAlpha.Relativity.General.CoordinateMetric.Basic
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Hessian
-public import PhyslibAlpha.SpaceAndTime.SpaceTime.Derivatives
+public import PhyslibAlpha.SpaceAndTime.SpaceTime.MinkowskiDalembertian
 
 /-!
 
 # The Minkowski d'Alembertian of a scalar field
 
-The wave operator `□φ = η^{μν} ∂_μ ∂_ν φ` of flat spacetime, the kinetic operator of a massless
-scalar
+The wave operator `□φ = η^{μν} ∂_μ ∂_ν φ` of flat spacetime, in the time-positive convention.
 
 ## i. Overview
 
@@ -23,9 +21,13 @@ matrix of second partial derivatives of the field, `□φ = η^{μν} ∂_μ ∂
 appears in the massless Klein-Gordon equation and, in Nordström's scalar theory of gravity, on the
 right-hand side of the field equation `R = -6 □φ / φ³` obtained from the conformal metric `φ² η`.
 
+Physlib's `minkowskiMatrix` has time entry `+1` and spatial entries `-1`. Hence the
+coordinate operator is `∂₀² - ∇²`, the negative of `SpaceTime.minkowskiDalembertian`.
+Since `x⁰ = ct`, this is `c⁻²∂ₜ² - ∇²` in physical time.
+
 ## ii. Key results
 
-- `minkowskiDalembertian` : the wave operator `η^{μν} ∂_μ ∂_ν φ` of flat spacetime
+- `minkowskiDalembertian_def` identifies the signed wave operator with the metric contraction.
 - `minkowskiDalembertian_eq_covariantDalembertian` : the flat wave operator is the invariant
   contraction `g^{μν} ∇_μ∇_ν φ` of a constant metric, so a formula stated with the covariant
   contraction specializes to the flat one
@@ -50,7 +52,7 @@ namespace GeneralRelativity
 
 namespace CoordinateMetric
 
-open CoordinateMetric SpaceTime
+open scoped SpaceTime
 
 /-!
 
@@ -65,31 +67,42 @@ the field.
 
 ### A.1. Definition
 
-The contraction is taken with the inverse metric of `CoordinateMetric.minkowski`, so the operator
-is the flat-spacetime Laplacian with the signature `(-, +, …, +)`.
+The time coordinate has positive square for `CoordinateMetric.minkowski`.
 
 -/
 
-/-- The Minkowski d'Alembertian `□φ = η^{μν} ∂_μ ∂_ν φ` of a scalar field: the inverse Minkowski
-metric contracted against the second partial derivatives of `φ`. -/
+/-- The wave operator for the signature `(+, -, …, -)` of `CoordinateMetric.minkowski`. -/
 noncomputable def minkowskiDalembertian {d : ℕ} (φ : SpaceTime d → ℝ) (x : SpaceTime d) : ℝ :=
-  ∑ μ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
-    (CoordinateMetric.minkowski d).ginvComp x μ ν * ∂_ μ (fun y => ∂_ ν φ y) x
+  -SpaceTime.minkowskiDalembertian φ x
 
 /-!
 
 ### A.2. Component form
 
-The definition is already in components, so the evaluation lemma is the definition itself.
+Only the diagonal of the inverse metric contributes. Separating the time index from the
+spatial indices recovers the time derivative and the spatial Laplacian.
 
 -/
 
-/-- Component form of the Minkowski d'Alembertian: `□φ = ∑ μ ν, η^{μν} ∂_μ ∂_ν φ`. -/
+/-- Contraction of the second partial derivatives in the coordinate metric convention. -/
 lemma minkowskiDalembertian_def {d : ℕ} (φ : SpaceTime d → ℝ) (x : SpaceTime d) :
     minkowskiDalembertian φ x =
       ∑ μ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
-        (CoordinateMetric.minkowski d).ginvComp x μ ν * ∂_ μ (fun y => ∂_ ν φ y) x :=
-  rfl
+        (CoordinateMetric.minkowski d).ginvComp x μ ν * ∂_ μ (fun y => ∂_ ν φ y) x := by
+  have hη (i j : Fin 1 ⊕ Fin d) :
+      (CoordinateMetric.minkowski d).ginvComp x i j = minkowskiMatrix i j := by
+    simp [ginvComp, minkowski, const, ofInvLeft,
+      realLorentzTensor.contrMetric_repr_apply_eq_minkowskiMatrix]
+  simp only [hη]
+  refine Eq.trans (b := ∑ i : Fin 1 ⊕ Fin d,
+    minkowskiMatrix i i * ∂_ i (∂_ i φ) x) ?_ ?_
+  · rw [Fintype.sum_sum_type]
+    simp [minkowskiDalembertian, SpaceTime.minkowskiDalembertian,
+      SpaceTime.spatialLaplacian, minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i]
+    ring
+  · refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ _)
+      (fun j _ hj ↦ by rw [minkowskiMatrix.off_diag_zero hj.symm, zero_mul])]
 
 /-- The flat d'Alembertian is the covariant one of the Minkowski metric: the flat metric is
 constant, so its connection vanishes and the covariant Hessian is the matrix of second partial

@@ -1270,8 +1270,8 @@ lemma einsteinComp_conformal_sq_of_const {d : ℕ} (C : CoordinateMetric d) (φ 
 The flat metric is constant, so the formulas of sections B and C — which ask only that the base
 metric be constant near the point — give the conformally flat case with no further computation. The
 only rewrites needed are the Ricci tensor of `η`, which vanishes, `□φ` written as the flat
-`minkowskiDalembertian`, and the covariant Hessian of the flat metric written as the second partial
-derivatives.
+`CoordinateMetric.minkowskiDalembertian`, and the flat covariant Hessian written as the matrix
+of second partial derivatives.
 
 -/
 
@@ -1284,7 +1284,7 @@ lemma ricciComp_minkowski_conformal_sq (φ : SpaceTime 3 → ℝ) (x : SpaceTime
     (conformal (CoordinateMetric.minkowski 3) (fun z => φ z ^ 2)).ricciComp x σ ν =
       (-(2 : ℝ) * (φ x * ∂_ σ (fun y => ∂_ ν φ y) x - 2 * ∂_ σ φ x * ∂_ ν φ x)
         - (CoordinateMetric.minkowski 3).gComp x σ ν *
-            (φ x * minkowskiDalembertian φ x
+            (φ x * CoordinateMetric.minkowskiDalembertian φ x
               + ∑ μ : Fin 1 ⊕ Fin 3, ∑ τ : Fin 1 ⊕ Fin 3,
                   (CoordinateMetric.minkowski 3).ginvComp x μ τ * ∂_ μ φ x * ∂_ τ φ x))
         / φ x ^ 2 := by
@@ -1310,7 +1310,8 @@ lemma ricciComp_minkowski_conformal_sq_hessian (φ : SpaceTime 3 → ℝ) (x : S
     (conformal (CoordinateMetric.minkowski 3) (fun z => φ z ^ 2)).ricciComp x σ ν =
       -2 * ((CoordinateMetric.minkowski 3).covariantHessian φ x σ ν / φ x)
         + 4 * (∂_ σ φ x / φ x) * (∂_ ν φ x / φ x)
-        - (CoordinateMetric.minkowski 3).gComp x σ ν * (minkowskiDalembertian φ x / φ x)
+        - (CoordinateMetric.minkowski 3).gComp x σ ν *
+          (CoordinateMetric.minkowskiDalembertian φ x / φ x)
         - (CoordinateMetric.minkowski 3).gComp x σ ν *
             ((∑ μ : Fin 1 ⊕ Fin 3, ∑ τ : Fin 1 ⊕ Fin 3,
               (CoordinateMetric.minkowski 3).ginvComp x μ τ * ∂_ μ φ x * ∂_ τ φ x) / φ x ^ 2) := by
@@ -1332,7 +1333,7 @@ vanishes. -/
 lemma ricciScalar_minkowski_conformal_sq (φ : SpaceTime 3 → ℝ) (x : SpaceTime 3)
     (hφ : φ x ≠ 0) (hc2 : ContDiffAt ℝ 2 φ x) :
     (conformal (CoordinateMetric.minkowski 3) (fun z => φ z ^ 2)).ricciScalar x =
-      -6 * minkowskiDalembertian φ x / φ x ^ 3 := by
+      -6 * CoordinateMetric.minkowskiDalembertian φ x / φ x ^ 3 := by
   have hg : ∀ᶠ y in nhds x,
       (CoordinateMetric.minkowski 3).g y = (CoordinateMetric.minkowski 3).g x :=
     Filter.Eventually.of_forall (minkowski_g_eq x)
@@ -1350,7 +1351,8 @@ lemma einsteinComp_minkowski_conformal_sq (φ : SpaceTime 3 → ℝ) (x : SpaceT
     (conformal (CoordinateMetric.minkowski 3) (fun z => φ z ^ 2)).einsteinComp x σ ν =
       -2 * ((CoordinateMetric.minkowski 3).covariantHessian φ x σ ν / φ x)
         + 4 * (∂_ σ φ x / φ x) * (∂_ ν φ x / φ x)
-        + 2 * ((CoordinateMetric.minkowski 3).gComp x σ ν * (minkowskiDalembertian φ x / φ x))
+        + 2 * ((CoordinateMetric.minkowski 3).gComp x σ ν *
+          (CoordinateMetric.minkowskiDalembertian φ x / φ x))
         - (CoordinateMetric.minkowski 3).gComp x σ ν *
             ((∑ μ : Fin 1 ⊕ Fin 3, ∑ τ : Fin 1 ⊕ Fin 3,
               (CoordinateMetric.minkowski 3).ginvComp x μ τ * ∂_ μ φ x * ∂_ τ φ x) / φ x ^ 2) := by
