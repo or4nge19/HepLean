@@ -465,6 +465,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.BilinearForm.Ort
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.BilinearForm.Trace
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.BilinearForm.TraceInequality
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.CliffordAlgebra.Contraction
+public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.CliffordAlgebra.InvoluteContraction
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Density.Basic
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Density.Defs
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Dual.Lemmas
@@ -483,6 +484,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.QuadraticForm.Ba
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.QuadraticForm.Isometry
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.QuadraticForm.Radical
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.QuadraticForm.Real
+public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.QuadraticForm.Signature
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Reflection
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Trace
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Trace.Contraction
@@ -725,6 +727,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Warp
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.Curvature
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.Divergence
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.Einstein
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.FlatCompleteness
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.FlatRobertsonWalker
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.LeviCivita
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.NullLift
@@ -732,10 +735,13 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Warp
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.RobertsonWalker
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.RobertsonWalkerCone
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.RobertsonWalkerNull
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.RoundTrapping
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.SliceConvergence
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WaveEnergy
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WaveEnergy.Estimate
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WaveEnergy.Slab
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WeightedEinsteinHilbert
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Weitzenbock
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Riemannian.ArcLength
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Riemannian.ChartDistance
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Riemannian.Length
@@ -749,9 +755,11 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.VectorField.PullbackD
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.VectorField.Related
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.WrittenInExtChartAt
 public import PhyslibAlpha.Mathematics.ForMathlib.MeasureTheory.Function.AbsolutelyContinuous
+public import PhyslibAlpha.Mathematics.ForMathlib.MeasureTheory.Function.FrameDensity
 public import PhyslibAlpha.Mathematics.ForMathlib.MeasureTheory.Function.Jacobian
 public import PhyslibAlpha.Mathematics.ForMathlib.MeasureTheory.Integral.IntegralEqImproper
 public import PhyslibAlpha.Mathematics.ForMathlib.MeasureTheory.Integral.IntervalIntegral.Primitive
+public import PhyslibAlpha.Mathematics.ForMathlib.MeasureTheory.Measure.Haar.Density
 public import PhyslibAlpha.Mathematics.ForMathlib.MeasureTheory.Measure.Haar.NormedSpace
 public import PhyslibAlpha.Mathematics.ForMathlib.MeasureTheory.Measure.Haar.Orbit
 public import PhyslibAlpha.Mathematics.ForMathlib.MeasureTheory.Measure.Hausdorff
@@ -793,6 +801,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Topology.Algebra.Module.Altern
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.Algebra.Module.Alternating.Determinant
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.Algebra.Module.Alternating.DomCoprod
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.Algebra.Module.Alternating.Split
+public import PhyslibAlpha.Mathematics.ForMathlib.Topology.Algebra.Module.Basis
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.Algebra.Module.Equiv
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.Algebra.Module.FiniteDimension
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.Algebra.Module.HalfSpace
@@ -814,6 +823,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Topology.MetricSpace.Ultra.Com
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.Order.CompactSlice
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.Separation.HausdorffSubspace
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.VectorBundle.Basic
+public import PhyslibAlpha.Mathematics.ForMathlib.Topology.VectorBundle.Conjugate
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.VectorBundle.Constructions
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.VectorBundle.CoordChange
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.VectorBundle.Hom
@@ -832,8 +842,10 @@ public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivati
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.AlongCurve.Reparametrization
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.AlongCurve.Smooth
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.AlongCurve.Transport
+public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.AlongCurve.Unique
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.AlongCurveWithin
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Basic
+public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.ContinuityEquation
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Convex
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Coordinates
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Curvature.Basic
@@ -846,6 +858,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivati
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Curvature.Ricci
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Curvature.RicciSymmetry
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Curvature.Scalar
+public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Curvature.Schur
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Curvature.SecondBianchi
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Curvature.Sectional
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Curvature.Surface
@@ -867,6 +880,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivati
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Hom
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.HomSmooth
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.HomTrace
+public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.HorizontalField
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.LeviCivita
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.LeviCivitaSmooth
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.LieHom
@@ -882,6 +896,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivati
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.MetricPullbackWithin
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.MetricUniqueness
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Normal
+public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.ParallelFrame
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Pullback
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.PullbackComposition
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.PullbackCurvature
@@ -892,8 +907,10 @@ public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivati
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.PullbackWithin.Curvature
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.PullbackWithin.Torsion
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Raychaudhuri
+public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Riemannian
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.RoughLaplacian
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Spray
+public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.SprayFlow
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Tensor
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.TensorLie
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Trivial
@@ -902,8 +919,10 @@ public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivati
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.TrivializationSmooth
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Variation
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.FiberDerivative
+public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.Fiberwise
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.Hom
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.HomInverse
+public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.HomSection
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.InteriorBoundary
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.MDifferentiable
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.PseudoRiemannian
@@ -914,10 +933,12 @@ public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.PseudoRiemannian.
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.PseudoRiemannian.Wick
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.PseudoRiemannianFrame
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.Pullback
+public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.PullbackSection
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.Riemannian
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.Tangent
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.TangentCoordChange
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.Tensoriality
+public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.Tensoriality.FiniteBase
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.Tensoriality.Pointwise
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.Trace
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.Vertical
