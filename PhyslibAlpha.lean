@@ -314,6 +314,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.Scalar
 public import PhyslibAlpha.Mathematics.ForMathlib.Fin
 public import PhyslibAlpha.Mathematics.ForMathlib.Finset
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.OpenSubset
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Basic
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Basic
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Signature
 public import PhyslibAlpha.Mathematics.ForMathlib.RingTheory.TensorProduct.Derivation
@@ -324,6 +325,7 @@ public import PhyslibAlpha.Mathematics.Fourier.LinearChange
 public import PhyslibAlpha.Mathematics.Fourier.Marginal
 public import PhyslibAlpha.Mathematics.Fourier.SchwartzDecay
 public import PhyslibAlpha.Mathematics.GeneralizedKronecker
+public import PhyslibAlpha.Mathematics.Geometry.Lorentzian
 public import PhyslibAlpha.Mathematics.Geometry.Simplex
 public import PhyslibAlpha.Mathematics.Geometry.Sphere.Fourier
 public import PhyslibAlpha.Mathematics.Geometry.Sphere.Polar
