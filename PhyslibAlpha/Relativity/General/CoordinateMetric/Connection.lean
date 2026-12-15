@@ -158,9 +158,10 @@ lemma covariantDerivative_apply (x : U) {Y : U → SpaceTime d}
   let _ := (C.isContMDiffPseudoRiemannianBundle_iff hU).mpr hg
   intro ht hm
   let Γ := fun x : U ↦ C.christoffelMap x
-  have h := (C.covariantDerivative_const_iff hU hg cov x).mpr ⟨ht, hm⟩
-  have he := cov.eq_of_apply_const (ofChristoffel Γ) x
-    (fun a b ↦ (h a b).trans (ofChristoffel_apply_const Γ x a b).symm)
+  have h := C.torsion_eq_zero_and_isPseudoMetricCompatible_ofChristoffel hU hg
+  have he := eq_of_torsion_eq_of_derivPseudoMetricTensor_eq
+    (cov := cov) (cov' := ofChristoffel Γ) (ht.trans (congrFun h.1 x).symm)
+    (hm.trans (congrFun h.2 x).symm)
     ((mdifferentiableAt_vectorField_iff (U := U) (𝕜 := ℝ) Y x).mpr hY)
   exact (DFunLike.congr_fun he u).trans (ofChristoffel_apply Γ Y x u)
 

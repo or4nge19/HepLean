@@ -7,7 +7,9 @@ Authors: Matteo Cipollina, Heather Macbeth, Patrick Massot, Michael Rothgang
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric
+public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.PseudoRiemannian
+import Mathlib.Tactic.Ring
 
 /-!
 # Covariant derivatives of pseudo-Riemannian metrics
@@ -20,6 +22,10 @@ Differentiating a fibrewise pairing produces two terms from the sections and one
 metric. Subtracting the section terms gives a tensor even for indefinite metrics. In the
 positive definite case this recovers Mathlib's compatibility predicate.
 
+On the tangent bundle, prescribing the covariant metric derivative and torsion determines
+the connection on differentiable fields. The Koszul formula recovers the pairing of the
+covariant derivative with each test field. Nondegeneracy then determines the derivative.
+
 ## ii. Key results
 
 - `CovariantDerivative.derivPseudoMetricTensor_apply` evaluates the tensor on sections.
@@ -27,17 +33,22 @@ positive definite case this recovers Mathlib's compatibility predicate.
   Leibniz rule.
 - `CovariantDerivative.isPseudoMetricCompatible_iff_isMetricCompatible` identifies the two
   notions on Riemannian bundles.
+- `CovariantDerivative.two_mul_pseudoInner_apply` gives the Koszul formula with torsion.
+- `CovariantDerivative.eq_of_torsion_eq_of_derivPseudoMetricTensor_eq` gives pointwise
+  uniqueness, including the Levi-Civita case.
 
 ## iii. Table of contents
 
 - A. The covariant derivative of the metric
 - B. Compatibility and the positive definite case
+- C. The Koszul formula for tangent connections
 
 ## iv. References
 
 - B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Chapter 3.
   [ref: oneill_1983_semi_riemannian]
-- Mathlib, `Geometry.Manifold.VectorBundle.CovariantDerivative.Metric`.
+- Mathlib, `Geometry.Manifold.VectorBundle.CovariantDerivative.Metric` and
+  `Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita`.
 
 -/
 
@@ -52,6 +63,10 @@ open scoped Manifold ContDiff
 
 -/
 
+namespace CovariantDerivative
+
+local notation "⟪" σ ", " τ "⟫" => fun x ↦ pseudoInner ℝ (σ x) (τ x)
+
 section Metric
 
 variable
@@ -63,10 +78,6 @@ variable
   [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)]
   [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
   [∀ x, PseudoInnerProductSpace ℝ (V x)] [FiberBundle F V]
-
-local notation "⟪" σ ", " τ "⟫" => fun x ↦ pseudoInner ℝ (σ x) (τ x)
-
-namespace CovariantDerivative
 
 variable (cov : CovariantDerivative I F V)
 
@@ -170,11 +181,9 @@ lemma isPseudoMetricCompatible_iff :
     rw [h hv hw] at e
     simpa [add_sub_cancel_left] using e
 
-end CovariantDerivative
-
 end Metric
 
-namespace CovariantDerivative
+section Riemannian
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -205,5 +214,60 @@ lemma isPseudoMetricCompatible_iff_isMetricCompatible [IsManifold I 1 M]
   · intro h x σ τ hσ hτ u
     simpa only [extend_apply_self, pseudoInner_eq_inner] using
       h (mdifferentiableAt_extend I E u) hσ hτ
+
+end Riemannian
+
+/-!
+
+## C. The Koszul formula for tangent connections
+
+-/
+
+section Koszul
+
+open VectorField
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  {x : M} {X Y Z : ∀ y : M, TangentSpace I y}
+
+/-- The Koszul formula with torsion and the covariant derivative of the metric retained.
+It determines the connection from these two tensors in every signature. -/
+lemma two_mul_pseudoInner_apply (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
+    2 * pseudoInner ℝ (cov Y x (X x)) (Z x) =
+      d% ⟪Y, Z⟫ x (X x) + d% ⟪X, Z⟫ x (Y x) - d% ⟪X, Y⟫ x (Z x)
+        - cov.derivPseudoMetricTensor x (Y x) (Z x) (X x)
+        - cov.derivPseudoMetricTensor x (X x) (Z x) (Y x)
+        + cov.derivPseudoMetricTensor x (X x) (Y x) (Z x)
+        + pseudoInner ℝ (cov.torsion x (X x) (Y x) + mlieBracket I X Y x) (Z x)
+        - pseudoInner ℝ (cov.torsion x (Y x) (Z x) + mlieBracket I Y Z x) (X x)
+        + pseudoInner ℝ (cov.torsion x (Z x) (X x) + mlieBracket I Z X x) (Y x) := by
+  rw [cov.derivPseudoMetricTensor_apply hY hZ, cov.derivPseudoMetricTensor_apply hX hZ,
+    cov.derivPseudoMetricTensor_apply hX hY, cov.torsion_apply hX hY,
+    cov.torsion_apply hY hZ, cov.torsion_apply hZ hX]
+  simp only [sub_add_cancel, pseudoInner_sub_left, real_pseudoInner_comm]
+  ring
+
+/-- Two tangent connections with the same torsion and covariant metric derivative at a
+point agree there on every differentiable field. Taking both tensors zero gives uniqueness
+of the Levi-Civita connection. -/
+lemma eq_of_torsion_eq_of_derivPseudoMetricTensor_eq
+    {cov cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}
+    (ht : cov.torsion x = cov'.torsion x)
+    (hg : cov.derivPseudoMetricTensor x = cov'.derivPseudoMetricTensor x)
+    (hY : MDiffAt (T% Y) x) : cov Y x = cov' Y x := by
+  refine ContinuousLinearMap.ext fun u ↦ ext_pseudoInner_right (𝕜 := ℝ) fun w ↦ ?_
+  have hu := mdifferentiableAt_extend I E u
+  have hw := mdifferentiableAt_extend I E w
+  have h := cov.two_mul_pseudoInner_apply hu hY hw
+  rw [ht, hg, ← cov'.two_mul_pseudoInner_apply hu hY hw] at h
+  simp only [extend_apply_self] at h
+  exact mul_left_cancel₀ two_ne_zero h
+
+end Koszul
 
 end CovariantDerivative
