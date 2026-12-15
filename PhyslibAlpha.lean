@@ -860,6 +860,7 @@ public import PhyslibAlpha.Relativity.General.CoordinateMetric.Einstein
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Hessian
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Kretschmann
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.MinkowskiDalembertian
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.PseudoRiemannian
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Ricci
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.RicciScalar
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
