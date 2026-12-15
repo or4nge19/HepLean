@@ -55,8 +55,8 @@ all-covariant form used across the library.
 * R. M. Wald, *General Relativity* (1984), Ch. 3, Sec. 3.2. [ref: wald_1984_general_relativity]
 * C. W. Misner, K. S. Thorne, and J. A. Wheeler, *Gravitation* (1973), Ch. 8, Sec. 8.5 &
   Ch. 13, Sec. 13.5. [ref: mtw_1973_gravitation]
-* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 3, The Riemann Tensor
-  (https://arxiv.org/pdf/gr-qc/9712019#page=83). [ref: Carroll1997]
+* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Eq. (3.90)
+  (https://arxiv.org/pdf/gr-qc/9712019#page=88). [ref: Carroll1997]
 -/
 
 @[expose] public section
@@ -190,7 +190,7 @@ lemma ricciComp_formula {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
         - ∂_ ν (fun y => C.christoffel y ρ ρ σ) x
         + ∑ l, (C.christoffel x ρ ρ l * C.christoffel x l ν σ
               - C.christoffel x ρ ν l * C.christoffel x l ρ σ)) := by
-  simp [ricciComp_def, riemannComp]
+  simp only [ricciComp_def, riemannComp_formula]
 
 /-!
 

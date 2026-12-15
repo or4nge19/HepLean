@@ -53,8 +53,8 @@ an `EinsteinTensor`, the symmetric all-covariant form used across the library.
 * R. M. Wald, *General Relativity* (1984), Ch. 3, Sec. 3.2. [ref: wald_1984_general_relativity]
 * C. W. Misner, K. S. Thorne, and J. A. Wheeler, *Gravitation* (1973), Ch. 8, Sec. 8.5 &
   Ch. 13, Sec. 13.5. [ref: mtw_1973_gravitation]
-* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 4, The Field Equations
-  (https://arxiv.org/pdf/gr-qc/9712019#page=110). [ref: Carroll1997]
+* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Eq. (3.95)
+  (https://arxiv.org/pdf/gr-qc/9712019#page=88). [ref: Carroll1997]
 -/
 
 @[expose] public section
@@ -85,6 +85,17 @@ noncomputable def einsteinComp {d : ℕ} (C : CoordinateMetric d)
 lemma einsteinComp_def {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (σ ν : Fin 1 ⊕ Fin d) :
     C.einsteinComp x σ ν = C.ricciComp x σ ν - (1 / 2) * C.ricciScalar x * C.gComp x σ ν := rfl
+
+/-- On overlapping regular patches, agreement of the pairing near a point suffices
+for equality of the Einstein components there. -/
+lemma einsteinComp_congr_metricForm {d : ℕ} {C D : CoordinateMetric d} {x : SpaceTime d}
+    (hx : C.domain ∈ nhds x) (hy : D.domain ∈ nhds x)
+    (hg : C.metricForm =ᶠ[nhds x] D.metricForm) : C.einsteinComp x = D.einsteinComp x := by
+  have hR := riemannComp_congr_metricForm hx hy hg
+  obtain ⟨h, hi⟩ := (C.metricForm_eq_iff_tensors (mem_of_mem_nhds hx)
+    (mem_of_mem_nhds hy)).mp hg.eq_of_nhds
+  funext σ ν
+  simp only [einsteinComp_def, ricciScalar_def, ricciComp_def, hR, gComp, ginvComp, h, hi]
 
 /-- The Einstein components are the trace reversal `Ric_{σν} - (1/2) R g_{σν}` of the packaged
 Riemann tensor, with the same inverse metric:

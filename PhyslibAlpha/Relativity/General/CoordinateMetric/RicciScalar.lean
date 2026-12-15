@@ -47,8 +47,8 @@ through `ricciComp` and as the trace of the packaged `RicciTensor`.
 * R. M. Wald, *General Relativity* (1984), Ch. 3, Sec. 3.2. [ref: wald_1984_general_relativity]
 * C. W. Misner, K. S. Thorne, and J. A. Wheeler, *Gravitation* (1973), Ch. 13, Sec. 13.5.
   [ref: mtw_1973_gravitation]
-* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 3, The Riemann Tensor
-  (https://arxiv.org/pdf/gr-qc/9712019#page=85). [ref: Carroll1997]
+* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Eq. (3.92)
+  (https://arxiv.org/pdf/gr-qc/9712019#page=88). [ref: Carroll1997]
 -/
 
 @[expose] public section

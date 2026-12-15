@@ -443,6 +443,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.Viability
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.VolterraOperator
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.SpecialFunctions.Trigonometric.TanhAdd
+public import PhyslibAlpha.Mathematics.ForMathlib.ContinuousLinearMap
 public import PhyslibAlpha.Mathematics.ForMathlib.Data.Fin.Tuple.Sort
 public import PhyslibAlpha.Mathematics.ForMathlib.Data.Nat.Factorial.Basic
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.PlaneMatrix

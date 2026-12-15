@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Alex Vergara Gil. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alex Vergara Gil
+Authors: Matteo Cipollina, Alex Vergara Gil
 -/
 module
 
@@ -34,6 +34,8 @@ contraction. These are the forms used by `CoordinateMetric/MinkowskiDalembertian
   `deriv_deriv_eq_covariantHessian_add` : its relation to the second partial derivatives.
 - `CoordinateMetric.covariantHessian_symm` : symmetry in the two derivative indices.
 - `CoordinateMetric.covariantDalembertian` : the d'Alembertian `g^{σν} ∇_σ∇_ν φ` of a scalar.
+- `CoordinateMetric.covariantHessianForm_basis` recovers the components of the bilinear Hessian.
+- `CoordinateMetric.covariantDalembertian_eq_trace` identifies the wave operator with its trace.
 - `CoordinateMetric.covariantHessian_const`, `covariantDalembertian_const` : the second partial
   derivatives for a metric that is constant in a neighbourhood.
 
@@ -42,6 +44,7 @@ contraction. These are the forms used by `CoordinateMetric/MinkowskiDalembertian
 - A. The covariant Hessian
   - A.1. Definition and symmetry
   - A.2. The d'Alembertian
+  - A.3. The Hessian on vectors and its metric trace
 - B. Metrics constant near a point
 
 ## iv. References
@@ -133,6 +136,66 @@ lemma covariantDalembertian_def {d : ℕ} (C : CoordinateMetric d) (φ : SpaceTi
       ∑ σ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
         C.ginvComp x σ ν * C.covariantHessian φ x σ ν :=
   rfl
+
+/-- At a regular point the germ of the pairing determines the wave operator on all
+scalar fields. No extension of the inverse metric away from the point is involved. -/
+lemma covariantDalembertian_congr_metricForm {d : ℕ} {C D : CoordinateMetric d}
+    {x : SpaceTime d} (hx : x ∈ C.domain) (hy : x ∈ D.domain)
+    (hg : C.metricForm =ᶠ[nhds x] D.metricForm) (φ : SpaceTime d → ℝ) :
+    C.covariantDalembertian φ x = D.covariantDalembertian φ x := by
+  have hi := ((C.metricForm_eq_iff_tensors hx hy).mp hg.eq_of_nhds).2
+  simp only [covariantDalembertian_def, covariantHessian_def, ginvComp, hi,
+    christoffel_congr_metricForm hx hy hg]
+
+/-!
+
+### A.3. The Hessian on vectors and its metric trace
+
+-/
+
+open Lorentz.Vector (basis basis_repr_apply)
+
+section
+
+variable {d : ℕ} (C : CoordinateMetric d) (φ : SpaceTime d → ℝ) {x : SpaceTime d}
+
+/-- The second derivative corrected by the first derivative along the connection term. -/
+noncomputable def covariantHessianForm (x : SpaceTime d) :
+    SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] ℝ :=
+  fderiv ℝ (fderiv ℝ φ) x -
+    (ContinuousLinearMap.compL ℝ (SpaceTime d) (SpaceTime d) ℝ (fderiv ℝ φ x)).comp
+      (C.christoffelMap x)
+
+lemma covariantHessianForm_apply (x u v : SpaceTime d) :
+    C.covariantHessianForm φ x u v =
+      fderiv ℝ (fderiv ℝ φ) x u v - fderiv ℝ φ x (C.christoffelMap x u v) :=
+  rfl
+
+/-- Symmetry of the second derivative suffices for symmetry of the covariant Hessian. -/
+lemma covariantHessianForm_symm (hφ : IsSymmSndFDerivAt ℝ φ x) (u v : SpaceTime d) :
+    C.covariantHessianForm φ x u v = C.covariantHessianForm φ x v u := by
+  rw [covariantHessianForm_apply, covariantHessianForm_apply, hφ.eq u v, christoffelMap_symm]
+
+/-- The component formula follows by expanding the connection term in the coordinate basis. -/
+lemma covariantHessianForm_basis (hφ : DifferentiableAt ℝ (fderiv ℝ φ) x)
+    (i j : Fin 1 ⊕ Fin d) :
+    C.covariantHessianForm φ x (basis i) (basis j) = C.covariantHessian φ x i j := by
+  rw [covariantHessianForm_apply, covariantHessian_def, deriv_deriv_eq_fderiv i j hφ]
+  congr 1
+  simpa only [map_sum, map_smul, smul_eq_mul, basis_repr_apply, christoffelMap_basis,
+    SpaceTime.deriv_eq] using
+      congrArg (fderiv ℝ φ x) (basis.sum_repr (C.christoffelMap x (basis i) (basis j))).symm
+
+/-- The curved wave operator is the ordinary trace after raising an index of the Hessian.
+No neighbourhood of regularity of the metric is required for this pointwise identity. -/
+lemma covariantDalembertian_eq_trace (hx : x ∈ C.domain)
+    (hφ : DifferentiableAt ℝ (fderiv ℝ φ) x) :
+    C.covariantDalembertian φ x = LinearMap.trace ℝ (SpaceTime d)
+      ((C.metricForm x).inverse.comp (C.covariantHessianForm φ x)).toLinearMap := by
+  rw [C.trace_inverse_comp hx, covariantDalembertian_def]
+  simp only [C.covariantHessianForm_basis φ hφ]
+
+end
 
 /-!
 

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Alex Vergara Gil. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alex Vergara Gil
+Authors: Matteo Cipollina, Alex Vergara Gil
 -/
 module
 
@@ -14,7 +14,7 @@ public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSliceLinearMap
 # Constant-time slices of spacetime
 
 The event at a given time and place, and the chain rule relating the spatial derivative of a field
-on `Space 3` to its chart derivative `∂_` on spacetime.
+on `Space d` to its chart derivative `∂_` on spacetime.
 
 ## i. Overview
 
@@ -51,6 +51,8 @@ open scoped SpaceTime
 
 namespace SpaceTime
 
+variable {d : ℕ}
+
 /-!
 
 ## A. The constant-time slice
@@ -63,11 +65,11 @@ derivatives of a static field.
 
 /-- The event at time `t` at the point `s` of space. -/
 noncomputable def spatialSliceEmbedding (c : SpeedOfLight) (t : Time) :
-    Space 3 → SpaceTime 3 :=
+    Space d → SpaceTime d :=
   fun s => (SpaceTime.toTimeAndSpace c).symm (t, s)
 
 /-- The slice map is its origin plus its linear part. -/
-lemma spatialSliceEmbedding_eq_add (c : SpeedOfLight) (t : Time) (s : Space 3) :
+lemma spatialSliceEmbedding_eq_add (c : SpeedOfLight) (t : Time) (s : Space d) :
     spatialSliceEmbedding c t s =
       (SpaceTime.toTimeAndSpace c).symm (t, 0) + spatialSliceLinearMap c s := by
   have hL : spatialSliceLinearMap c s = (SpaceTime.toTimeAndSpace c).symm (0, s) := by
@@ -77,25 +79,22 @@ lemma spatialSliceEmbedding_eq_add (c : SpeedOfLight) (t : Time) (s : Space 3) :
   ext <;> simp
 
 /-- The slice through the time and space coordinates of an event passes through that event. -/
-lemma spatialSliceEmbedding_time_space (c : SpeedOfLight) (x : SpaceTime 3) :
-    spatialSliceEmbedding c (SpaceTime.time c x) (SpaceTime.space x) = x := by
-  have hpair : (SpaceTime.time c x, SpaceTime.space x) = SpaceTime.toTimeAndSpace c x := by
-    simp [SpaceTime.toTimeAndSpace]
-  rw [spatialSliceEmbedding, hpair]
-  exact (SpaceTime.toTimeAndSpace c).symm_apply_apply x
+lemma spatialSliceEmbedding_time_space (c : SpeedOfLight) (x : SpaceTime d) :
+    spatialSliceEmbedding c (SpaceTime.time c x) (SpaceTime.space x) = x :=
+  SpaceTime.toTimeAndSpace_symm_apply_time_space x
 
 /-- Differentiating a field on spacetime along a constant-time slice is its chart derivative in
 the corresponding spatial direction. -/
-lemma spaceDeriv_comp_spatialSliceEmbedding (c : SpeedOfLight) (Φ : SpaceTime 3 → ℝ)
-    (t : Time) (s : Space 3) (k : Fin 3)
+lemma spaceDeriv_comp_spatialSliceEmbedding (c : SpeedOfLight) (Φ : SpaceTime d → ℝ)
+    (t : Time) (s : Space d) (k : Fin d)
     (hΦ : DifferentiableAt ℝ Φ (spatialSliceEmbedding c t s)) :
     Space.deriv k (fun u => Φ (spatialSliceEmbedding c t u)) s =
       ∂_ (Sum.inr k) Φ (spatialSliceEmbedding c t s) := by
-  let x₀ : SpaceTime 3 := (SpaceTime.toTimeAndSpace c).symm (t, 0)
-  have hfun : (fun u : Space 3 => Φ (spatialSliceEmbedding c t u)) =
+  let x₀ : SpaceTime d := (SpaceTime.toTimeAndSpace c).symm (t, 0)
+  have hfun : (fun u : Space d => Φ (spatialSliceEmbedding c t u)) =
       fun u => Φ (x₀ + spatialSliceLinearMap c u) :=
     funext fun u => congrArg Φ (spatialSliceEmbedding_eq_add c t u)
-  have hlin : HasFDerivAt (fun u : Space 3 => x₀ + spatialSliceLinearMap c u)
+  have hlin : HasFDerivAt (fun u : Space d => x₀ + spatialSliceLinearMap c u)
       (0 + spatialSliceLinearMap c) s :=
     (hasFDerivAt_const x₀ s).add (spatialSliceLinearMap c).hasFDerivAt
   have hΦ' : DifferentiableAt ℝ Φ (x₀ + spatialSliceLinearMap c s) :=

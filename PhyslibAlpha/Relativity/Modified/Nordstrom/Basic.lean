@@ -167,7 +167,7 @@ lemma NordstromSpacetime.ricciComp_diag (N : NordstromSpacetime) (x : SpaceTime 
     N.metric.ricciComp x σ σ =
       (-(2 : ℝ) * (N.φ x * ∂_ σ (fun y => ∂_ σ N.φ y) x - 2 * ∂_ σ N.φ x * ∂_ σ N.φ x)
         - (minkowski 3).gComp x σ σ *
-            (N.φ x * minkowskiDalembertian N.φ x
+            (N.φ x * CoordinateMetric.minkowskiDalembertian N.φ x
               + ∑ μ : Fin 1 ⊕ Fin 3, ∑ τ : Fin 1 ⊕ Fin 3,
                   (minkowski 3).ginvComp x μ τ * ∂_ μ N.φ x * ∂_ τ N.φ x))
         / N.φ x ^ 2 := by
@@ -177,7 +177,7 @@ lemma NordstromSpacetime.ricciComp_diag (N : NordstromSpacetime) (x : SpaceTime 
 `R = -6 □φ / φ³`, the four-dimensional conformal scalar curvature with its gradient term gone. -/
 lemma NordstromSpacetime.ricciScalar (N : NordstromSpacetime) (x : SpaceTime 3)
     (hφ : N.φ x ≠ 0) (hc2 : ContDiffAt ℝ 2 N.φ x) :
-    N.metric.ricciScalar x = -6 * minkowskiDalembertian N.φ x / N.φ x ^ 3 := by
+    N.metric.ricciScalar x = -6 * CoordinateMetric.minkowskiDalembertian N.φ x / N.φ x ^ 3 := by
   simpa [NordstromSpacetime.metric] using ricciScalar_minkowski_conformal_sq N.φ x hφ hc2
 
 /-- The field equation of Nordström's theory in its two forms: the geometric equation
@@ -185,7 +185,7 @@ lemma NordstromSpacetime.ricciScalar (N : NordstromSpacetime) (x : SpaceTime 3)
 lemma NordstromSpacetime.einsteinFokker_iff (N : NordstromSpacetime) (x : SpaceTime 3)
     (hφ : N.φ x ≠ 0) (hc2 : ContDiffAt ℝ 2 N.φ x) (T : ℝ) :
     N.metric.ricciScalar x = 24 * Real.pi * T ↔
-      minkowskiDalembertian N.φ x = -4 * Real.pi * N.φ x ^ 3 * T := by
+      CoordinateMetric.minkowskiDalembertian N.φ x = -4 * Real.pi * N.φ x ^ 3 * T := by
   rw [NordstromSpacetime.ricciScalar N x hφ hc2]
   have h3 : N.φ x ^ 3 ≠ 0 := pow_ne_zero 3 hφ
   constructor

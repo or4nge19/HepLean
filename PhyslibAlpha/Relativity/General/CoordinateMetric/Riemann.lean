@@ -73,10 +73,8 @@ Differentiating the Levi-Civita Christoffel symbols gives the mixed-index `(1, 3
 `R^ρ_{σμν} = ∂_μ Γ^ρ_{νσ} - ∂_ν Γ^ρ_{μσ} + Γ^ρ_{μλ} Γ^λ_{νσ} - Γ^ρ_{νλ} Γ^λ_{μσ}`. -/
 noncomputable def riemannComp {d : ℕ} (C : CoordinateMetric d)
     (x : SpaceTime d) (ρ σ μ ν : Fin 1 ⊕ Fin d) : ℝ :=
-  ∂_ μ (fun y => C.christoffel y ρ ν σ) x
-    - ∂_ ν (fun y => C.christoffel y ρ μ σ) x
-    + ∑ l, (C.christoffel x ρ μ l * C.christoffel x l ν σ
-          - C.christoffel x ρ ν l * C.christoffel x l μ σ)
+  riemannOfConnectionComp (C.christoffel x)
+    (fun α a b c => ∂_ α (fun z => C.christoffel z a b c) x) ρ σ μ ν
 
 /-- Mixed-index `(1, 3)` Riemann curvature tensor of a coordinate metric on `SpaceTime d`. -/
 noncomputable def riemann {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d) :
@@ -94,12 +92,26 @@ lemma riemannComp_formula {d : ℕ} (C : CoordinateMetric d)
               - C.christoffel x ρ ν l * C.christoffel x l μ σ) :=
   rfl
 
+/-- The curvature components on a regular patch depend only on the germ of the metric
+pairing. The two coordinate presentations can have different domains. -/
+lemma riemannComp_congr_metricForm {d : ℕ} {C D : CoordinateMetric d} {x : SpaceTime d}
+    (hx : C.domain ∈ nhds x) (hy : D.domain ∈ nhds x)
+    (hg : C.metricForm =ᶠ[nhds x] D.metricForm) : C.riemannComp x = D.riemannComp x := by
+  have hΓ : C.christoffel =ᶠ[nhds x] D.christoffel := by
+    filter_upwards [hx, hy, eventually_eventually_nhds.mpr hg] with y hC hD h
+    exact christoffel_congr_metricForm hC hD h
+  have hd : (fun α a b c => ∂_ α (fun z => C.christoffel z a b c) x) =
+      fun α a b c => ∂_ α (fun z => D.christoffel z a b c) x := by
+    funext α a b c
+    exact SpaceTime.deriv_congr_nhds α (hΓ.mono fun _ h => congrArg (fun Γ => Γ a b c) h)
+  exact congrArg₂ riemannOfConnectionComp hΓ.eq_of_nhds hd
+
 /-- Standard-basis components of `CoordinateMetric.riemann` agree with `riemannComp`. -/
 @[simp]
 lemma riemann_basis_repr_apply {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (b : ComponentIdx (S := realLorentzTensor d) ![.up, .down, .down, .down]) :
     (Tensor.basis _).repr (C.riemann x) b = C.riemannComp x (b 0) (b 1) (b 2) (b 3) := by
-  simp [riemann, riemannComp, riemannOfConnectionComp]
+  exact riemannOfConnection_basis_repr_apply _ _ b
 
 /-- The coordinate Riemann tensor equals `riemannOfConnection` evaluated at the metric's
 Christoffel symbols and their spacetime partial derivatives. -/
