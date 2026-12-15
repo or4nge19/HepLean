@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Alex Vergara Gil. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alex Vergara Gil
+Authors: Matteo Cipollina, Alex Vergara Gil
 -/
 module
 
@@ -44,6 +44,8 @@ open scoped SpaceTime
 
 namespace SpaceTime
 
+variable {d : ℕ}
+
 /-!
 
 ## A. The linear part of the slice
@@ -56,12 +58,12 @@ object of this module.
 
 /-- The linear part of the slice map: the displacement of the event from the origin `(t, 0)` of the
 slice. -/
-noncomputable def spatialSliceLinearMap (c : SpeedOfLight) : Space 3 →L[ℝ] SpaceTime 3 :=
+noncomputable def spatialSliceLinearMap (c : SpeedOfLight) : Space d →L[ℝ] SpaceTime d :=
   (SpaceTime.toTimeAndSpace c).symm.toContinuousLinearMap ∘L
-    ContinuousLinearMap.inr ℝ Time (Space 3)
+    ContinuousLinearMap.inr ℝ Time (Space d)
 
 /-- On the spatial basis, the linear part of the slice is the spatial basis of spacetime. -/
-lemma spatialSliceLinearMap_basis (c : SpeedOfLight) (k : Fin 3) :
+lemma spatialSliceLinearMap_basis (c : SpeedOfLight) (k : Fin d) :
     spatialSliceLinearMap c (Space.basis k) = Lorentz.Vector.basis (Sum.inr k) := by
   have h := congrArg (SpaceTime.toTimeAndSpace c).symm
     (SpaceTime.toTimeAndSpace_basis_inr (c := c) k)

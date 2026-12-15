@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Alex Vergara Gil. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alex Vergara Gil
+Authors: Matteo Cipollina, Alex Vergara Gil
 -/
 module
 
@@ -12,12 +12,12 @@ public import PhyslibAlpha.SpaceAndTime.SpaceTime.SpatialSlice
 
 # The spatial Laplacian on spacetime
 
-The Laplacian `∇²Φ = ∂₁²Φ + ∂₂²Φ + ∂₃²Φ` of a scalar field on spacetime, and its agreement with
+The Laplacian `∇²Φ = ∑ᵢ ∂ᵢ²Φ` of a scalar field on spacetime, and its agreement with
 Physlib's Laplacian on space.
 
 ## i. Overview
 
-For a field on spacetime the sum of the second spatial chart derivatives, `∂₁² + ∂₂² + ∂₃²`, is the
+For a field on spacetime the sum of the second spatial chart derivatives, `∑ᵢ ∂ᵢ²`, is the
 flat-space Laplacian applied on each constant-time slice. This is the operator that appears in the
 Newtonian limit of the linearized field equations and in the spatial part of the wave operator. The
 module proves `spatialLaplacian_eq_space_laplacian`: on the slice at the time of `x`, the chart sum
@@ -26,7 +26,7 @@ operator on space agree.
 
 ## ii. Key results
 
-- `spatialLaplacian` : the spatial Laplacian `∂₁²Φ + ∂₂²Φ + ∂₃²Φ` of a scalar field on spacetime.
+- `spatialLaplacian` : the spatial Laplacian `∑ᵢ ∂ᵢ²Φ` of a scalar field on spacetime.
 - `spatialLaplacian_const`, `spatialLaplacian_add`, `spatialLaplacian_const_mul`,
   `spatialLaplacian_neg` : vanishing on constants and linearity.
 - `spatialLaplacian_eq_space_laplacian` : agreement with `Space.laplacian` on a constant-time slice.
@@ -50,38 +50,40 @@ open scoped SpaceTime
 
 namespace SpaceTime
 
+variable {d : ℕ}
+
 /-!
 
 ## A. The spatial Laplacian and its agreement with `Space.laplacian`
 
-The chart expression `∂₁²Φ + ∂₂²Φ + ∂₃²Φ` and the Laplacian of the restriction of `Φ` to a
+The chart expression `∑ᵢ ∂ᵢ²Φ` and the Laplacian of the restriction of `Φ` to a
 constant-time slice compute the same number, so results about one apply to the other.
 
 -/
 
-/-- The spatial Laplacian `∇²Φ = ∂₁²Φ + ∂₂²Φ + ∂₃²Φ` of a scalar field on spacetime. -/
-noncomputable def spatialLaplacian (Φ : SpaceTime 3 → ℝ) (x : SpaceTime 3) : ℝ :=
-  ∑ k : Fin 3, ∂_ (Sum.inr k) (∂_ (Sum.inr k) Φ) x
+/-- The spatial Laplacian `∇²Φ = ∑ᵢ ∂ᵢ²Φ` of a scalar field on spacetime. -/
+noncomputable def spatialLaplacian (Φ : SpaceTime d → ℝ) (x : SpaceTime d) : ℝ :=
+  ∑ k : Fin d, ∂_ (Sum.inr k) (∂_ (Sum.inr k) Φ) x
 
 /-- The spatial Laplacian of a constant field vanishes. -/
-lemma spatialLaplacian_const (c : ℝ) (x : SpaceTime 3) :
-    spatialLaplacian (fun _ : SpaceTime 3 => c) x = 0 := by
+lemma spatialLaplacian_const (c : ℝ) (x : SpaceTime d) :
+    spatialLaplacian (fun _ : SpaceTime d => c) x = 0 := by
   simp only [spatialLaplacian]
   refine Finset.sum_eq_zero fun k _ => ?_
-  have h1 : ∂_ (Sum.inr k) (fun _ : SpaceTime 3 => c) = fun _ => 0 :=
+  have h1 : ∂_ (Sum.inr k) (fun _ : SpaceTime d => c) = fun _ => 0 :=
     funext fun y => SpaceTime.deriv_const_at (Sum.inr k) c y
   rw [h1]
   exact SpaceTime.deriv_const_at (Sum.inr k) 0 x
 
 /-- Additivity of the spatial Laplacian on `C²` scalar fields. -/
-lemma spatialLaplacian_add {Φ Ψ : SpaceTime 3 → ℝ} {x : SpaceTime 3}
+lemma spatialLaplacian_add {Φ Ψ : SpaceTime d → ℝ} {x : SpaceTime d}
     (hΦ : ContDiffAt ℝ 2 Φ x) (hΨ : ContDiffAt ℝ 2 Ψ x) :
     spatialLaplacian (fun y => Φ y + Ψ y) x = spatialLaplacian Φ x + spatialLaplacian Ψ x := by
   simp only [spatialLaplacian, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun k _ => SpaceTime.deriv_deriv_add_at (Sum.inr k) hΦ hΨ
 
 /-- Scaling linearity of the spatial Laplacian: `∇²(cΦ) = c∇²Φ`. -/
-lemma spatialLaplacian_const_mul (c : ℝ) {Φ : SpaceTime 3 → ℝ} {x : SpaceTime 3}
+lemma spatialLaplacian_const_mul (c : ℝ) {Φ : SpaceTime d → ℝ} {x : SpaceTime d}
     (hΦ : ContDiffAt ℝ 2 Φ x) :
     spatialLaplacian (fun y => c * Φ y) x = c * spatialLaplacian Φ x := by
   simp only [spatialLaplacian, Finset.mul_sum]
@@ -94,7 +96,7 @@ lemma spatialLaplacian_const_mul (c : ℝ) {Φ : SpaceTime 3 → ℝ} {x : Space
     SpaceTime.deriv_const_mul_at (Sum.inr k) c (SpaceTime.deriv_differentiableAt _ hΦ)]
 
 /-- Sign linearity of the spatial Laplacian: `∇²(-Φ) = -∇²Φ`. -/
-lemma spatialLaplacian_neg (Φ : SpaceTime 3 → ℝ) (x : SpaceTime 3) :
+lemma spatialLaplacian_neg (Φ : SpaceTime d → ℝ) (x : SpaceTime d) :
     spatialLaplacian (fun y => -Φ y) x = -spatialLaplacian Φ x := by
   simp only [spatialLaplacian, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun k _ => ?_
@@ -104,16 +106,16 @@ lemma spatialLaplacian_neg (Φ : SpaceTime 3 → ℝ) (x : SpaceTime 3) :
 
 /-- On the constant-time slice through `x`, the spatial Laplacian of a `C²` field on spacetime is
 Physlib's Laplacian of its restriction to the slice. -/
-lemma spatialLaplacian_eq_space_laplacian (c : SpeedOfLight) (Φ : SpaceTime 3 → ℝ)
-    (x : SpaceTime 3) (hΦ : ContDiffAt ℝ 2 Φ x) :
+lemma spatialLaplacian_eq_space_laplacian (c : SpeedOfLight) (Φ : SpaceTime d → ℝ)
+    (x : SpaceTime d) (hΦ : ContDiffAt ℝ 2 Φ x) :
     spatialLaplacian Φ x =
       Space.laplacian
-        (fun s : Space 3 => Φ (spatialSliceEmbedding c (SpaceTime.time c x) s))
+        (fun s : Space d => Φ (spatialSliceEmbedding c (SpaceTime.time c x) s))
         (SpaceTime.space x) := by
   have hx : spatialSliceEmbedding c (SpaceTime.time c x) (SpaceTime.space x) = x :=
     spatialSliceEmbedding_time_space c x
-  have hcont : Continuous (spatialSliceEmbedding c (SpaceTime.time c x)) := by
-    have heq : spatialSliceEmbedding c (SpaceTime.time c x) = fun s : Space 3 =>
+  have hcont : Continuous (spatialSliceEmbedding (d := d) c (SpaceTime.time c x)) := by
+    have heq : spatialSliceEmbedding c (SpaceTime.time c x) = fun s : Space d =>
         (SpaceTime.toTimeAndSpace c).symm (SpaceTime.time c x, 0) + spatialSliceLinearMap c s :=
       funext fun s => spatialSliceEmbedding_eq_add c (SpaceTime.time c x) s
     rw [heq]
@@ -123,7 +125,7 @@ lemma spatialLaplacian_eq_space_laplacian (c : SpeedOfLight) (Φ : SpaceTime 3 �
   have hnear : ∀ᶠ s in nhds (SpaceTime.space x),
       ContDiffAt ℝ 2 Φ (spatialSliceEmbedding c (SpaceTime.time c x) s) :=
     hcont.continuousAt.tendsto.eventually (hΦx.eventually (by simp))
-  have hsecond : ∀ k : Fin 3,
+  have hsecond : ∀ k : Fin d,
       Space.deriv k (Space.deriv k
           (fun u => Φ (spatialSliceEmbedding c (SpaceTime.time c x) u))) (SpaceTime.space x) =
         ∂_ (Sum.inr k) (∂_ (Sum.inr k) Φ) x := by
@@ -136,9 +138,7 @@ lemma spatialLaplacian_eq_space_laplacian (c : SpeedOfLight) (Φ : SpaceTime 3 �
     rw [Space.deriv_eq_fderiv_basis, hcongr.fderiv_eq, ← Space.deriv_eq_fderiv_basis,
       spaceDeriv_comp_spatialSliceEmbedding c (∂_ (Sum.inr k) Φ) _ _ k
         (SpaceTime.deriv_differentiableAt _ hΦx), hx]
-  rw [congrFun (Space.laplacian_eq_sum_snd_deriv
-      (fun s => Φ (spatialSliceEmbedding c (SpaceTime.time c x) s))) (SpaceTime.space x),
-    Fin.sum_univ_three, hsecond 0, hsecond 1, hsecond 2]
-  simp only [spatialLaplacian, Fin.sum_univ_three]
+  rw [Space.laplacian_eq_sum_snd_deriv]
+  exact Finset.sum_congr rfl fun k _ ↦ (hsecond k).symm
 
 end SpaceTime
