@@ -13,31 +13,22 @@ public import Mathlib.Topology.Algebra.Module.Star
 /-!
 # Pseudo-inner product spaces
 
-A pseudo-inner product is a continuous nondegenerate Hermitian form which need not be positive.
+A pseudo-inner product is a nondegenerate Hermitian form which need not be positive.
 
 ## i. Overview
 
-A pseudo-inner product space is a topological vector space `E` over `𝕜 = ℝ` or `ℂ` with a
-continuous form `pseudoInner 𝕜 v w`, conjugate-linear in `v` and linear in `w`, which is
-conjugate-symmetric and nondegenerate. Over `ℝ` in finite dimension these are the scalar products
-of O'Neill. Every inner product space is a pseudo-inner product space, by an instance whose form is
-`inner 𝕜` by `rfl`. In finite dimension the form identifies `E` with its dual.
-
-The following variable block is the standard way to say "let `E` be a pseudo-inner product
-space":
-```
-variable {𝕜 E : Type*} [RCLike 𝕜] [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E]
-  [PseudoInnerProductSpace 𝕜 E]
-```
+A vector space `E` over `𝕜 = ℝ` or `ℂ` carries a topology. The form is given by a continuous
+conjugate-linear map from `E` to its strong dual. This makes the pairing separately continuous.
+On normed spaces `Continuous.pseudoInner` gives joint continuity. For a finite-dimensional
+Hausdorff topological vector space the form identifies `E` with its strong dual.
 
 The class does not extend `Inner`. On a space which already carries an inner product, such as a
 tangent space of a Riemannian manifold, the inner product and an indefinite form coexist, and
-`inner 𝕜` keeps its meaning. O'Neill's scalar products are real and finite-dimensional; here the
-scalars are `ℝ` or `ℂ` and `E` is any topological vector space.
+`inner 𝕜` keeps its meaning. O'Neill's scalar products are the finite-dimensional real case.
 
 ## ii. Key results
 
-- `PseudoInnerProductSpace 𝕜 E` : a continuous, conjugate-symmetric, nondegenerate form on `E`.
+- `PseudoInnerProductSpace 𝕜 E` specifies the map and its Hermitian and nondegeneracy laws.
 - `pseudoInner 𝕜 v w` : the form evaluated at two vectors.
 - `InnerProductSpace.toPseudoInnerProductSpace` : an inner product space is a pseudo-inner
   product space, and `pseudoInner_eq_inner` holds by `rfl`.
@@ -45,7 +36,7 @@ scalars are `ℝ` or `ℂ` and `E` is any topological vector space.
   finite-dimensional space.
 - `PseudoInnerProductSpace.neg` : the negated form.
 - `PseudoInnerProductSpace.flatEquiv` : the musical isomorphism `v ↦ pseudoInner 𝕜 v ·` from `E`
-  onto `StrongDual 𝕜 E` in finite dimension; its inverse raises indices.
+  onto `StrongDual 𝕜 E` for finite-dimensional Hausdorff topological vector spaces.
 
 ## iii. Table of contents
 
@@ -74,12 +65,12 @@ open ComplexConjugate Module
 
 -/
 
-/-- A *pseudo-inner product space* is a topological vector space with a continuous sesquilinear
-form which is conjugate-symmetric and nondegenerate, but not necessarily positive. -/
+/-- A nondegenerate Hermitian pairing represented by a continuous conjugate-linear map
+from a vector space with a topology to its strong dual. -/
 @[ext]
 class PseudoInnerProductSpace (𝕜 E : Type*) [RCLike 𝕜] [AddCommGroup E] [Module 𝕜 E]
     [TopologicalSpace E] where
-  /-- The form as a continuous sesquilinear map, conjugate-linear in its first argument. -/
+  /-- The continuous conjugate-linear map taking a vector to its associated functional. -/
   pseudoInnerSL : E →L⋆[𝕜] E →L[𝕜] 𝕜
   /-- The form is conjugate-symmetric. -/
   protected pseudoInner_conj_symm (v w : E) : conj (pseudoInnerSL w v) = pseudoInnerSL v w
@@ -183,6 +174,15 @@ lemma PseudoInnerProductSpace.injective_pseudoInnerSL :
   fun _ _ h ↦ ext_pseudoInner_right fun w ↦ congr($h w)
 
 end Basic
+
+/-- On normed spaces the pairing is jointly continuous. -/
+@[fun_prop]
+lemma Continuous.pseudoInner (𝕜 : Type*) [RCLike 𝕜] {F X : Type*} [NormedAddCommGroup F]
+    [NormedSpace 𝕜 F] [PseudoInnerProductSpace 𝕜 F] [TopologicalSpace X] {f g : X → F}
+    (hf : Continuous f) (hg : Continuous g) :
+    Continuous (fun x ↦ _root_.pseudoInner 𝕜 (f x) (g x)) :=
+  Continuous.clm_apply
+    ((PseudoInnerProductSpace.pseudoInnerSL : F →L⋆[𝕜] StrongDual 𝕜 F).continuous.comp hf) hg
 
 /-!
 
