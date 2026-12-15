@@ -1,10 +1,12 @@
 /-
 Copyright (c) 2026 Alex Vergara Gil. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alex Vergara Gil
+Authors: Matteo Cipollina, Alex Vergara Gil
 -/
 module
 
+public import Mathlib.LinearAlgebra.Trace
+public import PhyslibAlpha.Mathematics.ForMathlib.ContinuousLinearMap
 public import Physlib.Relativity.Tensors.RealTensor.Metrics.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Units.Basic
 public import Physlib.SpaceAndTime.SpaceTime.Basic
@@ -31,7 +33,8 @@ coordinate carrier and tensor index space, while all curved-space contractions a
 raising/lowering are carried out explicitly with the chart metric `g` and inverse `ginv` rather
 than the flat Minkowski metric `η`. On `domain`, the inverse metric is automatically symmetric,
 agrees with the matrix inverse of the covariant components, and inherits componentwise
-differentiability from `g`.
+differentiability from `g`. Evaluating the metric on arbitrary vectors gives the bilinear pairing
+used to lower indices in the Levi-Civita connection.
 
 ## ii. Key results
 
@@ -60,6 +63,11 @@ differentiability from `g`.
   the inverse metric matrix and both matrix inverse relations on the regular domain.
 - `CoordinateMetric.contract_ginvComp_gComp` : recovering a vector from its metric-lowered
   components by raising the index with the inverse metric.
+- `CoordinateMetric.metricForm` pairs two spacetime vectors using the chart metric.
+- `CoordinateMetric.contDiffAt_metricForm_iff` relates its regularity to that of its components.
+- `CoordinateMetric.trace_inverse_comp` computes the metric trace of any bilinear form.
+- `CoordinateMetric.ofMetricForm` reads a metric on any set where the form is invertible
+  and symmetric. Reading it back recovers the original form throughout that set.
 
 ## iii. Table of contents
 
@@ -68,6 +76,8 @@ differentiability from `g`.
   - A.2. Constant and Minkowski metrics
   - A.3. Inverse metric symmetry, differentiability, and contractions
   - A.4. Metrics from component functions
+- B. The metric on spacetime vectors
+- C. From a bilinear form to a coordinate metric
 
 ## iv. References
 
@@ -396,6 +406,13 @@ lemma contract_ginvComp_gComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime 
   rw [C.sum_ginvComp_mul_gComp_eq_mulVec x v ρ, Matrix.mulVec_mulVec,
     C.ginvMatrix_mul_gMatrix hx, Matrix.one_mulVec]
 
+/-- Raising the components of a covector and lowering them again recovers the covector. -/
+lemma contract_gComp_ginvComp {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+    (hx : x ∈ C.domain) (ρ : Fin 1 ⊕ Fin d) (v : Fin 1 ⊕ Fin d → ℝ) :
+    (∑ l, C.gComp x ρ l * (∑ a, C.ginvComp x l a * v a)) = v ρ := by
+  have h := congrFun (Matrix.mulVec_mulVec v (C.gMatrix x) (C.ginvMatrix x)) ρ
+  rwa [C.gMatrix_mul_ginvMatrix hx, Matrix.one_mulVec] at h
+
 /-- On the regular domain, the inverse metric matrix equals the matrix inverse of `gMatrix`. -/
 lemma ginvMatrix_eq_inv {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} (hx : x ∈ C.domain) :
     C.ginvMatrix x = (C.gMatrix x)⁻¹ :=
@@ -598,6 +615,218 @@ lemma ofComponents_ginvComp {d : ℕ} {g ginv : SpaceTime d → Fin 1 ⊕ Fin d 
       if μ = ν then 1 else 0} (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
     (ofComponents g ginv domain hg hinv).ginvComp x μ ν = ginv x μ ν := by
   simp [ginvComp]
+
+section Matrix
+
+variable {d : ℕ} (g : SpaceTime d → Matrix (Fin 1 ⊕ Fin d) (Fin 1 ⊕ Fin d) ℝ)
+  (s : Set (SpaceTime d)) (hs : ∀ x, (g x).IsSymm) (hi : ∀ x ∈ s, (g x).Nondegenerate)
+
+/-- A symmetric matrix field determines a coordinate metric on any set of regular points.
+The inverse components are computed by matrix inversion. -/
+noncomputable def ofMatrix : CoordinateMetric d :=
+  ofComponents g (fun x i j => (g x)⁻¹ i j) s (fun x i j => (hs x).apply j i) fun x hx i j => by
+    have hu := isUnit_iff_ne_zero.mpr (Matrix.nondegenerate_iff_det_ne_zero.mp (hi x hx))
+    simpa only [Matrix.mul_apply, Matrix.one_apply] using
+      congrArg (fun M => M i j) (Matrix.mul_nonsing_inv (g x) hu)
+
+@[simp]
+lemma gMatrix_ofMatrix (x : SpaceTime d) : (ofMatrix g s hs hi).gMatrix x = g x := by
+  ext i j
+  exact ofComponents_gComp x i j
+
+end Matrix
+
+/-!
+
+## B. The metric on spacetime vectors
+
+The metric lowers a vector index. On the regular domain the inverse metric raises it back.
+
+-/
+
+open Lorentz.Vector (basis basis_repr_apply ext_of_apply)
+
+variable {d : ℕ} (C : CoordinateMetric d)
+
+/-- The covariant metric acting on a pair of spacetime vectors. -/
+noncomputable def metricForm (x : SpaceTime d) : SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] ℝ :=
+  LinearMap.toContinuousLinearMap (basis.constr ℝ fun i =>
+    LinearMap.toContinuousLinearMap (basis.constr ℝ (C.gComp x i)))
+
+/-- The coordinate vectors recover the covariant metric components. -/
+@[simp]
+lemma metricForm_basis (x : SpaceTime d) (i j : Fin 1 ⊕ Fin d) :
+    C.metricForm x (basis i) (basis j) = C.gComp x i j := by
+  simp [metricForm]
+
+/-- The metric pairing is symmetric on arbitrary spacetime vectors. -/
+lemma metricForm_symm (x u v : SpaceTime d) : C.metricForm x u v = C.metricForm x v u := by
+  have h : C.metricForm x = (C.metricForm x).flip := by
+    refine ContinuousLinearMap.coe_injective (basis.ext fun i => ?_)
+    refine ContinuousLinearMap.coe_injective (basis.ext fun j => ?_)
+    simp only [ContinuousLinearMap.coe_coe, ContinuousLinearMap.flip_apply, metricForm_basis,
+      C.gComp_symm x i j]
+  exact congrArg (fun B : SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] ℝ => B u v) h
+
+/-- Pairing a vector with the `j`-th coordinate vector gives its lowered component `vⱼ`. -/
+lemma metricForm_apply_basis (x v : SpaceTime d) (j : Fin 1 ⊕ Fin d) :
+    C.metricForm x v (basis j) = ∑ i, v i * C.gComp x i j := by
+  simpa only [map_sum, map_smul, sum_apply, smul_apply, smul_eq_mul,
+    basis_repr_apply, metricForm_basis] using
+    congrArg (fun w : SpaceTime d => C.metricForm x w (basis j)) (basis.sum_repr v).symm
+
+/-- The metric pairing is the bilinear form of its component matrix in the coordinate basis. -/
+lemma metricForm_eq_toBilin' (x u v : SpaceTime d) :
+    C.metricForm x u v =
+      (C.gMatrix x).toBilin' (Lorentz.Vector.equivPi d u) (Lorentz.Vector.equivPi d v) := by
+  refine (congrArg (fun w : SpaceTime d => C.metricForm x w v) (basis.sum_repr u).symm).trans ?_
+  simp only [map_sum, map_smul, sum_apply, smul_apply, smul_eq_mul, basis_repr_apply,
+    Matrix.toBilin'_apply', Matrix.mulVec, dotProduct, Lorentz.Vector.equivPi_apply]
+  refine Finset.sum_congr rfl fun i _ => congrArg (u i * ·) ?_
+  rw [C.metricForm_symm, C.metricForm_apply_basis]
+  exact Finset.sum_congr rfl fun j _ => by rw [C.gComp_symm x j i, mul_comm]; rfl
+
+variable {x : SpaceTime d}
+
+/-- Raising the lowered components of a vector recovers its original components. -/
+lemma sum_ginvComp_mul_metricForm (hx : x ∈ C.domain) (v : SpaceTime d) (i : Fin 1 ⊕ Fin d) :
+    ∑ j, C.ginvComp x i j * C.metricForm x v (basis j) = v i := by
+  refine Eq.trans ?_ (C.contract_ginvComp_gComp hx i v)
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [metricForm_apply_basis]
+  congr 1
+  exact Finset.sum_congr rfl fun a _ => by rw [C.gComp_symm x j a, mul_comm]
+
+/-- On the regular domain the metric identifies vectors with covectors. -/
+lemma metricForm_isInvertible (hx : x ∈ C.domain) : (C.metricForm x).IsInvertible := by
+  refine (ContinuousLinearMap.isInvertible_iff_nondegenerate _).mpr fun v hv ↦ ?_
+  refine ext_of_apply fun i ↦ ?_
+  rw [← C.sum_ginvComp_mul_metricForm hx v i]
+  simp [hv]
+
+/-- Pointwise differentiability of the metric is equivalent to that of its components. -/
+lemma differentiableAt_metricForm_iff :
+    DifferentiableAt ℝ C.metricForm x ↔ ∀ i j, DifferentiableAt ℝ (fun y => C.gComp y i j) x := by
+  let e (F : Type) [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] :
+      ((Fin 1 ⊕ Fin d) → F) ≃L[ℝ] (SpaceTime d →L[ℝ] F) :=
+    ((basis.constr ℝ).trans LinearMap.toContinuousLinearMap).toContinuousLinearEquiv
+  exact ((e (SpaceTime d →L[ℝ] ℝ)).comp_differentiableAt_iff
+    (f := fun y i => e ℝ (C.gComp y i))).trans (differentiableAt_pi.trans
+      (forall_congr' fun i => (e ℝ).comp_differentiableAt_iff.trans differentiableAt_pi))
+
+/-- The metric has regularity `Cⁿ` at a point exactly when each component does. -/
+lemma contDiffAt_metricForm_iff {n : WithTop ℕ∞} :
+    ContDiffAt ℝ n C.metricForm x ↔ ∀ i j, ContDiffAt ℝ n (fun y => C.gComp y i j) x := by
+  let e (F : Type) [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] :
+      ((Fin 1 ⊕ Fin d) → F) ≃L[ℝ] (SpaceTime d →L[ℝ] F) :=
+    ((basis.constr ℝ).trans LinearMap.toContinuousLinearMap).toContinuousLinearEquiv
+  exact ((e (SpaceTime d →L[ℝ] ℝ)).comp_contDiffAt_iff
+    (f := fun y i => e ℝ (C.gComp y i))).trans (contDiffAt_pi.trans
+      (forall_congr' fun i => (e ℝ).comp_contDiffAt_iff.trans contDiffAt_pi))
+
+/-- For fixed vectors, differentiating their pairing differentiates only the metric. -/
+lemma fderiv_metricForm_apply (hg : DifferentiableAt ℝ C.metricForm x) (u v w : SpaceTime d) :
+    fderiv ℝ C.metricForm x u v w = fderiv ℝ (fun y => C.metricForm y v w) x u := by
+  rw [fderiv_clm_apply (hg.clm_apply (differentiableAt_const v)) (differentiableAt_const w),
+    fderiv_clm_apply hg (differentiableAt_const v)]
+  simp
+
+/-- Raising the first slot and taking the trace contracts a bilinear form with the inverse
+metric. The form need not be symmetric. -/
+lemma trace_inverse_comp (hx : x ∈ C.domain) (B : SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] ℝ) :
+    LinearMap.trace ℝ (SpaceTime d) ((C.metricForm x).inverse.comp B).toLinearMap =
+      ∑ i, ∑ j, C.ginvComp x i j * B (basis i) (basis j) := by
+  rw [LinearMap.trace_eq_matrix_trace ℝ basis]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  simp only [Matrix.diag_apply, LinearMap.toMatrix_apply, basis_repr_apply,
+    ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply]
+  rw [← C.sum_ginvComp_mul_metricForm hx, (C.metricForm_isInvertible hx).self_apply_inverse]
+
+/-!
+
+## C. From a bilinear form to a coordinate metric
+
+An intrinsic metric in a chart gives one bilinear form at each point of the chart target.
+Its inverse components are determined there. Values outside the target need not even
+be symmetric, so the construction extends both tensors by zero.
+
+-/
+
+open Lorentz.Vector (coordCLM coordCLM_apply basis_apply)
+
+/-- The inverse components are the coordinates of the raised coordinate covectors. -/
+lemma ginvComp_eq_inverse (hx : x ∈ C.domain) (i j : Fin 1 ⊕ Fin d) :
+    C.ginvComp x i j = ((C.metricForm x).inverse (coordCLM j)) i := by
+  rw [← C.sum_ginvComp_mul_metricForm hx, (C.metricForm_isInvertible hx).self_apply_inverse]
+  simp [coordCLM_apply, basis_apply]
+
+/-- It suffices to compare the covariant components to identify the metric on all vectors. -/
+lemma metricForm_eq_iff (G : SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] ℝ) :
+    C.metricForm x = G ↔ ∀ i j, C.gComp x i j = G (basis i) (basis j) := by
+  constructor
+  · intro h i j
+    rw [← h, metricForm_basis]
+  · intro h
+    refine ContinuousLinearMap.coe_injective (basis.ext fun i => ?_)
+    refine ContinuousLinearMap.coe_injective (basis.ext fun j => ?_)
+    simp only [ContinuousLinearMap.coe_coe, metricForm_basis, h]
+
+/-- On the regular domain the bilinear pairing determines both original tensors. -/
+lemma metricForm_eq_iff_tensors {D : CoordinateMetric d} (hx : x ∈ C.domain) (hy : x ∈ D.domain) :
+    C.metricForm x = D.metricForm x ↔ C.g x = D.g x ∧ C.ginv x = D.ginv x := by
+  constructor
+  · intro h
+    constructor
+    · apply (Tensor.basis _).repr.injective
+      ext b
+      rw [g_basis_repr_apply, g_basis_repr_apply, ← metricForm_basis, ← metricForm_basis, h]
+    · apply (Tensor.basis _).repr.injective
+      ext b
+      rw [ginv_basis_repr_apply, ginv_basis_repr_apply, C.ginvComp_eq_inverse hx,
+        D.ginvComp_eq_inverse hy, h]
+  · rintro ⟨hg, _⟩
+    refine (C.metricForm_eq_iff _).mpr fun i j ↦ ?_
+    rw [metricForm_basis, gComp, gComp, hg]
+
+variable (G : SpaceTime d → SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] ℝ)
+  (s : Set (SpaceTime d)) (hs : ∀ z ∈ s, ∀ v w, G z v w = G z w v)
+  (hi : ∀ z ∈ s, (G z).IsInvertible)
+
+/-- Read a metric in the standard frame on any set where the form is symmetric and
+nondegenerate. In particular no extension of the metric across a chart singularity is needed. -/
+noncomputable def ofMetricForm : CoordinateMetric d := by
+  classical
+  refine ofComponents
+    (fun z i j => if z ∈ s then G z (basis i) (basis j) else 0)
+    (fun z i j => if z ∈ s then ((G z).inverse (coordCLM j)) i else 0) s ?_ ?_
+  · intro z i j
+    split
+    · exact hs z (by assumption) _ _
+    · rfl
+  · intro z hz i j
+    let v := (G z).inverse (coordCLM j)
+    calc
+      _ = G z (basis i) v := by
+        simpa only [hz, ite_true, map_sum, map_smul, smul_eq_mul, basis_repr_apply, v, mul_comm]
+          using congrArg (G z (basis i)) (basis.sum_repr v)
+      _ = G z v (basis i) := hs z hz _ _
+      _ = _ := by
+        rw [(hi z hz).self_apply_inverse, coordCLM_apply, basis_apply]
+
+@[simp]
+lemma ofMetricForm_domain : (ofMetricForm G s hs hi).domain = s := rfl
+
+/-- Reading the coordinate metric back on its domain recovers the original form. -/
+lemma metricForm_ofMetricForm (hx : x ∈ s) :
+    (ofMetricForm G s hs hi).metricForm x = G x := by
+  apply (metricForm_eq_iff _ _).mpr
+  intro i j
+  simp only [ofMetricForm, ofComponents_gComp, hx, ite_true]
+
+/-- Near an interior point all local metric calculations use the original form. -/
+lemma metricForm_ofMetricForm_eventuallyEq (hx : s ∈ nhds x) :
+    Filter.EventuallyEq (nhds x) (ofMetricForm G s hs hi).metricForm G :=
+  Filter.eventually_of_mem hx fun _ hy => metricForm_ofMetricForm G s hs hi hy
 
 end CoordinateMetric
 
