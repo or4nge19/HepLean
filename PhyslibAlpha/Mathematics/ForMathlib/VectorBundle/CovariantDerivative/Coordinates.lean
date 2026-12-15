@@ -1,0 +1,129 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.OpenSubset
+
+/-!
+# Covariant derivatives on open subsets of normed spaces
+
+A field of continuous bilinear maps specifies a connection in the coordinate frame.
+
+## i. Overview
+
+In the canonical tangent trivialization, a covariant derivative is the ordinary derivative
+plus a bilinear correction. Evaluating the connection on constant vector fields recovers
+the correction, and its antisymmetric part gives the torsion.
+
+## ii. Key results
+
+- `CovariantDerivative.ofChristoffel` constructs a connection from its coefficients.
+- `CovariantDerivative.torsion_apply_const` computes the torsion on constant fields.
+- `CovariantDerivative.eq_of_apply_const` determines the connection on differentiable fields.
+
+## iii. Table of contents
+
+- A. Connections in the coordinate frame
+
+## iv. References
+
+- B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Chapter 3.
+  [ref: oneill_1983_semi_riemannian]
+
+-/
+
+@[expose] public section
+
+open scoped Manifold
+open Bundle FiberBundle TopologicalSpace.Opens
+
+namespace CovariantDerivative
+
+/-!
+
+## A. Connections in the coordinate frame
+
+-/
+
+variable {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {U : TopologicalSpace.Opens E}
+
+local notation "𝓙" => 𝓘(𝕜, E)
+
+/-- In the coordinate frame a vector field is differentiable iff its values are. -/
+lemma mdifferentiableAt_vectorField_iff (Y : ∀ y : U, TangentSpace 𝓙 y) (x : U) :
+    MDifferentiableAt 𝓙 ((𝓙).prod 𝓙) (T% Y) x ↔ MDifferentiableAt 𝓙 𝓙 (fun y ↦ (Y y : E)) x := by
+  refine (mdifferentiableAt_section 𝓙 Y).trans ?_
+  have he (y : U) : (trivializationAt E (TangentSpace 𝓙) x ⟨y, Y y⟩).2 = Y y := by
+    exact (symm_trivializationAt_apply (𝕜 := 𝕜) x y _).symm.trans
+      (Trivialization.symm_apply_apply_mk _ (mem_chart_source E y) (Y y))
+  simp only [he]
+
+/-- The connection with coefficients `Γ` in the canonical frame of an open set. -/
+noncomputable def ofChristoffel (Γ : U → E →L[𝕜] E →L[𝕜] E) :
+    CovariantDerivative 𝓙 E (TangentSpace 𝓙 : U → Type _) where
+  toFun Y x :=
+    let D : E →L[𝕜] E := mvfderiv 𝓙 (fun y ↦ (Y y : E)) x
+    D + (Γ x).flip (Y x)
+  isCovariantDerivativeOnUniv := by
+    constructor
+    · intro Y Z x hY hZ _
+      have h := mvfderiv_add ((mdifferentiableAt_vectorField_iff Y x).mp hY)
+        ((mdifferentiableAt_vectorField_iff Z x).mp hZ)
+      refine Eq.trans (congrArg₂ (fun A B : E →L[𝕜] E ↦ A + B) h
+        (map_add (Γ x).flip (Y x) (Z x))) ?_
+      exact add_add_add_comm _ _ _ _
+    · intro Y g x hY hg _
+      have h := mvfderiv_smul hg ((mdifferentiableAt_vectorField_iff Y x).mp hY)
+      refine Eq.trans (congrArg₂ (fun A B : E →L[𝕜] E ↦ A + B) h
+        (map_smul (Γ x).flip (g x) (Y x))) ?_
+      let D : E →L[𝕜] E := mvfderiv 𝓙 (fun y ↦ (Y y : E)) x
+      let B : E →L[𝕜] E := (mvfderiv 𝓙 g x).smulRight (Y x)
+      exact (add_right_comm (g x • D) B (g x • (Γ x).flip (Y x))).trans
+        (congrArg (· + B) (smul_add (g x) D ((Γ x).flip (Y x))).symm)
+
+/-- The connection coefficients are recovered by evaluating on constant fields. -/
+lemma ofChristoffel_apply_const (Γ : U → E →L[𝕜] E →L[𝕜] E) (x : U) (u v : E) :
+    ofChristoffel Γ (fun _ ↦ v) x u = Γ x u v := by
+  have h := mvfderiv_const (I := 𝓙) (x := x) v
+  exact DFunLike.congr_fun
+    ((congrArg (fun A : E →L[𝕜] E ↦ A + (Γ x).flip v) h).trans (zero_add _)) u
+
+variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
+
+/-- The torsion is the antisymmetric part of the coordinate connection coefficients. -/
+lemma torsion_apply_const [CompleteSpace E]
+    (cov : CovariantDerivative 𝓙 E (TangentSpace 𝓙 : U → Type _))
+    (x : U) (u v : E) :
+    cov.torsion x u v = (cov (fun _ ↦ v) x u : E) - (cov (fun _ ↦ u) x v : E) := by
+  let P (v : E) : ∀ y : U, TangentSpace 𝓙 y := fun _ ↦ v
+  have hd (v : E) := (mdifferentiableAt_vectorField_iff (P v) x).mpr
+    (mdifferentiableAt_const (c := v))
+  have h := cov.torsion_apply (hd u) (hd v)
+  rw [mlieBracket_const, sub_zero] at h
+  exact h
+
+/-- Two connections that agree on constant fields at a point agree on every field
+differentiable there. The difference is tensorial in the field being differentiated. -/
+lemma eq_of_apply_const
+    (cov cov' : CovariantDerivative 𝓙 E (TangentSpace 𝓙 : U → Type _))
+    (x : U) (h : ∀ u v : E, cov (fun _ ↦ v) x u = cov' (fun _ ↦ v) x u)
+    {Y : ∀ y : U, TangentSpace 𝓙 y}
+    (hY : MDifferentiableAt 𝓙 ((𝓙).prod 𝓙) (T% Y) x) :
+    cov Y x = cov' Y x := by
+  let v : E := Y x
+  let Z : ∀ y : U, TangentSpace 𝓙 y := fun _ ↦ v
+  have hZ := (mdifferentiableAt_vectorField_iff Z x).mpr
+    (mdifferentiableAt_const (c := v))
+  have eq := IsCovariantDerivativeOn.difference_apply cov.isCovariantDerivativeOnUniv
+    cov'.isCovariantDerivativeOnUniv (Set.mem_univ x) (σ := Y) hY
+  have ec := IsCovariantDerivativeOn.difference_apply cov.isCovariantDerivativeOnUniv
+    cov'.isCovariantDerivativeOnUniv (Set.mem_univ x) (σ := Z) hZ
+  have he : cov Z x = cov' Z x := ContinuousLinearMap.ext fun u => h u (Y x)
+  exact sub_eq_zero.mp (eq.symm.trans (ec.trans (sub_eq_zero.mpr he)))
+
+end CovariantDerivative

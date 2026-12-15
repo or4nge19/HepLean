@@ -320,6 +320,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Coor
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Basic
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Signature
 public import PhyslibAlpha.Mathematics.ForMathlib.RingTheory.TensorProduct.Derivation
+public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Coordinates
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.PseudoMetric
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.PseudoRiemannian
 public import PhyslibAlpha.Mathematics.Fourier.Integral
