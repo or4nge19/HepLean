@@ -78,22 +78,28 @@ lemma sigPos_add_sigNeg_of_radical_eq_bot (hQ : Q.radical = ⊥) :
   have h := sigPos_add_sigNeg_add_radical (Q := Q)
   rwa [hQ, finrank_bot, add_zero] at h
 
-/-- **Sylvester's law of inertia**, read off a splitting: a form negative definite on `V` and
-positive definite on `W`, of complementary dimensions, has index `finrank 𝕜 V`. -/
-lemma sigNeg_eq_of_negDef_of_posDef (hV : ((-Q).restrict V).PosDef) (hW : (Q.restrict W).PosDef)
-    (hdim : finrank 𝕜 V + finrank 𝕜 W = finrank 𝕜 M) : sigNeg Q = finrank 𝕜 V := by
-  have h1 := le_sigNeg_of_negDef Q hV
-  have h2 := le_sigPos_of_posDef Q hW
-  have h3 := sigPos_add_sigNeg_add_radical (Q := Q)
+omit [IsStrictOrderedRing 𝕜] in
+/-- A positive definite subspace has maximal dimension if a nonpositive subspace
+accounts for the remaining dimensions. The form may be degenerate. -/
+lemma sigPos_eq_of_nonpos_of_posDef (hV : ∀ x ∈ V, Q x ≤ 0) (hW : (Q.restrict W).PosDef)
+    (hdim : finrank 𝕜 V + finrank 𝕜 W = finrank 𝕜 M) : sigPos Q = finrank 𝕜 W := by
+  have h₁ := sigPos_add_finrank_le_of_nonpos hV
+  have h₂ := le_sigPos_of_posDef Q hW
   omega
 
-/-- The positive part of `sigNeg_eq_of_negDef_of_posDef`. -/
+/-- A negative definite subspace and a positive definite subspace of complementary
+dimensions determine the negative index. -/
+lemma sigNeg_eq_of_negDef_of_posDef (hV : ((-Q).restrict V).PosDef) (hW : (Q.restrict W).PosDef)
+    (hdim : finrank 𝕜 V + finrank 𝕜 W = finrank 𝕜 M) : sigNeg Q = finrank 𝕜 V := by
+  rw [← sigPos_neg]
+  exact sigPos_eq_of_nonpos_of_posDef (V := W)
+    (fun x hx ↦ neg_nonpos.mpr (hW.nonneg ⟨x, hx⟩)) hV ((add_comm _ _).trans hdim)
+
+/-- A definite splitting also determines the positive index. -/
 lemma sigPos_eq_of_negDef_of_posDef (hV : ((-Q).restrict V).PosDef) (hW : (Q.restrict W).PosDef)
-    (hdim : finrank 𝕜 V + finrank 𝕜 W = finrank 𝕜 M) : sigPos Q = finrank 𝕜 W := by
-  have h1 := le_sigNeg_of_negDef Q hV
-  have h2 := le_sigPos_of_posDef Q hW
-  have h3 := sigPos_add_sigNeg_add_radical (Q := Q)
-  omega
+    (hdim : finrank 𝕜 V + finrank 𝕜 W = finrank 𝕜 M) : sigPos Q = finrank 𝕜 W :=
+  sigPos_eq_of_nonpos_of_posDef (V := V)
+    (fun x hx ↦ neg_nonneg.mp (hV.nonneg ⟨x, hx⟩)) hW hdim
 
 end QuadraticForm
 

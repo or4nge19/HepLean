@@ -91,10 +91,10 @@ noncomputable def timeAxis (d : ℕ) : Submodule ℝ (Vector d) :=
 /-- The vectors with vanishing time component, on which the Minkowski product is negative
 definite. -/
 noncomputable def spatial (d : ℕ) : Submodule ℝ (Vector d) :=
-  LinearMap.ker (basis.coord (Sum.inl 0))
+  LinearMap.ker (temporalCLM d).toLinearMap
 
-lemma mem_spatial_iff {v : Vector d} : v ∈ spatial d ↔ v (Sum.inl 0) = 0 := by
-  simp [spatial, Basis.coord_apply, basis_repr_apply]
+lemma mem_spatial_iff {v : Vector d} : v ∈ spatial d ↔ v.timeComponent = 0 := by
+  simp [spatial, temporalCLM_apply_eq_timeComponent]
 
 lemma minkowskiProduct_basis_inl_self :
     ⟪basis (d := d) (Sum.inl 0), basis (d := d) (Sum.inl 0)⟫ₘ = (1 : ℝ) := by
@@ -104,17 +104,10 @@ lemma minkowskiProduct_basis_inl_self :
 /-- The Minkowski product is negative definite on `spatial d`. -/
 lemma minkowskiProduct_self_neg_of_mem_spatial {v : Vector d} (hv : v ∈ spatial d)
     (h0 : v ≠ 0) : ⟪v, v⟫ₘ < 0 := by
-  rw [minkowskiProduct_toCoord, mem_spatial_iff.mp hv]
-  obtain ⟨i, hi⟩ : ∃ i, v (Sum.inr i) ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact h0 (eq_of_apply_eq fun μ ↦ by
-      cases μ with
-      | inl j => simpa [Fin.fin_one_eq_zero j] using mem_spatial_iff.mp hv
-      | inr i => simpa using h i)
-  have hpos : 0 < ∑ j, v (Sum.inr j) * v (Sum.inr j) :=
-    Finset.sum_pos' (fun j _ ↦ mul_self_nonneg _) ⟨i, Finset.mem_univ i, mul_self_pos.mpr hi⟩
-  linarith
+  have ht := mem_spatial_iff.mp hv
+  have hs : v.spatialPart ≠ 0 := fun h ↦ h0 (eq_zero_of_timeComponent_of_spatialPart ht h)
+  rw [minkowskiProduct_self_eq_sq_sub, ht, zero_pow (by decide : 2 ≠ 0), zero_sub]
+  exact neg_lt_zero.mpr (pow_pos (norm_pos_iff.mpr hs) _)
 
 /-- The Minkowski product is positive definite on `timeAxis d`. -/
 lemma minkowskiProduct_self_pos_of_mem_timeAxis {w : Vector d} (hw : w ∈ timeAxis d)
@@ -123,18 +116,16 @@ lemma minkowskiProduct_self_pos_of_mem_timeAxis {w : Vector d} (hw : w ∈ timeA
   have hc : c ≠ 0 := by
     rintro rfl
     exact h0 (by simp)
-  rw [minkowskiProduct_apply, minkowskiProductMap_smul_fst, minkowskiProductMap_smul_snd,
-    ← minkowskiProduct_apply, minkowskiProduct_basis_inl_self, mul_one]
-  exact mul_self_pos.mpr hc
+  rw [minkowskiProduct_smul_self, minkowskiProduct_basis_inl_self, mul_one]
+  exact sq_pos_of_ne_zero hc
 
 lemma finrank_timeAxis : finrank ℝ (timeAxis d) = 1 :=
   finrank_span_singleton (basis.ne_zero (Sum.inl 0))
 
 lemma finrank_spatial : finrank ℝ (spatial d) = d := by
-  have hsurj : LinearMap.range (basis.coord (Sum.inl (0 : Fin 1)) : Vector d →ₗ[ℝ] ℝ) = ⊤ :=
-    LinearMap.range_eq_top.mpr fun c ↦ ⟨c • basis (Sum.inl 0), by simp [Basis.coord_apply]⟩
-  have h := LinearMap.finrank_range_add_finrank_ker
-    (basis.coord (Sum.inl (0 : Fin 1)) : Vector d →ₗ[ℝ] ℝ)
+  have hsurj : LinearMap.range (temporalCLM d).toLinearMap = ⊤ :=
+    LinearMap.range_eq_top.mpr fun c ↦ ⟨c • basis (Sum.inl 0), by simp⟩
+  have h := LinearMap.finrank_range_add_finrank_ker (temporalCLM d).toLinearMap
   rw [hsurj, finrank_top, finrank_self, finrank_eq] at h
   rw [spatial]
   omega
@@ -153,7 +144,7 @@ lemma index_minkowskiPseudoInner (d : ℕ) :
     (fun w hw h0 ↦ minkowskiProduct_self_pos_of_mem_timeAxis hw h0)
     finrank_spatial_add_finrank_timeAxis, finrank_spatial]
 
-/-- **Minkowski space has one positive direction**, the time axis. -/
+/-- The time axis is a positive definite subspace of maximal dimension. -/
 lemma coindex_minkowskiPseudoInner (d : ℕ) :
     (letI := minkowskiPseudoInner d; coindex (Vector d)) = 1 := by
   let _ := minkowskiPseudoInner d
