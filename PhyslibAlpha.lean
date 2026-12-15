@@ -280,6 +280,7 @@ public import PhyslibAlpha.Cosmology.FLRW.Friedmann
 public import PhyslibAlpha.Cosmology.FLRW.InitialData
 public import PhyslibAlpha.Cosmology.FLRW.InitialSlice
 public import PhyslibAlpha.Cosmology.FLRW.LinearGrowth
+public import PhyslibAlpha.Cosmology.FLRW.Metric
 public import PhyslibAlpha.Cosmology.FLRW.NullFocusing
 public import PhyslibAlpha.Cosmology.FLRW.RicciTransport
 public import PhyslibAlpha.Cosmology.FLRW.Spacetime
@@ -1484,6 +1485,7 @@ public import PhyslibAlpha.Relativity.General.CoordinateMetric.Einstein
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Hessian
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Kretschmann
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.MinkowskiDalembertian
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.PseudoRiemannian
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Ricci
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.RicciScalar
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
