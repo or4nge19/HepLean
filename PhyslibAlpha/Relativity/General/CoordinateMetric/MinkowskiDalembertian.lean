@@ -89,11 +89,7 @@ lemma minkowskiDalembertian_def {d : ℕ} (φ : SpaceTime d → ℝ) (x : SpaceT
     minkowskiDalembertian φ x =
       ∑ μ : Fin 1 ⊕ Fin d, ∑ ν : Fin 1 ⊕ Fin d,
         (CoordinateMetric.minkowski d).ginvComp x μ ν * ∂_ μ (fun y => ∂_ ν φ y) x := by
-  have hη (i j : Fin 1 ⊕ Fin d) :
-      (CoordinateMetric.minkowski d).ginvComp x i j = minkowskiMatrix i j := by
-    simp [ginvComp, minkowski, const, ofInvLeft,
-      realLorentzTensor.contrMetric_repr_apply_eq_minkowskiMatrix]
-  simp only [hη]
+  simp only [ginvComp_minkowski]
   refine Eq.trans (b := ∑ i : Fin 1 ⊕ Fin d,
     minkowskiMatrix i i * ∂_ i (∂_ i φ) x) ?_ ?_
   · rw [Fintype.sum_sum_type]

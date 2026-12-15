@@ -26,8 +26,8 @@ target of an extended chart, including boundary points.
   covariant components alone.
 - `CoordinateMetric.metricForm_ofChart` recovers the intrinsic form in the chart frame.
 - `CoordinateMetric.contDiffOn_ofChart_gComp` transfers regularity to the components.
-- `CoordinateMetric.ofChart_tangentPseudoInner` recovers the original metric and inverse
-  on the patch.
+- `CoordinateMetric.tangentPseudoInner_ofChart` recovers the original metric on an open patch.
+- `CoordinateMetric.ofChart_tangentPseudoInner` recovers both coordinate tensors there.
 
 ## iii. Table of contents
 
@@ -101,8 +101,7 @@ lemma metricForm_minkowski (x : SpaceTime d) :
   apply (metricForm_eq_iff _ _).mpr
   intro i j
   rw [Lorentz.Vector.minkowskiProduct_basis_left, Lorentz.Vector.basis_apply]
-  simp only [gComp, minkowski, const, ofInvLeft,
-    realLorentzTensor.coMetric_repr_apply_eq_minkowskiMatrix]
+  rw [gComp_minkowski]
   by_cases h : i = j
   · simp [h]
   · simp [Ne.symm h, minkowskiMatrix.off_diag_zero h]
@@ -154,6 +153,43 @@ lemma contDiffOn_ofChart_gComp {n : ℕ∞ω} [IsManifold I n M]
   exact ((hg.clm_apply (contDiffOn_const (c := basis i))).clm_apply
     (contDiffOn_const (c := basis j))).congr fun _ hz ↦ ofChart_gComp hz i j
 
+section OpenPatch
+
+variable {U : TopologicalSpace.Opens (SpaceTime d)}
+  [g : ∀ y : U, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, SpaceTime d) y)]
+
+/-- The canonical chart on an open subset reads the metric on exactly that subset. -/
+lemma ofChart_domain_openSubset (x : U) :
+    (ofChart 𝓘(ℝ, SpaceTime d) x).domain = (U : Set (SpaceTime d)) := by
+  let e := extChartAt 𝓘(ℝ, SpaceTime d) x
+  ext z
+  constructor
+  · intro hz
+    rw [← e.right_inv hz]
+    exact (e.symm z).2
+  · intro hz
+    have hy : (⟨z, hz⟩ : U) ∈ (chartAt (SpaceTime d) x).source := by trivial
+    exact e.map_source (show (⟨z, hz⟩ : U) ∈ (extChartAt 𝓘(ℝ, SpaceTime d) x).source by
+      rwa [extChartAt_source])
+
+/-- Reading a metric in the canonical chart and interpreting its components on tangent
+spaces returns the original pairing. This holds for every chart centre. -/
+lemma tangentPseudoInner_ofChart (x y : U) :
+    (ofChart 𝓘(ℝ, SpaceTime d) x).tangentPseudoInner (U := U)
+      (ofChart_domain_openSubset x).ge y = g y := by
+  have hy : y ∈ (chartAt (SpaceTime d) x).source := by trivial
+  have hz : y.val ∈ (extChartAt 𝓘(ℝ, SpaceTime d) x).target :=
+    (ofChart_domain_openSubset x).ge y.2
+  apply PseudoInnerProductSpace.ext
+  refine (metricForm_ofChart hz).trans ?_
+  refine ContinuousLinearMap.ext fun v ↦ ContinuousLinearMap.ext fun w ↦ ?_
+  exact (metricInChart_apply (I := 𝓘(ℝ, SpaceTime d)) hy v w).trans (by
+    rw [TopologicalSpace.Opens.symmL_trivializationAt_apply,
+      TopologicalSpace.Opens.symmL_trivializationAt_apply]
+    rfl)
+
+end OpenPatch
+
 /-- Starting with a regular open patch, passing to its tangent metric and reading it
 in the canonical chart recovers both tensors at every point of the patch. -/
 lemma ofChart_tangentPseudoInner (C : CoordinateMetric d)
@@ -163,15 +199,8 @@ lemma ofChart_tangentPseudoInner (C : CoordinateMetric d)
     let D := ofChart 𝓘(ℝ, SpaceTime d) x
     D.g y = C.g y ∧ D.ginv y = C.ginv y := by
   let _ := C.tangentPseudoInner hU
-  have hy : y ∈ (chartAt (SpaceTime d) x).source := by trivial
-  have hz : y.val ∈ (extChartAt 𝓘(ℝ, SpaceTime d) x).target :=
-    (extChartAt 𝓘(ℝ, SpaceTime d) x).map_source (by rwa [extChartAt_source])
-  refine (metricForm_eq_iff_tensors _ hz (hU y.2)).mp ?_
-  rw [metricForm_ofChart hz]
-  refine ContinuousLinearMap.ext fun v ↦ ContinuousLinearMap.ext fun w ↦ ?_
-  exact (metricInChart_apply (I := 𝓘(ℝ, SpaceTime d)) hy v w).trans (by
-    rw [TopologicalSpace.Opens.symmL_trivializationAt_apply,
-      TopologicalSpace.Opens.symmL_trivializationAt_apply]
-    rfl)
+  refine (metricForm_eq_iff_tensors _ ((ofChart_domain_openSubset x).ge y.2) (hU y.2)).mp ?_
+  exact congrArg (fun m => @PseudoInnerProductSpace.pseudoInnerSL ℝ
+    (TangentSpace 𝓘(ℝ, SpaceTime d) y) _ _ _ _ m) (tangentPseudoInner_ofChart x y)
 
 end GeneralRelativity.CoordinateMetric

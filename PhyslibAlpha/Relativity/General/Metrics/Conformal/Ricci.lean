@@ -90,10 +90,9 @@ that carries the names of the literature, and the bookkeeping of the shift last.
 
 ## iii. Table of contents
 
-- A. Components of the Minkowski metric
-- B. The connection shift of `φ² g`
-- C. The general conformal Ricci tensor
-- D. The conformally flat case from the constant-metric form
+- A. The connection shift of `φ² g`
+- B. The general conformal Ricci tensor
+- C. The conformally flat case from the constant-metric form
 
 ## iv. References
 
@@ -114,30 +113,11 @@ namespace Metrics.Conformal
 
 open CoordinateMetric SpaceTime Filter
 
-/-!
-
-## A. Components of the Minkowski metric
-
-The flat metric is constant, so its components are those of the Minkowski matrix, and the
-contractions of the flat metric keep only the diagonal entries.
-
--/
-
-/-- The covariant components of the Minkowski metric are those of the Minkowski matrix. -/
-lemma gComp_minkowski (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) :
-    (CoordinateMetric.minkowski 3).gComp x μ ν = minkowskiMatrix μ ν := by
-  simp [CoordinateMetric.gComp, CoordinateMetric.minkowski, CoordinateMetric.const,
-    CoordinateMetric.ofInvLeft, realLorentzTensor.coMetric_repr_apply_eq_minkowskiMatrix]
-
-/-- The contravariant components of the Minkowski metric are those of the Minkowski matrix. -/
-lemma ginvComp_minkowski (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) :
-    (CoordinateMetric.minkowski 3).ginvComp x μ ν = minkowskiMatrix μ ν := by
-  simp [CoordinateMetric.ginvComp, CoordinateMetric.minkowski, CoordinateMetric.const,
-    CoordinateMetric.ofInvLeft, realLorentzTensor.contrMetric_repr_apply_eq_minkowskiMatrix]
+export CoordinateMetric (gComp_minkowski ginvComp_minkowski)
 
 /-!
 
-## B. The connection shift of `φ² g`
+## A. The connection shift of `φ² g`
 
 The general conformal Ricci tensor is computed by writing the connection of `φ² g` as that of `g`
 plus a shift `S` built from `∂φ / φ`. The products of two shifts are the quadratic part of the
@@ -862,7 +842,7 @@ lemma deriv_part_conformalShift {d : ℕ} (C : CoordinateMetric d) (φ : SpaceTi
 
 /-!
 
-## C. The general conformal Ricci tensor
+## B. The general conformal Ricci tensor
 
 With the connection of `φ² g` written as that of `g` plus the shift, the trace formula splits the
 Ricci components into four parts: those of `g`, the derivative part, the cross part and the
@@ -1265,7 +1245,7 @@ lemma einsteinComp_conformal_sq_of_const {d : ℕ} (C : CoordinateMetric d) (φ 
   ring
 /-!
 
-## D. The conformally flat case from the constant-metric form
+## C. The conformally flat case from the constant-metric form
 
 The flat metric is constant, so the formulas of sections B and C — which ask only that the base
 metric be constant near the point — give the conformally flat case with no further computation. The
