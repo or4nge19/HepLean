@@ -311,6 +311,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Algebra.Matrix
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixLieAlgebra
 public import PhyslibAlpha.Mathematics.ForMathlib.ContinuousLinearMap
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.PlaneMatrix
+public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.QuadraticForm
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.Scalar
 public import PhyslibAlpha.Mathematics.ForMathlib.Fin
 public import PhyslibAlpha.Mathematics.ForMathlib.Finset
