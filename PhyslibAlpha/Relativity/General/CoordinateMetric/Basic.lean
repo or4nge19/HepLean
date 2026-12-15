@@ -684,8 +684,8 @@ lemma fderiv_metricForm_apply (hg : DifferentiableAt ℝ C.metricForm x) (u v w 
     fderiv_clm_apply hg (differentiableAt_const v)]
   simp
 
-/-- Raising the first slot and taking the trace contracts a bilinear form with the inverse
-metric. The form need not be symmetric. -/
+/-- Applying the inverse metric to `B(v, ·)` and taking the trace contracts the bilinear
+form `B` with the inverse metric. The form need not be symmetric. -/
 lemma trace_inverse_comp (hx : x ∈ C.domain) (B : SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] ℝ) :
     LinearMap.trace ℝ (SpaceTime d) ((C.metricForm x).inverse.comp B).toLinearMap =
       ∑ i, ∑ j, C.ginvComp x i j * B (basis i) (basis j) := by

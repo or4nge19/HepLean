@@ -53,8 +53,8 @@ an `EinsteinTensor`, the symmetric all-covariant form used across the library.
 * R. M. Wald, *General Relativity* (1984), Ch. 3, Sec. 3.2. [ref: wald_1984_general_relativity]
 * C. W. Misner, K. S. Thorne, and J. A. Wheeler, *Gravitation* (1973), Ch. 8, Sec. 8.5 &
   Ch. 13, Sec. 13.5. [ref: mtw_1973_gravitation]
-* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Ch. 4, The Field Equations
-  (https://arxiv.org/pdf/gr-qc/9712019#page=110). [ref: Carroll1997]
+* S. M. Carroll, *Lecture Notes on General Relativity* (1997), Eq. (3.95)
+  (https://arxiv.org/pdf/gr-qc/9712019#page=88). [ref: Carroll1997]
 -/
 
 @[expose] public section

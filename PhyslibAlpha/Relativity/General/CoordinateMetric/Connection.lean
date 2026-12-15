@@ -8,6 +8,7 @@ module
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Coordinates
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.PseudoMetric
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Christoffel
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Einstein
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.PseudoRiemannian
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
 
@@ -22,29 +23,35 @@ On any open subset of the regular domain the metric gives a pairing on the tange
 Evaluating the torsion and covariant derivative of this pairing on constant fields identifies
 the two tensors with the symmetry and compatibility equations for the Christoffel map.
 On a varying field, the commutator of the resulting covariant derivatives recovers
-the mixed Riemann components in Physlib's index order.
+the mixed Riemann components in Physlib's index order. Tracing the first and output slots
+gives the Ricci form. Physlib places its two arguments in the reverse order. Symmetry of
+the inverse metric suffices to compute scalar curvature without assuming Ricci symmetry.
 
 ## ii. Key results
 
 - `CoordinateMetric.covariantDerivative_const_iff` characterizes the Christoffel map at a point
   by the vanishing of the torsion and the covariant derivative of the metric there.
-
 - `CoordinateMetric.torsion_eq_zero_and_isPseudoMetricCompatible_ofChristoffel`
   gives a torsion-free metric connection.
 - `CoordinateMetric.covariantDerivative_apply` determines its action on differentiable fields.
 - `CoordinateMetric.commutator_eq_sum_riemannComp_mul` computes the action of curvature.
+- `CoordinateMetric.ricciComp_eq_ricciContraction` identifies Ricci components with a trace.
+- `CoordinateMetric.einsteinComp_eq_ricciContraction_sub_smul` subtracts half the scalar curvature
+  times the metric from the Ricci form.
 
 ## iii. Table of contents
 
 - A. Torsion and metric compatibility in a coordinate frame
 - B. Curvature of the coordinate connection
+- C. Ricci and Einstein curvature
 
 ## iv. References
 
 - B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Chapter 3,
   Levi-Civita Connections and Curvature. [ref: oneill_1983_semi_riemannian]
-- S. M. Carroll, *Lecture Notes on General Relativity* (1997), Chapter 3, The Riemann Tensor
-  (https://arxiv.org/pdf/gr-qc/9712019#page=83). [ref: Carroll1997]
+- S. M. Carroll, *Lecture Notes on General Relativity* (1997), Eq. (3.67)
+  (https://arxiv.org/pdf/gr-qc/9712019#page=83) and Eqs. (3.90), (3.92) and (3.95)
+  (https://arxiv.org/pdf/gr-qc/9712019#page=88). [ref: Carroll1997]
 
 -/
 
@@ -177,6 +184,16 @@ lemma covariantDerivative_apply (x : U) {Y : U → SpaceTime d}
 
 open Lorentz.Vector
 
+/-- The mixed components are the matrix entries of the curvature endomorphism. -/
+lemma curvatureOfChristoffel_basis {x : SpaceTime d} (hΓ : DifferentiableAt ℝ C.christoffelMap x)
+    (ρ σ μ ν : Fin 1 ⊕ Fin d) :
+    curvatureOfChristoffel C.christoffelMap x (basis μ) (basis ν) (basis σ) ρ =
+      C.riemannComp x ρ σ μ ν := by
+  simp only [curvatureOfChristoffel_apply, Lorentz.Vector.apply_sub, Lorentz.Vector.apply_add,
+    C.fderiv_christoffelMap_basis hΓ, riemannComp_formula, Finset.sum_sub_distrib]
+  rw [C.christoffelMap_basis_left, C.christoffelMap_basis_left]
+  simp only [christoffelMap_basis, add_sub_assoc]
+
 /-- The commutator of the coordinate covariant derivatives acts on a varying field
 by the mixed Riemann tensor at the point. Differentiability of the first derivative
 is required only at the evaluation point. -/
@@ -188,22 +205,54 @@ lemma commutator_eq_sum_riemannComp_mul {x : U}
     Lorentz.Vector.coordCLM ρ (cov (fun y ↦ cov (Y ∘ Subtype.val) y (basis ν)) x (basis μ) -
       cov (fun y ↦ cov (Y ∘ Subtype.val) y (basis μ)) x (basis ν)) =
         ∑ σ, C.riemannComp x ρ σ μ ν * Y x σ := by
-  let A := C.christoffelMap x
-  let D := fderiv ℝ C.christoffelMap x.val
-  let R := D (basis μ) (basis ν) - D (basis ν) (basis μ) +
-    (A (basis μ)).comp (A (basis ν)) - (A (basis ν)).comp (A (basis μ))
-  have he (σ : Fin 1 ⊕ Fin d) : R (basis σ) ρ = C.riemannComp x ρ σ μ ν := by
-    simp only [R, A, D, sub_apply, add_apply,
-      ContinuousLinearMap.comp_apply, Lorentz.Vector.apply_sub, Lorentz.Vector.apply_add,
-      C.fderiv_christoffelMap_basis hΓ, riemannComp_formula, Finset.sum_sub_distrib]
-    rw [C.christoffelMap_basis_left, C.christoffelMap_basis_left]
-    simp only [christoffelMap_basis, add_sub_assoc]
+  let R := curvatureOfChristoffel C.christoffelMap x.val (basis μ) (basis ν)
   have hs : IsSymmSndFDerivAt ℝ Y x.val :=
     second_derivative_symmetric_of_eventually (hY.mono fun _ h ↦ h.hasFDerivAt) hD.hasFDerivAt
   have hc := ofChristoffel_commutator (x := x) hΓ hY.self_of_nhds hD hs (basis μ) (basis ν)
   refine (congrArg (fun z : SpaceTime d ↦ z ρ) hc).trans ?_
   have h := congrFun (map_apply_eq_basis_mulVec R.toLinearMap (Y x)) ρ
   simpa only [Matrix.mulVec, dotProduct, LinearMap.toMatrix_apply, basis_repr_apply,
-    ContinuousLinearMap.coe_coe, he] using! h
+    ContinuousLinearMap.coe_coe, R, C.curvatureOfChristoffel_basis hΓ] using! h
+
+/-!
+
+## C. Ricci and Einstein curvature
+
+-/
+
+variable {x : SpaceTime d} (hΓ : DifferentiableAt ℝ C.christoffelMap x)
+
+include hΓ
+
+/-- In `R^ρ_{σρν}` the field index `σ` comes first. The intrinsic trace takes the
+direction `ν` first. This identity does not require the Ricci form to be symmetric. -/
+lemma ricciComp_eq_ricciContraction (σ ν : Fin 1 ⊕ Fin d) :
+    C.ricciComp x σ ν =
+      (curvatureOfChristoffel C.christoffelMap x).ricciContraction (basis ν) (basis σ) := by
+  rw [ContinuousLinearMap.ricciContraction_apply, LinearMap.trace_eq_matrix_trace ℝ basis,
+    C.ricciComp_def]
+  simp only [Matrix.trace, Matrix.diag_apply, LinearMap.toMatrix_apply, basis_repr_apply,
+    ContinuousLinearMap.coe_coe, ContinuousLinearMap.flip_apply, C.curvatureOfChristoffel_basis hΓ]
+
+/-- Scalar curvature is the trace of the Ricci form with one index raised. -/
+lemma ricciScalar_eq_trace (hx : x ∈ C.domain) :
+    let B := (curvatureOfChristoffel C.christoffelMap x).ricciContraction
+    C.ricciScalar x =
+      LinearMap.trace ℝ (SpaceTime d) ((C.metricForm x).inverse.comp B).toLinearMap := by
+  dsimp only
+  rw [C.trace_inverse_comp hx, C.ricciScalar_def, Finset.sum_comm]
+  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
+    congrArg₂ (· * ·) (C.ginvComp_symm hx j i) (C.ricciComp_eq_ricciContraction hΓ j i)
+
+/-- Subtracting half the scalar curvature times the metric from the Ricci form gives the
+Einstein components in any dimension. A derivative of the connection at the point suffices. -/
+lemma einsteinComp_eq_ricciContraction_sub_smul (hx : x ∈ C.domain) (σ ν : Fin 1 ⊕ Fin d) :
+    let B := (curvatureOfChristoffel C.christoffelMap x).ricciContraction
+    let S := LinearMap.trace ℝ (SpaceTime d) ((C.metricForm x).inverse.comp B).toLinearMap
+    C.einsteinComp x σ ν = (B - ((1 / 2 : ℝ) * S) • C.metricForm x) (basis ν) (basis σ) := by
+  dsimp only
+  rw [einsteinComp_def, C.ricciComp_eq_ricciContraction hΓ, C.ricciScalar_eq_trace hΓ hx,
+    C.gComp_symm x σ ν, ← C.metricForm_basis]
+  rfl
 
 end GeneralRelativity.CoordinateMetric

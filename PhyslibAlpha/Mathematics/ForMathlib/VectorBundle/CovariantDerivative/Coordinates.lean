@@ -180,6 +180,29 @@ lemma ofChristoffel_apply_apply {Γ : E → E →L[𝕜] E →L[𝕜] E} {Y : E 
   simp [add_assoc, add_comm, add_left_comm]
   rfl
 
+section Curvature
+
+open ContinuousLinearMap
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+
+/-- Curvature of a connection form in a trivialization. At a point of differentiability
+the difference `D(u, v) - D(v, u)` for the derivative `D` gives the exterior derivative.
+The two compositions give its commutator. The fibre need not be the model space of the base. -/
+noncomputable def curvatureOfChristoffel (Γ : E → E →L[𝕜] F →L[𝕜] F) (x : E) :
+    E →L[𝕜] E →L[𝕜] F →L[𝕜] F :=
+  let D := fderiv 𝕜 Γ x
+  let A := (compL 𝕜 F F F).bilinearComp (Γ x) (Γ x)
+  D - D.flip + A - A.flip
+
+/-- The order of the directional derivatives fixes the sign of the curvature. -/
+lemma curvatureOfChristoffel_apply (Γ : E → E →L[𝕜] F →L[𝕜] F) (x u v : E) (w : F) :
+    curvatureOfChristoffel Γ x u v w =
+      fderiv 𝕜 Γ x u v w - fderiv 𝕜 Γ x v u w +
+        Γ x u (Γ x v w) - Γ x v (Γ x u w) := rfl
+
+end Curvature
+
 /-- In a coordinate frame the curvature depends on the value of the field alone.
 Symmetry of the second derivative cancels the top order terms. No metric or symmetry
 of the connection coefficients is needed. -/
@@ -190,9 +213,9 @@ lemma ofChristoffel_commutator {Γ : E → E →L[𝕜] E →L[𝕜] E} {Y : E �
     let cov := ofChristoffel (Γ ∘ (Subtype.val : U → E))
     cov (fun y ↦ cov (Y ∘ Subtype.val) y v) x u -
       cov (fun y ↦ cov (Y ∘ Subtype.val) y u) x v =
-      fderiv 𝕜 Γ x.val u v (Y x) - fderiv 𝕜 Γ x.val v u (Y x) +
-        Γ x u (Γ x v (Y x)) - Γ x v (Γ x u (Y x)) := by
+      curvatureOfChristoffel Γ x.val u v (Y x) := by
   dsimp only
+  rw [curvatureOfChristoffel_apply]
   rw [ofChristoffel_apply_apply hΓ hY hD u v, ofChristoffel_apply_apply hΓ hY hD v u,
     hs u v, map_add, map_add]
   abel
