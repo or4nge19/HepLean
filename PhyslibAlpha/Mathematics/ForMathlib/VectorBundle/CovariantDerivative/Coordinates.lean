@@ -5,8 +5,11 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.OpenSubset
+import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+import Mathlib.Tactic.Abel
 
 /-!
 # Covariant derivatives on open subsets of normed spaces
@@ -17,17 +20,20 @@ A field of continuous bilinear maps specifies a connection in the coordinate fra
 
 In the canonical tangent trivialization, a covariant derivative is the ordinary derivative
 plus a bilinear correction. Evaluating the connection on constant vector fields recovers
-the correction. The torsion is `T(u, v) = Γ(u, v) - Γ(v, u)`.
+the correction. The commutator along constant directions acts by the curvature endomorphism
+on the value of the field. The torsion is `T(u, v) = Γ(u, v) - Γ(v, u)`.
 
 ## ii. Key results
 
 - `CovariantDerivative.ofChristoffel` constructs a connection from its coefficients.
 - `CovariantDerivative.torsion_apply_const` computes the torsion on constant fields.
 - `CovariantDerivative.eq_of_apply_const` determines the connection on differentiable fields.
+- `CovariantDerivative.ofChristoffel_commutator` computes curvature in a coordinate frame.
 
 ## iii. Table of contents
 
 - A. Connections in the coordinate frame
+- B. Curvature in the coordinate frame
 
 ## iv. References
 
@@ -98,6 +104,8 @@ lemma ofChristoffel_apply_const (Γ : U → E →L[𝕜] E →L[𝕜] E) (x : U)
   rw [mvfderiv_const] at h
   exact h.trans (zero_add (Γ x u v))
 
+section FiniteDimension
+
 variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
 
 /-- In a coordinate frame the torsion is `T(u, v) = Γ(u, v) - Γ(v, u)`. -/
@@ -130,5 +138,63 @@ lemma eq_of_apply_const
     cov'.isCovariantDerivativeOnUniv (Set.mem_univ x) (σ := Z) hZ
   have he : cov Z x = cov' Z x := ContinuousLinearMap.ext fun u => h u (Y x)
   exact sub_eq_zero.mp (eq.symm.trans (ec.trans (sub_eq_zero.mpr he)))
+
+end FiniteDimension
+
+/-!
+
+## B. Curvature in the coordinate frame
+
+The directions are constant, so their Lie bracket vanishes.
+
+-/
+
+/-- Restricting the field and the coefficients to an open patch preserves the ambient
+formula for the connection. -/
+lemma ofChristoffel_restrict_apply (Γ : E → E →L[𝕜] E →L[𝕜] E) (Y : E → E) (x : U) (u : E) :
+    ofChristoffel (Γ ∘ (Subtype.val : U → E)) (Y ∘ Subtype.val) x u =
+      fderiv 𝕜 Y x.val u + Γ x u (Y x) := by
+  rw [ofChristoffel_apply, mvfderiv, mfderiv_comp_subtypeVal, mfderiv_eq_fderiv]
+  rfl
+
+/-- Two derivatives along constant fields contain the ordinary second derivative, the
+derivative of the coefficients, and three connection terms. -/
+lemma ofChristoffel_apply_apply {Γ : E → E →L[𝕜] E →L[𝕜] E} {Y : E → E} {x : U}
+    (hΓ : DifferentiableAt 𝕜 Γ x.val) (hY : DifferentiableAt 𝕜 Y x.val)
+    (hD : DifferentiableAt 𝕜 (fderiv 𝕜 Y) x.val) (u v : E) :
+    let cov := ofChristoffel (Γ ∘ (Subtype.val : U → E))
+    cov (fun y ↦ cov (Y ∘ Subtype.val) y v) x u =
+      fderiv 𝕜 (fderiv 𝕜 Y) x.val u v + fderiv 𝕜 Γ x.val u v (Y x) +
+        Γ x v (fderiv 𝕜 Y x.val u) + Γ x u (fderiv 𝕜 Y x.val v + Γ x v (Y x)) := by
+  let Z := fun y ↦ fderiv 𝕜 Y y v + Γ y v (Y y)
+  have he : (fun y : U ↦ ofChristoffel (Γ ∘ (Subtype.val : U → E))
+      (Y ∘ Subtype.val) y v) = Z ∘ Subtype.val :=
+    funext fun y ↦ ofChristoffel_restrict_apply Γ Y y v
+  dsimp only
+  rw [he, ofChristoffel_restrict_apply]
+  have hv := hΓ.clm_apply (differentiableAt_const v)
+  dsimp only [Z]
+  rw [fderiv_fun_add (hD.clm_apply (differentiableAt_const v)) (hv.clm_apply hY),
+    fderiv_clm_apply hD (differentiableAt_const v), fderiv_clm_apply hv hY,
+    fderiv_clm_apply hΓ (differentiableAt_const v)]
+  simp [add_assoc, add_comm, add_left_comm]
+  rfl
+
+/-- In a coordinate frame the curvature depends on the value of the field alone.
+Symmetry of the second derivative cancels the top order terms. No metric or symmetry
+of the connection coefficients is needed. -/
+lemma ofChristoffel_commutator {Γ : E → E →L[𝕜] E →L[𝕜] E} {Y : E → E} {x : U}
+    (hΓ : DifferentiableAt 𝕜 Γ x.val) (hY : DifferentiableAt 𝕜 Y x.val)
+    (hD : DifferentiableAt 𝕜 (fderiv 𝕜 Y) x.val) (hs : IsSymmSndFDerivAt 𝕜 Y x.val)
+    (u v : E) :
+    let cov := ofChristoffel (Γ ∘ (Subtype.val : U → E))
+    cov (fun y ↦ cov (Y ∘ Subtype.val) y v) x u -
+      cov (fun y ↦ cov (Y ∘ Subtype.val) y u) x v =
+      fderiv 𝕜 Γ x.val u v (Y x) - fderiv 𝕜 Γ x.val v u (Y x) +
+        Γ x u (Γ x v (Y x)) - Γ x v (Γ x u (Y x)) := by
+  dsimp only
+  rw [ofChristoffel_apply_apply hΓ hY hD u v, ofChristoffel_apply_apply hΓ hY hD v u,
+    hs u v, map_add, map_add]
+  abel
 
 end CovariantDerivative

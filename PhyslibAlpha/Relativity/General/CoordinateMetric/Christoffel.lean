@@ -356,15 +356,47 @@ variable {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
 of the Christoffel symbols. -/
 noncomputable def christoffelMap (x : SpaceTime d) :
     SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] SpaceTime d :=
-  LinearMap.toContinuousLinearMap (basis.constr ℝ fun i =>
-    LinearMap.toContinuousLinearMap (basis.constr ℝ fun j =>
-      (⟨fun a => C.christoffel x a i j⟩ : SpaceTime d)))
+  basis.constrL fun i ↦ basis.constrL fun j ↦ ⟨fun a ↦ C.christoffel x a i j⟩
 
 /-- On coordinate vectors the connection term has components `Γᵃᵢⱼ`. -/
 @[simp]
 lemma christoffelMap_basis (x : SpaceTime d) (i j a : Fin 1 ⊕ Fin d) :
     C.christoffelMap x (basis i) (basis j) a = C.christoffel x a i j := by
   simp [christoffelMap]
+
+/-- At an interior point of the regular locus, a C² metric has a differentiable
+field of Christoffel maps. -/
+lemma christoffelMap_differentiableAt (hdom : C.domain ∈ nhds x)
+    (hg : ContDiffAt ℝ 2 C.metricForm x) : DifferentiableAt ℝ C.christoffelMap x := by
+  refine basis.differentiableAt_clm_iff.mpr fun i ↦ basis.differentiableAt_clm_iff.mpr fun j ↦ ?_
+  refine (Lorentz.Vector.equivPi d).comp_differentiableAt_iff.mp
+    (differentiableAt_pi.mpr fun a ↦ ?_)
+  simpa only [Function.comp_def, Lorentz.Vector.equivPi_apply, christoffelMap_basis] using
+    C.christoffel_differentiableAt hdom (C.contDiffAt_metricForm_iff.mp hg) a i j
+
+/-- Contract the last index of the Christoffel symbols against a spacetime vector. -/
+lemma christoffelMap_basis_left (x : SpaceTime d) (i ρ : Fin 1 ⊕ Fin d) (v : SpaceTime d) :
+    C.christoffelMap x (basis i) v ρ = ∑ j, C.christoffel x ρ i j * v j := by
+  have he := congrFun
+    (Lorentz.Vector.map_apply_eq_basis_mulVec (C.christoffelMap x (basis i)).toLinearMap v) ρ
+  simpa only [Matrix.mulVec, dotProduct, LinearMap.toMatrix_apply, Lorentz.Vector.basis_repr_apply,
+    ContinuousLinearMap.coe_coe, christoffelMap_basis] using he
+
+/-- Taking components of the derivative of the connection gives partial derivatives
+of its Christoffel symbols. -/
+lemma fderiv_christoffelMap_basis (hΓ : DifferentiableAt ℝ C.christoffelMap x)
+    (ρ σ μ ν : Fin 1 ⊕ Fin d) :
+    fderiv ℝ C.christoffelMap x (basis μ) (basis ν) (basis σ) ρ =
+      ∂_ μ (fun y ↦ C.christoffel y ρ ν σ) x := by
+  have hd := (hΓ.clm_apply (differentiableAt_const (basis ν))).clm_apply
+    (differentiableAt_const (basis σ))
+  have he := congrArg (fun L : SpaceTime d →L[ℝ] ℝ ↦ L (basis μ))
+    ((Lorentz.Vector.coordCLM ρ).comp_hasFDerivAt hd.hasFDerivAt).fderiv
+  rw [SpaceTime.deriv_eq]
+  simpa [Function.comp_def, Lorentz.Vector.coordCLM_apply,
+    fderiv_clm_apply (hΓ.clm_apply (differentiableAt_const (basis ν)))
+    (differentiableAt_const (basis σ)), fderiv_clm_apply hΓ (differentiableAt_const (basis ν))]
+    using he.symm
 
 /-- Symmetry of the lower indices makes the Christoffel map symmetric everywhere.
 Where the symbols define a connection, this is the zero torsion condition. -/

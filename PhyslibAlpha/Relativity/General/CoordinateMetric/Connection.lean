@@ -9,6 +9,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivati
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.PseudoMetric
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.Christoffel
 public import PhyslibAlpha.Relativity.General.CoordinateMetric.PseudoRiemannian
+public import PhyslibAlpha.Relativity.General.CoordinateMetric.Riemann
 
 /-!
 # Covariant derivatives on a coordinate patch
@@ -20,6 +21,8 @@ The Levi-Civita connection on a regular patch and its action on differentiable v
 On any open subset of the regular domain the metric gives a pairing on the tangent bundle.
 Evaluating the torsion and covariant derivative of this pairing on constant fields identifies
 the two tensors with the symmetry and compatibility equations for the Christoffel map.
+On a varying field, the commutator of the resulting covariant derivatives recovers
+the mixed Riemann components in Physlib's index order.
 
 ## ii. Key results
 
@@ -29,15 +32,19 @@ the two tensors with the symmetry and compatibility equations for the Christoffe
 - `CoordinateMetric.torsion_eq_zero_and_isPseudoMetricCompatible_ofChristoffel`
   gives a torsion-free metric connection.
 - `CoordinateMetric.covariantDerivative_apply` determines its action on differentiable fields.
+- `CoordinateMetric.commutator_eq_sum_riemannComp_mul` computes the action of curvature.
 
 ## iii. Table of contents
 
 - A. Torsion and metric compatibility in a coordinate frame
+- B. Curvature of the coordinate connection
 
 ## iv. References
 
 - B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Chapter 3,
-  Levi-Civita Connections. [ref: oneill_1983_semi_riemannian]
+  Levi-Civita Connections and Curvature. [ref: oneill_1983_semi_riemannian]
+- S. M. Carroll, *Lecture Notes on General Relativity* (1997), Chapter 3, The Riemann Tensor
+  (https://arxiv.org/pdf/gr-qc/9712019#page=83). [ref: Carroll1997]
 
 -/
 
@@ -156,5 +163,42 @@ lemma covariantDerivative_apply (x : U) {Y : U → SpaceTime d}
     (fun a b ↦ (h a b).trans (ofChristoffel_apply_const Γ x a b).symm)
     ((mdifferentiableAt_vectorField_iff (U := U) (𝕜 := ℝ) Y x).mpr hY)
   exact (DFunLike.congr_fun he u).trans (ofChristoffel_apply Γ Y x u)
+
+/-!
+
+## B. Curvature of the coordinate connection
+
+-/
+
+open Lorentz.Vector
+
+/-- The commutator of the coordinate covariant derivatives acts on a varying field
+by the mixed Riemann tensor at the point. Differentiability of the first derivative
+is required only at the evaluation point. -/
+lemma commutator_eq_sum_riemannComp_mul {x : U}
+    (hΓ : DifferentiableAt ℝ C.christoffelMap x.val) {Y : SpaceTime d → SpaceTime d}
+    (hY : ∀ᶠ z in 𝓝 x.val, DifferentiableAt ℝ Y z)
+    (hD : DifferentiableAt ℝ (fderiv ℝ Y) x.val) (ρ μ ν : Fin 1 ⊕ Fin d) :
+    let cov := ofChristoffel (C.christoffelMap ∘ (Subtype.val : U → SpaceTime d))
+    Lorentz.Vector.coordCLM ρ (cov (fun y ↦ cov (Y ∘ Subtype.val) y (basis ν)) x (basis μ) -
+      cov (fun y ↦ cov (Y ∘ Subtype.val) y (basis μ)) x (basis ν)) =
+        ∑ σ, C.riemannComp x ρ σ μ ν * Y x σ := by
+  let A := C.christoffelMap x
+  let D := fderiv ℝ C.christoffelMap x.val
+  let R := D (basis μ) (basis ν) - D (basis ν) (basis μ) +
+    (A (basis μ)).comp (A (basis ν)) - (A (basis ν)).comp (A (basis μ))
+  have he (σ : Fin 1 ⊕ Fin d) : R (basis σ) ρ = C.riemannComp x ρ σ μ ν := by
+    simp only [R, A, D, sub_apply, add_apply,
+      ContinuousLinearMap.comp_apply, Lorentz.Vector.apply_sub, Lorentz.Vector.apply_add,
+      C.fderiv_christoffelMap_basis hΓ, riemannComp_formula, Finset.sum_sub_distrib]
+    rw [C.christoffelMap_basis_left, C.christoffelMap_basis_left]
+    simp only [christoffelMap_basis, add_sub_assoc]
+  have hs : IsSymmSndFDerivAt ℝ Y x.val :=
+    second_derivative_symmetric_of_eventually (hY.mono fun _ h ↦ h.hasFDerivAt) hD.hasFDerivAt
+  have hc := ofChristoffel_commutator (x := x) hΓ hY.self_of_nhds hD hs (basis μ) (basis ν)
+  refine (congrArg (fun z : SpaceTime d ↦ z ρ) hc).trans ?_
+  have h := congrFun (map_apply_eq_basis_mulVec R.toLinearMap (Y x)) ρ
+  simpa only [Matrix.mulVec, dotProduct, LinearMap.toMatrix_apply, basis_repr_apply,
+    ContinuousLinearMap.coe_coe, he] using! h
 
 end GeneralRelativity.CoordinateMetric
