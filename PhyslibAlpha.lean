@@ -359,6 +359,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.FDeriv.Conti
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.FDeriv.ContinuousAlternatingMap.Split
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.FDeriv.ContinuousAlternatingMap.Ultrametric
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.FDeriv.Equiv
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.FDeriv.FiniteDimension
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.FDeriv.Mixed
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.FDeriv.Mul
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.FDeriv.MvPolynomial
@@ -543,6 +544,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Curv
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.CurvatureInChart.ReducedRicci
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.CurvatureInChart.ReducedRicciFamily
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.CurvatureInChart.RicciSymbol
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.CurvatureInChart.StaticSpherical
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Defs
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.DivergenceChart
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.DivergenceIntegrals
@@ -571,6 +573,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Indu
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Isometry
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Killing
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Killing.Submanifold
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Kottler
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Laplacian
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.LengthLimit
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.LeviCivitaVariation
@@ -1405,6 +1408,9 @@ public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RiemannCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Schwarzschild
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Tables
+public import PhyslibAlpha.Relativity.General.PpWave
+public import PhyslibAlpha.Relativity.General.PpWave.EinsteinScalar
+public import PhyslibAlpha.Relativity.General.PpWave.Primitive
 public import PhyslibAlpha.Relativity.General.Ricci.Basic
 public import PhyslibAlpha.Relativity.General.Ricci.OfRiemann
 public import PhyslibAlpha.Relativity.General.Ricci.Scalar
@@ -1412,6 +1418,9 @@ public import PhyslibAlpha.Relativity.General.Riemann.Basic
 public import PhyslibAlpha.Relativity.General.Riemann.Kretschmann
 public import PhyslibAlpha.Relativity.General.Riemann.OfConnection
 public import PhyslibAlpha.Relativity.General.Schwarzschild.IncompressibleSphere
+public import PhyslibAlpha.Relativity.General.SdS.Lapse
+public import PhyslibAlpha.Relativity.General.SdS.StaticSphericalChart
+public import PhyslibAlpha.Relativity.General.SdS.Vacuum
 public import PhyslibAlpha.Relativity.IsLorentzDeriv
 public import PhyslibAlpha.Relativity.LorentzGroup.Basic
 public import PhyslibAlpha.Relativity.LorentzGroup.Boosts.Axis
