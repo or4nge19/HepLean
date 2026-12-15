@@ -316,6 +316,7 @@ public import PhyslibAlpha.Mathematics.Distribution.Translation
 public import PhyslibAlpha.Mathematics.ExteriorAlgebra
 public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.BigOperators.Fin
 public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.Group.Basic
+public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.Lie.Classical
 public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.MvPolynomial.PDeriv
 public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.Order.Interval.Set.OrdConnected
 public import PhyslibAlpha.Mathematics.ForMathlib.Algebra.Polynomial.Commute
@@ -391,6 +392,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Module.Bases.U
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Module.Multilinear.Basic
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Operator.BoundedLinearMaps
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Normed.Operator.NormedSpace
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.ExistUnique
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.Gronwall
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.IntegratingFactor
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.LocalFlow
@@ -402,6 +404,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.SturmComparison
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.Viability
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.VolterraOperator
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.SpecialFunctions.Trigonometric.TanhAdd
 public import PhyslibAlpha.Mathematics.ForMathlib.Data.Fin.Tuple.Sort
 public import PhyslibAlpha.Mathematics.ForMathlib.Data.Nat.Factorial.Basic
 public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.PlaneMatrix
@@ -431,10 +434,15 @@ public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.ExteriorPower.Co
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.ExteriorPower.HodgeStar
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.ExteriorPower.WedgePairing
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.LinearIndependent.Lemmas
+public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Matrix.IndefiniteOrthogonal
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Matrix.Optical
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Matrix.SesquilinearForm
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Orientation
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Orientation.FrameSign
+public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.QuadraticForm.Isometry
+public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.QuadraticForm.Radical
+public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.QuadraticForm.Real
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Trace
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Trace.Contraction
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Trace.Subquotient
@@ -496,6 +504,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.InverseFunctionTheore
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.IsManifold.Basic
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.IsManifold.DiscreteProd
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.IsManifold.InteriorBoundary
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.IsManifold.MinSmoothness
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.LocalDiffeomorph
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.MFDeriv.Atlas
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.MFDeriv.Inclusion
@@ -549,10 +558,12 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Indu
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Induced.AlongCurve
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Isometry
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Killing
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Killing.Submanifold
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Laplacian
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.LengthLimit
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.LeviCivitaVariation
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.LieDerivative
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.LocalIsometry
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.LorentzianLength
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.MaximalCausalCurve
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.MaximizingCorner
@@ -570,9 +581,12 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Null
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.NullGenerator
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.NullIndex
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.NullScreen
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.OpenSubmanifold
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.OpenSubset
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Penrose
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Pseudosphere
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Pseudosphere.Geodesic
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Pseudosphere.Isometry
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Pseudosphere.SphericalHarmonics
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Quadric
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Quadric.Bilinear
@@ -583,6 +597,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Quad
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Quadric.TransverseTraceless
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.ScalarCurvatureAdjoint
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.ScreenCurvature
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.SpaceForm
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.StressEnergy
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.StressEnergy.DustTransport
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Submanifold
@@ -634,6 +649,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Basic
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Causal
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.FutureCone
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.HodgeStar
+public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.IndefiniteDiagonal
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Lemmas
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.MetricContraction
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.MetricPairing
@@ -644,6 +660,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.NullCo
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.NullFrame
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Perturbation
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.ProdDiff
+public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.QuadraticForm
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Rescale
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Signature
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.TraceReversal
@@ -669,6 +686,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Topology.ContinuousMap.Lipschi
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.ContinuousOn
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.EMetricSpace.BoundedVariation
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.FiberBundle.T2
+public import PhyslibAlpha.Mathematics.ForMathlib.Topology.Instances.Matrix
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.Instances.Sign
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.MetricSpace.Lipschitz
 public import PhyslibAlpha.Mathematics.ForMathlib.Topology.MetricSpace.Thickening
@@ -1322,6 +1340,19 @@ public import PhyslibAlpha.Relativity.General.Einstein.Basic
 public import PhyslibAlpha.Relativity.General.Einstein.OfRiemann
 public import PhyslibAlpha.Relativity.General.Einstein.Trace
 public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
+public import PhyslibAlpha.Relativity.General.JT.Action
+public import PhyslibAlpha.Relativity.General.JT.Basic
+public import PhyslibAlpha.Relativity.General.JT.CausalContact
+public import PhyslibAlpha.Relativity.General.JT.CausalOrder
+public import PhyslibAlpha.Relativity.General.JT.Charges
+public import PhyslibAlpha.Relativity.General.JT.Components
+public import PhyslibAlpha.Relativity.General.JT.Covariance
+public import PhyslibAlpha.Relativity.General.JT.DeSitter
+public import PhyslibAlpha.Relativity.General.JT.Dilaton
+public import PhyslibAlpha.Relativity.General.JT.FieldEquation
+public import PhyslibAlpha.Relativity.General.JT.NullChart
+public import PhyslibAlpha.Relativity.General.JT.PulseInvariant
+public import PhyslibAlpha.Relativity.General.JT.TimeOrientation
 public import PhyslibAlpha.Relativity.General.Metrics.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Basic
 public import PhyslibAlpha.Relativity.General.Metrics.Conformal.Christoffel
