@@ -268,7 +268,11 @@ public import PhyslibAlpha.CondensedMatter.TightBindingChain.Open.LocalizedUncer
 public import PhyslibAlpha.CondensedMatter.TightBindingChain.Open.Uncertainty
 public import PhyslibAlpha.CondensedMatter.TightBindingChain.VelocityBand.Basic
 public import PhyslibAlpha.CondensedMatter.TightBindingChain.VelocityBand.Width
+public import PhyslibAlpha.Cosmology.FLRW.DeformedData
+public import PhyslibAlpha.Cosmology.FLRW.Friedmann
+public import PhyslibAlpha.Cosmology.FLRW.InitialData
 public import PhyslibAlpha.Cosmology.FLRW.LinearGrowth
+public import PhyslibAlpha.Cosmology.FLRW.TransverseTraceless
 public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
 public import PhyslibAlpha.Electromagnetism.TemperedDistributional.WireJunction
 public import PhyslibAlpha.LatticeQFT.WilsonLoop
@@ -376,6 +380,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.IntegratingFactor
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.LocalFlow
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.ParameterDependence
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.PicardFunctional
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.Quadrature
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.Spray
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.Viability
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.ODE.VolterraOperator
@@ -409,6 +414,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Matrix.Optical
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Matrix.SesquilinearForm
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Orientation
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Orientation.FrameSign
+public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Trace
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Trace.Contraction
 public import PhyslibAlpha.Mathematics.ForMathlib.LinearAlgebra.Trace.Subquotient
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.BumpEmbedding
@@ -487,6 +493,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Caus
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.CausalPlain
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Christoffel
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Christoffel.Trace
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Constraints
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Coordinates
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.CurvatureInChart
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.CurvatureInChart.Jet
@@ -526,6 +533,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Lore
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.MaximalCausalCurve
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.MaximizingCorner
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Metric
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.MetricFamily
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Minkowski
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Neg
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.NormalCoordinates
@@ -536,9 +544,12 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Null
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.NullGenerator
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.NullIndex
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.NullScreen
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.OpenSubset
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Penrose
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Pseudosphere
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Quadric
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Quadric.Bilinear
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Quadric.TransverseTraceless
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.ScalarCurvatureAdjoint
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.ScreenCurvature
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.StressEnergy
@@ -554,6 +565,12 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Vari
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Variation.NullChart
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Variation.ProperTime
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Variation.Timelike
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.VectorSpace
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.Basic
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.Curvature
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.Einstein
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.LeviCivita
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.Ricci
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WaveEnergy
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WaveEnergy.Estimate
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WaveEnergy.Slab
@@ -579,6 +596,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Lemmas
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.MetricContraction
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.MetricPairing
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.MetricTrace
+public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.MetricTraceHyperplane
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Musical
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.NullCone
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Perturbation
@@ -695,6 +713,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.HomInverse
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.InteriorBoundary
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.MDifferentiable
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.PseudoRiemannian
+public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.PseudoRiemannian.Add
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.PseudoRiemannian.Flat
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.PseudoRiemannian.Pullback
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.PseudoRiemannian.Sharp
