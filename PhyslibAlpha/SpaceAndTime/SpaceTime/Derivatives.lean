@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Alex Vergara Gil. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alex Vergara Gil
+Authors: Matteo Cipollina, Alex Vergara Gil
 -/
 module
 
@@ -241,6 +241,16 @@ lemma deriv_deriv_add_at {d : ℕ} (μ : Fin 1 ⊕ Fin d) {f g : SpaceTime d →
   rw [deriv_congr_nhds μ hcongr,
     deriv_add_at μ (deriv_differentiableAt μ hf) (deriv_differentiableAt μ hg)]
 
+/-- Evaluating the second Fréchet derivative on basis vectors gives the iterated partial
+derivative. Only differentiability of the first derivative at this point is needed. -/
+lemma deriv_deriv_eq_fderiv {d : ℕ} (μ ν : Fin 1 ⊕ Fin d) {f : SpaceTime d → ℝ}
+    {x : SpaceTime d} (h : DifferentiableAt ℝ (fderiv ℝ f) x) :
+    ∂_ μ (∂_ ν f) x =
+      fderiv ℝ (fderiv ℝ f) x (Lorentz.Vector.basis μ) (Lorentz.Vector.basis ν) := by
+  have he : ∂_ ν f = fun y ↦ fderiv ℝ f y (Lorentz.Vector.basis ν) := rfl
+  rw [SpaceTime.deriv_eq, he, (h.hasFDerivAt.clm_apply (hasFDerivAt_const _ x)).fderiv]
+  simp
+
 /-- Local Schwarz symmetry of mixed second spacetime partial derivatives for a locally `C²` scalar
 field: `∂_μ ∂_ν f = ∂_ν ∂_μ f`. -/
 lemma deriv_comm_at {d : ℕ} (μ ν : Fin 1 ⊕ Fin d) {f : SpaceTime d → ℝ}
@@ -248,13 +258,7 @@ lemma deriv_comm_at {d : ℕ} (μ ν : Fin 1 ⊕ Fin d) {f : SpaceTime d → ℝ
     ∂_ μ (∂_ ν f) x = ∂_ ν (∂_ μ f) x := by
   have hdf' : DifferentiableAt ℝ (fderiv ℝ f) x :=
     (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  have h1 : ∂_ ν f = fun y => fderiv ℝ f y (Lorentz.Vector.basis ν) := rfl
-  have h2 : ∂_ μ f = fun y => fderiv ℝ f y (Lorentz.Vector.basis μ) := rfl
-  rw [SpaceTime.deriv_eq, SpaceTime.deriv_eq, h1, h2]
-  rw [(hdf'.hasFDerivAt.clm_apply (hasFDerivAt_const _ x)).fderiv,
-    (hdf'.hasFDerivAt.clm_apply (hasFDerivAt_const _ x)).fderiv]
-  simp only [ContinuousLinearMap.flip_apply, add_apply,
-    ContinuousLinearMap.comp_apply, zero_apply, map_zero, zero_add]
+  rw [deriv_deriv_eq_fderiv μ ν hdf', deriv_deriv_eq_fderiv ν μ hdf']
   exact (hf.isSymmSndFDerivAt (by norm_num)).eq _ _
 
 /-- Pointwise difference rule for `SpaceTime.deriv` on differentiable scalar fields. -/
