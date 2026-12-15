@@ -5,15 +5,16 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Normed.Operator.Basic
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
-# Nondegenerate continuous bilinear forms
+# Continuous linear maps in finite dimension
 
-A criterion for a bilinear form to identify a vector space with its continuous dual.
+Nondegeneracy of a pairing and regularity of a family of operators.
 
 ## i. Overview
 
@@ -21,13 +22,19 @@ Over a complete field, a finite-dimensional normed space and its continuous dual
 same dimension. A bilinear form therefore gives an isomorphism as soon as its left kernel
 vanishes, with no symmetry assumption.
 
+The dual basis reconstructs each map from its values on the source basis. It suffices to
+test regularity on these values even for an infinite-dimensional target.
+
 ## ii. Key results
 
 - `ContinuousLinearMap.isInvertible_iff_nondegenerate` tests invertibility on vectors.
+- `Module.Basis.differentiableAt_clm_iff` and `Module.Basis.contDiffAt_clm_iff` test regularity
+  by evaluation.
 
 ## iii. Table of contents
 
 - A. The left kernel of a bilinear form
+- B. Regularity in a finite basis
 
 ## iv. References
 
@@ -70,3 +77,48 @@ lemma isInvertible_iff_nondegenerate (B : V →L[𝕜] V →L[𝕜] 𝕜) :
       rfl⟩
 
 end ContinuousLinearMap
+
+/-!
+
+## B. Regularity in a finite basis
+
+-/
+
+open scoped ContDiff
+
+namespace Module.Basis
+
+open ContinuousLinearMap
+
+variable {𝕜 V W X ι : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+  [NormedAddCommGroup V] [NormedSpace 𝕜 V] [NormedAddCommGroup W] [NormedSpace 𝕜 W]
+  [NormedAddCommGroup X] [NormedSpace 𝕜 X] [Fintype ι] (b : Basis ι 𝕜 V)
+
+/-- Expand a continuous linear map in the source basis as a sum of maps of rank at most one. -/
+lemma sum_smulRightL (T : V →L[𝕜] W) :
+    ∑ i, smulRightL 𝕜 V W ((proj i).comp b.equivFunL.toContinuousLinearMap) (T (b i)) = T := by
+  refine ContinuousLinearMap.ext fun v ↦ ?_
+  have h := congrArg T (b.sum_repr v)
+  rw [map_sum] at h
+  simpa [sum_apply] using h
+
+variable {f : X → V →L[𝕜] W} {x : X}
+
+/-- A family of continuous linear maps is differentiable iff it is so on a source basis.
+The codomain need not be finite-dimensional. -/
+lemma differentiableAt_clm_iff :
+    DifferentiableAt 𝕜 f x ↔ ∀ i, DifferentiableAt 𝕜 (fun y ↦ f y (b i)) x := by
+  refine ⟨fun h i ↦ h.clm_apply (differentiableAt_const _), fun h ↦ ?_⟩
+  rw [← funext (fun y ↦ b.sum_smulRightL (f y))]
+  exact DifferentiableAt.fun_sum fun i _ ↦
+    (smulRightL 𝕜 V W _).differentiableAt.comp x (h i)
+
+/-- Regularity of any order can be tested on a single source basis. -/
+lemma contDiffAt_clm_iff {n : WithTop ℕ∞} :
+    ContDiffAt 𝕜 n f x ↔ ∀ i, ContDiffAt 𝕜 n (fun y ↦ f y (b i)) x := by
+  refine ⟨fun h i ↦ h.clm_apply contDiffAt_const, fun h ↦ ?_⟩
+  rw [← funext (fun y ↦ b.sum_smulRightL (f y))]
+  exact ContDiffAt.sum fun i _ ↦
+    (smulRightL 𝕜 V W _).contDiff.contDiffAt.comp x (h i)
+
+end Module.Basis

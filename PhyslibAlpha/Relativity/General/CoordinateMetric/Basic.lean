@@ -614,8 +614,7 @@ variable {d : ℕ} (C : CoordinateMetric d)
 
 /-- The covariant metric acting on a pair of spacetime vectors. -/
 noncomputable def metricForm (x : SpaceTime d) : SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] ℝ :=
-  LinearMap.toContinuousLinearMap (basis.constr ℝ fun i =>
-    LinearMap.toContinuousLinearMap (basis.constr ℝ (C.gComp x i)))
+  basis.constrL fun i ↦ basis.constrL (C.gComp x i)
 
 /-- The coordinate vectors recover the covariant metric components. -/
 @[simp]
@@ -671,22 +670,12 @@ lemma metricForm_isInvertible (hx : x ∈ C.domain) : (C.metricForm x).IsInverti
 /-- Pointwise differentiability of the metric is equivalent to that of its components. -/
 lemma differentiableAt_metricForm_iff :
     DifferentiableAt ℝ C.metricForm x ↔ ∀ i j, DifferentiableAt ℝ (fun y => C.gComp y i j) x := by
-  let e (F : Type) [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] :
-      ((Fin 1 ⊕ Fin d) → F) ≃L[ℝ] (SpaceTime d →L[ℝ] F) :=
-    ((basis.constr ℝ).trans LinearMap.toContinuousLinearMap).toContinuousLinearEquiv
-  exact ((e (SpaceTime d →L[ℝ] ℝ)).comp_differentiableAt_iff
-    (f := fun y i => e ℝ (C.gComp y i))).trans (differentiableAt_pi.trans
-      (forall_congr' fun i => (e ℝ).comp_differentiableAt_iff.trans differentiableAt_pi))
+  simp only [basis.differentiableAt_clm_iff, metricForm_basis]
 
 /-- The metric has regularity `Cⁿ` at a point exactly when each component does. -/
 lemma contDiffAt_metricForm_iff {n : WithTop ℕ∞} :
     ContDiffAt ℝ n C.metricForm x ↔ ∀ i j, ContDiffAt ℝ n (fun y => C.gComp y i j) x := by
-  let e (F : Type) [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] :
-      ((Fin 1 ⊕ Fin d) → F) ≃L[ℝ] (SpaceTime d →L[ℝ] F) :=
-    ((basis.constr ℝ).trans LinearMap.toContinuousLinearMap).toContinuousLinearEquiv
-  exact ((e (SpaceTime d →L[ℝ] ℝ)).comp_contDiffAt_iff
-    (f := fun y i => e ℝ (C.gComp y i))).trans (contDiffAt_pi.trans
-      (forall_congr' fun i => (e ℝ).comp_contDiffAt_iff.trans contDiffAt_pi))
+  simp only [basis.contDiffAt_clm_iff, metricForm_basis]
 
 /-- For fixed vectors, differentiating their pairing differentiates only the metric. -/
 lemma fderiv_metricForm_apply (hg : DifferentiableAt ℝ C.metricForm x) (u v w : SpaceTime d) :
