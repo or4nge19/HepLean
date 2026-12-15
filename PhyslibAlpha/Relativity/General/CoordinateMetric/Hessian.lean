@@ -137,6 +137,16 @@ lemma covariantDalembertian_def {d : ℕ} (C : CoordinateMetric d) (φ : SpaceTi
         C.ginvComp x σ ν * C.covariantHessian φ x σ ν :=
   rfl
 
+/-- At a regular point the germ of the pairing determines the wave operator on all
+scalar fields. No extension of the inverse metric away from the point is involved. -/
+lemma covariantDalembertian_congr_metricForm {d : ℕ} {C D : CoordinateMetric d}
+    {x : SpaceTime d} (hx : x ∈ C.domain) (hy : x ∈ D.domain)
+    (hg : C.metricForm =ᶠ[nhds x] D.metricForm) (φ : SpaceTime d → ℝ) :
+    C.covariantDalembertian φ x = D.covariantDalembertian φ x := by
+  have hi := ((C.metricForm_eq_iff_tensors hx hy).mp hg.eq_of_nhds).2
+  simp only [covariantDalembertian_def, covariantHessian_def, ginvComp, hi,
+    christoffel_congr_metricForm hx hy hg]
+
 /-!
 
 ### A.3. The Hessian on vectors and its metric trace

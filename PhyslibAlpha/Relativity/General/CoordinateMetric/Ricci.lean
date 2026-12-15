@@ -190,7 +190,7 @@ lemma ricciComp_formula {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
         - ∂_ ν (fun y => C.christoffel y ρ ρ σ) x
         + ∑ l, (C.christoffel x ρ ρ l * C.christoffel x l ν σ
               - C.christoffel x ρ ν l * C.christoffel x l ρ σ)) := by
-  simp [ricciComp_def, riemannComp]
+  simp only [ricciComp_def, riemannComp_formula]
 
 /-!
 

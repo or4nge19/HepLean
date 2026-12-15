@@ -164,6 +164,15 @@ lemma christoffel_congr_nhds {d : ℕ} {C₁ C₂ : CoordinateMetric d} (x : Spa
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [hginv' k l, hpd i j l, hpd j i l, hpd l i j]
 
+/-- At a regular point only the germ of the pairing is needed to identify the connection
+coefficients. Neither inverse data nor differentiability needs to be compared. -/
+lemma christoffel_congr_metricForm {d : ℕ} {C D : CoordinateMetric d} {x : SpaceTime d}
+    (hx : x ∈ C.domain) (hy : x ∈ D.domain) (hg : C.metricForm =ᶠ[nhds x] D.metricForm) :
+    C.christoffel x = D.christoffel x := by
+  funext k i j
+  exact christoffel_congr_nhds x k i j (hg.mono fun _ h => C.metricForm_eq_iff_g.mp h)
+    ((C.metricForm_eq_iff_tensors hx hy).mp hg.eq_of_nhds).2
+
 /-- If the metric is constant in a neighborhood of a spacetime point, its Christoffel symbols
 vanish there. -/
 lemma christoffel_const {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)

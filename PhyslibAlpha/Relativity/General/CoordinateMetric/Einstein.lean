@@ -86,6 +86,17 @@ lemma einsteinComp_def {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
     (σ ν : Fin 1 ⊕ Fin d) :
     C.einsteinComp x σ ν = C.ricciComp x σ ν - (1 / 2) * C.ricciScalar x * C.gComp x σ ν := rfl
 
+/-- On overlapping regular patches, agreement of the pairing near a point suffices
+for equality of the Einstein components there. -/
+lemma einsteinComp_congr_metricForm {d : ℕ} {C D : CoordinateMetric d} {x : SpaceTime d}
+    (hx : C.domain ∈ nhds x) (hy : D.domain ∈ nhds x)
+    (hg : C.metricForm =ᶠ[nhds x] D.metricForm) : C.einsteinComp x = D.einsteinComp x := by
+  have hR := riemannComp_congr_metricForm hx hy hg
+  obtain ⟨h, hi⟩ := (C.metricForm_eq_iff_tensors (mem_of_mem_nhds hx)
+    (mem_of_mem_nhds hy)).mp hg.eq_of_nhds
+  funext σ ν
+  simp only [einsteinComp_def, ricciScalar_def, ricciComp_def, hR, gComp, ginvComp, h, hi]
+
 /-- The Einstein components are the trace reversal `Ric_{σν} - (1/2) R g_{σν}` of the packaged
 Riemann tensor, with the same inverse metric:
 `G_{σν} = ricciOfRiemannComp g^{·} R - (1/2) R g_{σν}`. -/
