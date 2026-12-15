@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Alex Vergara Gil. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alex Vergara Gil
+Authors: Matteo Cipollina, Alex Vergara Gil
 -/
 module
 
@@ -27,6 +27,11 @@ domain, the Levi-Civita connection satisfies metric compatibility `∇_l g_{kj} 
 this relation once more yields the second partial derivative expansion `∂_p ∂_q g_{ασ}` used to
 establish first-pair antisymmetry of the covariant Riemann curvature tensor.
 
+In the geodesic equation, the connection term `Γ(v, v)` contracts the two lower indices with the
+velocity. At a regular point where the metric is differentiable, the Koszul formula gives
+`g(Γ(u, v), w)` for every constant coordinate field `w`. Nondegeneracy of the metric then
+determines `Γ(u, v)` uniquely.
+
 ## ii. Key results
 
 - `CoordinateMetric.christoffel` : Levi-Civita Christoffel symbols `Γ^k_{ij}` of a coordinate
@@ -37,6 +42,8 @@ establish first-pair antisymmetry of the covariant Riemann curvature tensor.
 - `CoordinateMetric.sum_ginvComp_mul_deriv_gComp` : the trace identity
   `∑_{μν} g^{μν} ∂_ρ g_{μν} = 2 ∑_a Γ^a_{ρa}`, the coordinate form of
   `∂_ρ log |det g| = 2 Γ^ν_{ρν}`.
+- `CoordinateMetric.deriv_ginvComp_eq_neg_sum_christoffel` expresses metric compatibility for the
+  inverse metric.
 - `CoordinateMetric.sum_ginvComp_mul_christoffel` : the contraction
   `∑_{σν} g^{σν} Γ^a_{σν} = -∑_σ ∂_σ g^{aσ} - ∑_{λb} g^{aλ} Γ^b_{λb}` of the connection against
   the inverse metric, the divergence of the inverse metric corrected by the connection trace.
@@ -45,10 +52,13 @@ establish first-pair antisymmetry of the covariant Riemann curvature tensor.
   metric in the interior of its regular domain.
 - `CoordinateMetric.deriv_deriv_g` : second spacetime partial derivatives of a regular `C²` metric
   in terms of Christoffel derivatives and quadratic connection products.
+- `CoordinateMetric.metricForm_christoffelMap` gives the Koszul formula in a coordinate frame.
+- `CoordinateMetric.eq_christoffelMap_iff` characterizes the Levi-Civita connection at a point.
 
 ## iii. Table of contents
 
 - A. Christoffel symbols from a coordinate metric
+- B. The Christoffel map and the Levi-Civita connection
 
 ## iv. References
 
@@ -184,21 +194,13 @@ lemma sum_christoffel_mul_g {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
     (∑ a, C.christoffel x a l p * C.gComp x a q) =
       (1 / 2) * (∂_ l (fun y => C.gComp y p q) x +
         ∂_ p (fun y => C.gComp y l q) x - ∂_ q (fun y => C.gComp y l p) x) := by
-  simp_rw [christoffel_formula]
-  calc ∑ a, ((1 / 2) * ∑ m, C.ginvComp x a m *
-        (∂_ l (fun y => C.gComp y p m) x + ∂_ p (fun y => C.gComp y l m) x
-          - ∂_ m (fun y => C.gComp y l p) x)) * C.gComp x a q
-      = ∑ m, (1 / 2) * (∂_ l (fun y => C.gComp y p m) x +
-          ∂_ p (fun y => C.gComp y l m) x - ∂_ m (fun y => C.gComp y l p) x) *
-          ∑ a, C.ginvComp x m a * C.gComp x a q := by
-        simp_rw [Finset.mul_sum, Finset.sum_mul]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun m _ => ?_
-        refine Finset.sum_congr rfl fun a _ => ?_
-        rw [C.ginvComp_symm hx a m]
-        ring
-    _ = _ := by
-        simp [C.sum_ginv_mul_g hx]
+  let v (m : Fin 1 ⊕ Fin d) := ∂_ l (fun y => C.gComp y p m) x +
+    ∂_ p (fun y => C.gComp y l m) x - ∂_ m (fun y => C.gComp y l p) x
+  simp_rw [christoffel_formula, mul_assoc]
+  rw [← Finset.mul_sum]
+  refine congrArg ((1 / 2 : ℝ) * ·) (Eq.trans ?_ (C.contract_gComp_ginvComp hx q v))
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [C.gComp_symm x a q, mul_comm]
 
 /-- Metric compatibility (`∇_l g_{kj} = 0`) in component form on the regular domain:
 `∂_l g_{kj} = ∑ a, Γ^a_{lk} g_{aj} + ∑ a, Γ^a_{lj} g_{ka}`. -/
@@ -207,14 +209,7 @@ lemma metric_compatibility {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d} 
     ∂_ l (fun y => C.gComp y k j) x =
       (∑ a, C.christoffel x a l k * C.gComp x a j) +
         ∑ a, C.christoffel x a l j * C.gComp x k a := by
-  have h1 := C.sum_christoffel_mul_g hx l k j
-  have h2 : (∑ a, C.christoffel x a l j * C.gComp x k a) =
-      ∑ a, C.christoffel x a l j * C.gComp x a k :=
-    Finset.sum_congr rfl fun a _ => by rw [C.gComp_symm x k a]
-  have h3 := C.sum_christoffel_mul_g hx l j k
-  have hsym : (fun y => C.gComp y j k) = fun y => C.gComp y k j :=
-    funext fun y => C.gComp_symm y j k
-  rw [h1, h2, h3, hsym]
+  simp_rw [C.gComp_symm x k, C.sum_christoffel_mul_g hx, C.gComp_symm _ j k]
   ring
 
 /-- Trace of the metric derivative: on the regular domain,
@@ -224,81 +219,44 @@ lemma sum_ginvComp_mul_deriv_gComp {d : ℕ} (C : CoordinateMetric d) {x : Space
     (hx : x ∈ C.domain) (ρ : Fin 1 ⊕ Fin d) :
     (∑ μ, ∑ ν, C.ginvComp x μ ν * ∂_ ρ (fun y => C.gComp y μ ν) x) =
       2 * (∑ a, C.christoffel x a ρ a) := by
-  have hexp : 2 * (∑ a, C.christoffel x a ρ a) =
-      ∑ a, ∑ l, C.ginvComp x a l * (∂_ ρ (fun y => C.gComp y a l) x
-        + ∂_ a (fun y => C.gComp y ρ l) x - ∂_ l (fun y => C.gComp y ρ a) x) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [christoffel_formula]
-    ring_nf
-  have hP23 : (∑ a, ∑ l, C.ginvComp x a l * ∂_ a (fun y => C.gComp y ρ l) x)
-      = ∑ a, ∑ l, C.ginvComp x a l * ∂_ l (fun y => C.gComp y ρ a) x := by
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun a _ => ?_
-    rw [C.ginvComp_symm hx]
-  rw [hexp]
-  simp only [mul_sub, mul_add, Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  rw [hP23]
-  ring
-
-/-- Pointwise expansion of a Christoffel symbol against the inverse metric: twice
-`g^{σν} Γ^a_{σν}` is the sum of the three metric-derivative contractions that the Christoffel
-formula produces. -/
-private lemma two_mul_ginvComp_mul_christoffel {d : ℕ} (C : CoordinateMetric d) (x : SpaceTime d)
-    (a σ ν : Fin 1 ⊕ Fin d) :
-    2 * (C.ginvComp x σ ν * C.christoffel x a σ ν) =
-      (∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ σ (fun y => C.gComp y ν l) x) +
-        (∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ ν (fun y => C.gComp y σ l) x) -
-          ∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ l (fun y => C.gComp y σ ν) x := by
-  rw [christoffel_formula]
-  simp only [Finset.mul_sum]
-  rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun l _ => ?_
-  ring
-
-/-- The `∂_σ g_{νl}` contraction of the inverse metric is minus the divergence of the inverse
-metric, which is the differentiated inverse of the metric. -/
-private lemma sum_ginvComp_ginvComp_deriv_gComp_divergence {d : ℕ} (C : CoordinateMetric d)
-    {x : SpaceTime d} (hdom : C.domain ∈ nhds x)
-    (hgD : ∀ a b, DifferentiableAt ℝ (fun y => C.gComp y a b) x) (a : Fin 1 ⊕ Fin d) :
-    (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ σ (fun y => C.gComp y ν l) x) =
-      -(∑ σ, ∂_ σ (fun y => C.ginvComp y a σ) x) := by
-  have hx : x ∈ C.domain := mem_of_mem_nhds hdom
-  rw [← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [C.deriv_ginvComp hdom hgD σ a σ]
-  simp only [neg_neg]
+  have h (μ : Fin 1 ⊕ Fin d) :
+      ∑ ν, C.ginvComp x μ ν * (∑ a, C.christoffel x a ρ μ * C.gComp x a ν) =
+        C.christoffel x μ ρ μ := by
+    refine Eq.trans ?_ (C.contract_ginvComp_gComp hx μ (fun a => C.christoffel x a ρ μ))
+    refine Finset.sum_congr rfl fun ν _ => ?_
+    simp_rw [C.gComp_symm x ν, mul_comm (C.gComp x _ ν)]
+  simp only [C.metric_compatibility hx, mul_add, Finset.sum_add_distrib, h, two_mul]
+  congr 1
   rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun l _ => ?_
-  rw [C.ginvComp_symm hx,
-    SpaceTime.deriv_congr_nhds σ (Filter.Eventually.of_forall fun y => C.gComp_symm y l n)]
-  ring
-
-/-- The `∂_l g_{σν}` contraction of the inverse metric against the trace of the connection is
-twice the contracted connection. -/
-private lemma sum_ginvComp_ginvComp_deriv_gComp_trace {d : ℕ} (C : CoordinateMetric d)
-    {x : SpaceTime d} (hx : x ∈ C.domain) (a : Fin 1 ⊕ Fin d) :
-    (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l * ∂_ l (fun y => C.gComp y σ ν) x) =
-      2 * (∑ l, ∑ b, C.ginvComp x a l * C.christoffel x b l b) := by
-  have hperm : (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
-        ∂_ l (fun y => C.gComp y σ ν) x) =
-      ∑ l, ∑ σ, ∑ ν, C.ginvComp x σ ν * C.ginvComp x a l *
-        ∂_ l (fun y => C.gComp y σ ν) x := by
-    rw [Finset.sum_congr rfl (fun σ _ => by rw [Finset.sum_comm])]
-    rw [Finset.sum_comm]
-  have hfac : ∀ l : Fin 1 ⊕ Fin d,
-      2 * (∑ b, C.ginvComp x a l * C.christoffel x b l b) =
-        C.ginvComp x a l * (2 * ∑ b, C.christoffel x b l b) := by
-    intro l
-    rw [← Finset.mul_sum]
-    ring
-  rw [hperm, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun l _ => ?_
-  rw [hfac l, ← C.sum_ginvComp_mul_deriv_gComp hx l, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun ν _ => ?_
-  ring
+  have hv := h ν
+  simp_rw [C.ginvComp_symm hx ν, C.gComp_symm x] at hv
+  exact hv
+
+/-- The two upper indices of the inverse metric each contribute a connection term to
+`∇_μ g^{kl} = 0`. Differentiating `g⁻¹g = 1` gives `∂_μ g⁻¹ = −g⁻¹(∂_μ g)g⁻¹`. -/
+lemma deriv_ginvComp_eq_neg_sum_christoffel {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+    (hdom : C.domain ∈ nhds x)
+    (hgD : ∀ a b, DifferentiableAt ℝ (fun y => C.gComp y a b) x) (μ k l : Fin 1 ⊕ Fin d) :
+    ∂_ μ (fun y => C.ginvComp y k l) x =
+      -((∑ i, C.ginvComp x k i * C.christoffel x l μ i) +
+        ∑ j, C.ginvComp x l j * C.christoffel x k μ j) := by
+  have hx := mem_of_mem_nhds hdom
+  rw [C.deriv_ginvComp hdom hgD]
+  simp only [C.metric_compatibility hx, mul_add, Finset.sum_add_distrib]
+  congr 1
+  apply congrArg₂ (· + ·)
+  · refine Finset.sum_congr rfl fun i _ => ?_
+    rw [← C.contract_ginvComp_gComp hx l (fun a => C.christoffel x a μ i), Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [C.ginvComp_symm hx j l, mul_assoc]
+    simp_rw [C.gComp_symm x j, mul_comm (C.gComp x _ j)]
+  · rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [← C.contract_ginvComp_gComp hx k (fun a => C.christoffel x a μ j), Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [C.ginvComp_symm hx j l, mul_comm (C.ginvComp x k i), mul_assoc]
+    simp_rw [mul_comm (C.gComp x i _)]
 
 /-- Contraction of the Christoffel symbols against the inverse metric on the regular domain:
 `∑_{σν} g^{σν} Γ^a_{σν} = -∑_σ ∂_σ g^{aσ} - ∑_{λb} g^{aλ} Γ^b_{λb}`, the divergence of the
@@ -309,36 +267,13 @@ lemma sum_ginvComp_mul_christoffel {d : ℕ} (C : CoordinateMetric d) {x : Space
     (∑ σ, ∑ ν, C.ginvComp x σ ν * C.christoffel x a σ ν) =
       -(∑ σ, ∂_ σ (fun y => C.ginvComp y a σ) x)
         - ∑ l, ∑ b, C.ginvComp x a l * C.christoffel x b l b := by
-  have hx : x ∈ C.domain := mem_of_mem_nhds hdom
-  have h2 : 2 * (∑ σ, ∑ ν, C.ginvComp x σ ν * C.christoffel x a σ ν) =
-      (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
-          ∂_ σ (fun y => C.gComp y ν l) x) +
-        (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
-          ∂_ ν (fun y => C.gComp y σ l) x) -
-          ∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
-            ∂_ l (fun y => C.gComp y σ ν) x := by
-    refine (show 2 * (∑ σ, ∑ ν, C.ginvComp x σ ν * C.christoffel x a σ ν) =
-      ∑ σ, ∑ ν, ((∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
-          ∂_ σ (fun y => C.gComp y ν l) x) +
-        (∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
-          ∂_ ν (fun y => C.gComp y σ l) x) -
-          ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
-            ∂_ l (fun y => C.gComp y σ ν) x) from ?_).trans ?_
-    · rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun σ _ => ?_
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun ν _ => C.two_mul_ginvComp_mul_christoffel x a σ ν
-    · simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  have hswap : (∑ σ, ∑ ν, ∑ l, C.ginvComp x σ ν * C.ginvComp x a l *
-        ∂_ ν (fun y => C.gComp y σ l) x) =
-      ∑ σ, ∑ ν, ∑ l,
-        C.ginvComp x σ ν * C.ginvComp x a l * ∂_ σ (fun y => C.gComp y ν l) x := by
+  have ht : (∑ σ, ∑ l, C.ginvComp x a l * C.christoffel x σ σ l) =
+      ∑ l, ∑ σ, C.ginvComp x a l * C.christoffel x σ l σ := by
     rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun l _ => ?_
-    rw [C.ginvComp_symm hx]
-  rw [hswap, C.sum_ginvComp_ginvComp_deriv_gComp_divergence hdom hgD a,
-    C.sum_ginvComp_ginvComp_deriv_gComp_trace hx a] at h2
-  linear_combination h2 / 2
+    exact Finset.sum_congr rfl fun l _ =>
+      Finset.sum_congr rfl fun σ _ => by rw [C.christoffel_symm x σ σ l]
+  simp only [C.deriv_ginvComp_eq_neg_sum_christoffel hdom hgD, Finset.sum_neg_distrib,
+    Finset.sum_add_distrib, neg_neg, ht, add_sub_cancel_left]
 
 /-- Metric compatibility holds in a neighborhood of any interior point of the regular domain. -/
 lemma metric_compatibility_nhds {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
@@ -394,6 +329,100 @@ lemma deriv_deriv_g {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
   simp_rw [C.deriv_christoffel_mul_g hdom hgC2, mul_add, Finset.mul_sum,
     Finset.sum_add_distrib, mul_assoc]
   ring
+
+/-!
+
+## B. The Christoffel map and the Levi-Civita connection
+
+For constant coordinate fields the directional derivative of the second field vanishes, so
+`∇_u v = Γ(u, v)`. The calculation uses no choice of metric signature.
+
+-/
+
+open Lorentz.Vector (basis ext_of_apply)
+
+variable {d : ℕ} (C : CoordinateMetric d) {x : SpaceTime d}
+
+/-- The connection term `Γ(u, v)` in a fixed chart, obtained by contracting both lower indices
+of the Christoffel symbols. -/
+noncomputable def christoffelMap (x : SpaceTime d) :
+    SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] SpaceTime d :=
+  LinearMap.toContinuousLinearMap (basis.constr ℝ fun i =>
+    LinearMap.toContinuousLinearMap (basis.constr ℝ fun j =>
+      (⟨fun a => C.christoffel x a i j⟩ : SpaceTime d)))
+
+/-- On coordinate vectors the connection term has components `Γᵃᵢⱼ`. -/
+@[simp]
+lemma christoffelMap_basis (x : SpaceTime d) (i j a : Fin 1 ⊕ Fin d) :
+    C.christoffelMap x (basis i) (basis j) a = C.christoffel x a i j := by
+  simp [christoffelMap]
+
+/-- Symmetry of the lower indices makes the Christoffel map symmetric everywhere.
+Where the symbols define a connection, this is the zero torsion condition. -/
+lemma christoffelMap_symm (x u v : SpaceTime d) :
+    C.christoffelMap x u v = C.christoffelMap x v u := by
+  have h : C.christoffelMap x = (C.christoffelMap x).flip := by
+    refine ContinuousLinearMap.coe_injective (basis.ext fun i => ?_)
+    refine ContinuousLinearMap.coe_injective (basis.ext fun j => ?_)
+    refine ext_of_apply fun a => ?_
+    simp only [ContinuousLinearMap.coe_coe, ContinuousLinearMap.flip_apply, christoffelMap_basis,
+      C.christoffel_symm x a i j]
+  exact congrArg (fun B : SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] SpaceTime d => B u v) h
+
+/-- The Koszul formula for constant coordinate fields at a regular point of differentiability. -/
+lemma metricForm_christoffelMap (hx : x ∈ C.domain) (hg : DifferentiableAt ℝ C.metricForm x)
+    (u v w : SpaceTime d) :
+    C.metricForm x (C.christoffelMap x u v) w =
+      (fderiv ℝ C.metricForm x u v w + fderiv ℝ C.metricForm x v u w -
+        fderiv ℝ C.metricForm x w u v) / 2 := by
+  iterate 3
+    first | rw [← basis.sum_repr u] | rw [← basis.sum_repr v] | rw [← basis.sum_repr w]
+    simp only [map_sum, map_smul, sum_apply, smul_apply, smul_eq_mul, ← Finset.sum_add_distrib,
+      ← Finset.sum_sub_distrib, Finset.sum_div, ← mul_add, ← mul_sub, mul_div_assoc]
+    refine Finset.sum_congr rfl fun _ _ => congrArg (fun z : ℝ => (_ : ℝ) * z) ?_
+  rw [C.metricForm_apply_basis]
+  simp only [C.christoffelMap_basis, C.sum_christoffel_mul_g hx,
+    C.fderiv_metricForm_apply hg, C.metricForm_basis, SpaceTime.deriv_eq]
+  ring
+
+/-- Metric compatibility expresses the derivative of the pairing through the connection. -/
+lemma fderiv_metricForm_eq (hx : x ∈ C.domain) (hg : DifferentiableAt ℝ C.metricForm x)
+    (u v w : SpaceTime d) :
+    fderiv ℝ C.metricForm x u v w = C.metricForm x (C.christoffelMap x u v) w +
+      C.metricForm x v (C.christoffelMap x u w) := by
+  have hsym (a b c : SpaceTime d) :
+      fderiv ℝ C.metricForm x a b c = fderiv ℝ C.metricForm x a c b := by
+    simp only [C.fderiv_metricForm_apply hg, C.metricForm_symm _ b c]
+  rw [C.metricForm_symm x v, C.metricForm_christoffelMap hx hg, C.metricForm_christoffelMap hx hg,
+    hsym u w v]
+  ring
+
+/-- The Koszul formula determines the connection on constant fields. Bilinearity of the
+candidate need not be known in advance. -/
+lemma eq_christoffelMap_of_symm_of_compatible (hx : x ∈ C.domain)
+    (hg : DifferentiableAt ℝ C.metricForm x) (Γ : SpaceTime d → SpaceTime d → SpaceTime d)
+    (hs : ∀ u v, Γ u v = Γ v u)
+    (hm : ∀ u v w, fderiv ℝ C.metricForm x u v w =
+      C.metricForm x (Γ u v) w + C.metricForm x v (Γ u w)) (u v : SpaceTime d) :
+    Γ u v = C.christoffelMap x u v := by
+  refine (C.metricForm_isInvertible hx).injective (ContinuousLinearMap.ext fun w => ?_)
+  rw [C.metricForm_christoffelMap hx hg, hm u v w, hm v u w, hm w u v,
+    hs v u, hs w u, hs w v, C.metricForm_symm x v, C.metricForm_symm x u]
+  ring
+
+/-- At a regular point where the metric is differentiable, symmetry and metric compatibility
+uniquely determine the Christoffel map. -/
+lemma eq_christoffelMap_iff (hx : x ∈ C.domain) (hg : DifferentiableAt ℝ C.metricForm x)
+    (Γ : SpaceTime d →L[ℝ] SpaceTime d →L[ℝ] SpaceTime d) :
+    Γ = C.christoffelMap x ↔ (∀ u v, Γ u v = Γ v u) ∧
+      ∀ u v w, fderiv ℝ C.metricForm x u v w =
+        C.metricForm x (Γ u v) w + C.metricForm x v (Γ u w) := by
+  constructor
+  · rintro rfl
+    exact ⟨C.christoffelMap_symm x, C.fderiv_metricForm_eq hx hg⟩
+  · rintro ⟨hs, hm⟩
+    exact ContinuousLinearMap.ext fun u => ContinuousLinearMap.ext fun v =>
+      C.eq_christoffelMap_of_symm_of_compatible hx hg (fun a b => Γ a b) hs hm u v
 
 end CoordinateMetric
 
