@@ -19,8 +19,10 @@ The covariant derivative of a nondegenerate symmetric form on a real vector bund
 ## i. Overview
 
 Differentiating a fibrewise pairing produces two terms from the sections and one from the
-metric. Subtracting the section terms gives a tensor even for indefinite metrics. In the
-positive definite case this recovers Mathlib's compatibility predicate.
+metric. Compatibility means that the pairing of differentiable sections is differentiable
+and satisfies the Leibniz rule. This makes sense in arbitrary fibre dimension. In finite
+dimension the defect defines a tensor. For a Riemannian bundle its vanishing recovers
+Mathlib's compatibility predicate.
 
 On the tangent bundle, prescribing the covariant metric derivative and torsion determines
 the connection on differentiable fields. The Koszul formula recovers the pairing of the
@@ -30,7 +32,10 @@ covariant derivative with each test field. Nondegeneracy then determines the der
 
 - `CovariantDerivative.derivPseudoMetricTensor_apply` evaluates the tensor on sections.
 - `CovariantDerivative.isPseudoMetricCompatible_iff` characterizes metric connections by the
-  Leibniz rule.
+  Leibniz rule on a C¹ pseudo-Riemannian bundle.
+- `CovariantDerivative.isPseudoMetricCompatible_neg_iff` allows either metric sign.
+- `CovariantDerivative.isPseudoMetricCompatible_iff_derivPseudoMetricTensor_eq_zero` tests
+  compatibility by a tensor in finite dimension.
 - `CovariantDerivative.isPseudoMetricCompatible_iff_isMetricCompatible` identifies the two
   notions on Riemannian bundles.
 - `CovariantDerivative.two_mul_pseudoInner_apply` gives the Koszul formula with torsion.
@@ -95,6 +100,16 @@ lemma derivPseudoMetricTensorAux_apply (σ τ : Π x : M, V x) {x : M} (X₀ : T
   rw [real_pseudoInner_comm (τ x) (cov σ x X₀)]
   simp [derivPseudoMetricTensorAux, ← PseudoInnerProductSpace.pseudoInnerSL_apply]
 
+variable {I} in
+/-- A connection preserves the metric if pairings of sections differentiable at a point
+are differentiable there and obey the Leibniz rule. Requiring differentiability rules out
+a spurious zero derivative for a nonsmooth pairing. -/
+def IsPseudoMetricCompatible : Prop :=
+  ∀ {x : M} {σ τ : Π y, V y}, MDiffAt (T% σ) x → MDiffAt (T% τ) x →
+    MDiffAt ⟪σ, τ⟫ x ∧ derivPseudoMetricTensorAux I cov σ τ x = 0
+
+section Tensor
+
 variable [VectorBundle ℝ F V] [IsContMDiffPseudoRiemannianBundle I 1 F V] {x : M}
 
 /-- `derivPseudoMetricTensorAux` is tensorial in the first section. -/
@@ -135,13 +150,6 @@ noncomputable def derivPseudoMetricTensor [FiniteDimensional ℝ F] (x : M) :
   TensorialAt.mkHom₂ (derivPseudoMetricTensorAux I cov · · x) _
     (tensorial_derivPseudoMetricTensorAux₁ I cov) (tensorial_derivPseudoMetricTensorAux₂ I cov)
 
-variable {I} [ContMDiffVectorBundle 1 F V I] in
-/-- Predicate saying that a connection `∇` on a pseudo-Riemannian bundle `(V, g)` is compatible
-with the ambient metric, i.e. for all differentiable vector fields `X` on `M` and sections `σ` and
-`τ` of `V`, we have `X ⟨σ, τ⟩ = ⟨∇_X σ, τ⟩ + ⟨σ, ∇_X τ⟩`. -/
-def IsPseudoMetricCompatible [FiniteDimensional ℝ F] : Prop :=
-  derivPseudoMetricTensor cov = fun _ ↦ 0
-
 variable {I} [ContMDiffVectorBundle 1 F V I] [FiniteDimensional ℝ F]
 
 /-- Evaluation on differentiable sections is independent of the chosen extensions. -/
@@ -152,27 +160,53 @@ lemma derivPseudoMetricTensor_apply {x : M} {σ τ : Π y, V y}
   unfold derivPseudoMetricTensor
   rw [TensorialAt.mkHom₂_apply _ _ hσ hτ, derivPseudoMetricTensorAux_apply]
 
+end Tensor
+
 /-!
 
 ## B. Compatibility and the positive definite case
 
 -/
 
-/-- A connection preserves the metric exactly when it differentiates pairings by the Leibniz
-rule. The direction is an arbitrary tangent vector at the point. -/
+variable {I}
+
+/-- Reversing the sign of the fibre metric preserves exactly the same connections. -/
+lemma isPseudoMetricCompatible_neg_iff :
+    (letI := fun x ↦ PseudoInnerProductSpace.neg ℝ (V x)
+     cov.IsPseudoMetricCompatible) ↔ cov.IsPseudoMetricCompatible := by
+  unfold IsPseudoMetricCompatible
+  refine forall_congr' fun x ↦ forall_congr' fun σ ↦ forall_congr' fun τ ↦ ?_
+  refine imp_congr_right fun _ ↦ imp_congr_right fun _ ↦ and_congr ?_ ?_
+  · exact mdifferentiableAt_neg (f := ⟪σ, τ⟫)
+  · simp only [ContinuousLinearMap.ext_iff, derivPseudoMetricTensorAux_apply, pseudoInner_neg,
+      mvfderiv_fun_neg, neg_apply, zero_apply, sub_eq_add_neg, ← neg_add, neg_eq_zero]
+
+variable [VectorBundle ℝ F V] [IsContMDiffPseudoRiemannianBundle I 1 F V]
+
+/-- For a C¹ fibre metric it suffices to check the Leibniz rule. The direction is an
+arbitrary tangent vector at the point. -/
 lemma isPseudoMetricCompatible_iff :
     cov.IsPseudoMetricCompatible ↔ ∀ {x : M} {σ τ : Π y, V y},
       MDiffAt (T% σ) x → MDiffAt (T% τ) x → ∀ u : TangentSpace I x,
         d% ⟪σ, τ⟫ x u = pseudoInner ℝ (cov σ x u) (τ x) + pseudoInner ℝ (σ x) (cov τ x u) := by
   constructor
   · intro hm x σ τ hσ hτ u
-    have e := cov.derivPseudoMetricTensor_apply hσ hτ u
-    unfold IsPseudoMetricCompatible at hm
-    rw [hm] at e
-    rw [← sub_eq_zero, ← sub_sub]
-    exact e.symm
+    rw [← sub_eq_zero, ← sub_sub, ← derivPseudoMetricTensorAux_apply]
+    exact DFunLike.congr_fun (hm hσ hτ).2 u
+  · intro h x σ τ hσ hτ
+    refine ⟨hσ.pseudoInner_bundle hτ, ContinuousLinearMap.ext fun u ↦ ?_⟩
+    simp only [derivPseudoMetricTensorAux_apply, h hσ hτ, add_sub_cancel_left, sub_self,
+      zero_apply]
+
+variable [ContMDiffVectorBundle 1 F V I] [FiniteDimensional ℝ F]
+
+/-- In finite fibre dimension compatibility is equivalent to vanishing of the covariant
+derivative of the metric. -/
+lemma isPseudoMetricCompatible_iff_derivPseudoMetricTensor_eq_zero :
+    cov.IsPseudoMetricCompatible ↔ cov.derivPseudoMetricTensor = fun _ ↦ 0 := by
+  rw [cov.isPseudoMetricCompatible_iff]
+  constructor
   · intro h
-    unfold IsPseudoMetricCompatible
     funext x
     ext v w u
     have hv := mdifferentiableAt_extend I F v
@@ -180,6 +214,11 @@ lemma isPseudoMetricCompatible_iff :
     have e := cov.derivPseudoMetricTensor_apply hv hw u
     rw [h hv hw] at e
     simpa [add_sub_cancel_left] using e
+  · intro hm x σ τ hσ hτ u
+    have e := cov.derivPseudoMetricTensor_apply hσ hτ u
+    rw [hm] at e
+    rw [← sub_eq_zero, ← sub_sub]
+    exact e.symm
 
 end Metric
 

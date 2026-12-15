@@ -132,11 +132,11 @@ lemma covariantDerivative_const_iff (x : U) :
       rw [← sub_eq_zero, ← sub_sub, ← hm, h₂]
       rfl
 
+include hg in
 /-- The Christoffel formula gives a torsion-free metric connection on any regular open patch
 with continuously differentiable metric components. -/
 lemma torsion_eq_zero_and_isPseudoMetricCompatible_ofChristoffel :
     letI := C.tangentPseudoInner hU
-    letI := (C.isContMDiffPseudoRiemannianBundle_iff hU).mpr hg
     let conn := ofChristoffel (fun x : U ↦ C.christoffelMap x)
     conn.torsion = 0 ∧ conn.IsPseudoMetricCompatible := by
   let _ := C.tangentPseudoInner hU
@@ -144,7 +144,9 @@ lemma torsion_eq_zero_and_isPseudoMetricCompatible_ofChristoffel :
   let Γ := fun x : U ↦ C.christoffelMap x
   have h (x : U) := (C.covariantDerivative_const_iff hU hg (ofChristoffel Γ) x).mp
     (ofChristoffel_apply_const Γ x)
-  exact ⟨funext fun x => (h x).1, funext fun x => (h x).2⟩
+  exact ⟨funext fun x => (h x).1,
+    (ofChristoffel Γ).isPseudoMetricCompatible_iff_derivPseudoMetricTensor_eq_zero.mpr
+      (funext fun x => (h x).2)⟩
 
 /-- At a point where torsion and the covariant derivative of the metric vanish, the
 connection is determined on every vector field differentiable there. -/
@@ -159,9 +161,11 @@ lemma covariantDerivative_apply (x : U) {Y : U → SpaceTime d}
   intro ht hm
   let Γ := fun x : U ↦ C.christoffelMap x
   have h := C.torsion_eq_zero_and_isPseudoMetricCompatible_ofChristoffel hU hg
+  have hmetric :=
+    (ofChristoffel Γ).isPseudoMetricCompatible_iff_derivPseudoMetricTensor_eq_zero.mp h.2
   have he := eq_of_torsion_eq_of_derivPseudoMetricTensor_eq
     (cov := cov) (cov' := ofChristoffel Γ) (ht.trans (congrFun h.1 x).symm)
-    (hm.trans (congrFun h.2 x).symm)
+    (hm.trans (congrFun hmetric x).symm)
     ((mdifferentiableAt_vectorField_iff (U := U) (𝕜 := ℝ) Y x).mpr hY)
   exact (DFunLike.congr_fun he u).trans (ofChristoffel_apply Γ Y x u)
 
