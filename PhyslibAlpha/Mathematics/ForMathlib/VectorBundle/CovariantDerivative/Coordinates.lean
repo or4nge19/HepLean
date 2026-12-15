@@ -17,7 +17,7 @@ A field of continuous bilinear maps specifies a connection in the coordinate fra
 
 In the canonical tangent trivialization, a covariant derivative is the ordinary derivative
 plus a bilinear correction. Evaluating the connection on constant vector fields recovers
-the correction, and its antisymmetric part gives the torsion.
+the correction. The torsion is `T(u, v) = Γ(u, v) - Γ(v, u)`.
 
 ## ii. Key results
 
@@ -86,25 +86,30 @@ noncomputable def ofChristoffel (Γ : U → E →L[𝕜] E →L[𝕜] E) :
       exact (add_right_comm (g x • D) B (g x • (Γ x).flip (Y x))).trans
         (congrArg (· + B) (smul_add (g x) D ((Γ x).flip (Y x))).symm)
 
+/-- The covariant derivative is the ordinary derivative plus a correction in the value of
+the field. The first slot of `Γ` is the direction of differentiation. -/
+lemma ofChristoffel_apply (Γ : U → E →L[𝕜] E →L[𝕜] E) (Y : U → E) (x : U) (u : E) :
+    ofChristoffel Γ Y x u = mvfderiv 𝓙 Y x u + Γ x u (Y x) := rfl
+
 /-- The connection coefficients are recovered by evaluating on constant fields. -/
 lemma ofChristoffel_apply_const (Γ : U → E →L[𝕜] E →L[𝕜] E) (x : U) (u v : E) :
     ofChristoffel Γ (fun _ ↦ v) x u = Γ x u v := by
-  have h := mvfderiv_const (I := 𝓙) (x := x) v
-  exact DFunLike.congr_fun
-    ((congrArg (fun A : E →L[𝕜] E ↦ A + (Γ x).flip v) h).trans (zero_add _)) u
+  have h := ofChristoffel_apply Γ (fun _ ↦ v) x u
+  rw [mvfderiv_const] at h
+  exact h.trans (zero_add (Γ x u v))
 
 variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
 
-/-- The torsion is the antisymmetric part of the coordinate connection coefficients. -/
+/-- In a coordinate frame the torsion is `T(u, v) = Γ(u, v) - Γ(v, u)`. -/
 lemma torsion_apply_const [CompleteSpace E]
     (cov : CovariantDerivative 𝓙 E (TangentSpace 𝓙 : U → Type _))
     (x : U) (u v : E) :
     cov.torsion x u v = (cov (fun _ ↦ v) x u : E) - (cov (fun _ ↦ u) x v : E) := by
-  let P (v : E) : ∀ y : U, TangentSpace 𝓙 y := fun _ ↦ v
-  have hd (v : E) := (mdifferentiableAt_vectorField_iff (P v) x).mpr
-    (mdifferentiableAt_const (c := v))
-  have h := cov.torsion_apply (hd u) (hd v)
-  rw [mlieBracket_const, sub_zero] at h
+  let a : TangentSpace 𝓙 x := u
+  let b : TangentSpace 𝓙 x := v
+  have h := cov.torsion_apply_eq_extend a b
+  simp only [extend_eq_const] at h
+  rw [mlieBracket_const (𝕜 := 𝕜) u v x, sub_zero] at h
   exact h
 
 /-- Two connections that agree on constant fields at a point agree on every field

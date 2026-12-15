@@ -26,7 +26,8 @@ the two tensors with the symmetry and compatibility equations for the Christoffe
 - `CoordinateMetric.covariantDerivative_const_iff` characterizes the Christoffel map at a point
   by the vanishing of the torsion and the covariant derivative of the metric there.
 
-- `CoordinateMetric.isLeviCivita_ofChristoffel` constructs a torsion-free metric connection.
+- `CoordinateMetric.torsion_eq_zero_and_isPseudoMetricCompatible_ofChristoffel`
+  gives a torsion-free metric connection.
 - `CoordinateMetric.covariantDerivative_apply` determines its action on differentiable fields.
 
 ## iii. Table of contents
@@ -125,8 +126,8 @@ lemma covariantDerivative_const_iff (x : U) :
       rfl
 
 /-- The Christoffel formula gives a torsion-free metric connection on any regular open patch
-with continuously differentiable coefficients. -/
-lemma isLeviCivita_ofChristoffel :
+with continuously differentiable metric components. -/
+lemma torsion_eq_zero_and_isPseudoMetricCompatible_ofChristoffel :
     letI := C.tangentPseudoInner hU
     letI := (C.isContMDiffPseudoRiemannianBundle_iff hU).mpr hg
     let conn := ofChristoffel (fun x : U ↦ C.christoffelMap x)
@@ -154,6 +155,6 @@ lemma covariantDerivative_apply (x : U) {Y : U → SpaceTime d}
   have he := cov.eq_of_apply_const (ofChristoffel Γ) x
     (fun a b ↦ (h a b).trans (ofChristoffel_apply_const Γ x a b).symm)
     ((mdifferentiableAt_vectorField_iff (U := U) (𝕜 := ℝ) Y x).mpr hY)
-  exact DFunLike.congr_fun he u
+  exact (DFunLike.congr_fun he u).trans (ofChristoffel_apply Γ Y x u)
 
 end GeneralRelativity.CoordinateMetric
