@@ -314,6 +314,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.DataStructures.Matrix.Scalar
 public import PhyslibAlpha.Mathematics.ForMathlib.Fin
 public import PhyslibAlpha.Mathematics.ForMathlib.Finset
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Basic
+public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Signature
 public import PhyslibAlpha.Mathematics.ForMathlib.RingTheory.TensorProduct.Derivation
 public import PhyslibAlpha.Mathematics.Fourier.Integral
 public import PhyslibAlpha.Mathematics.Fourier.Inversion
