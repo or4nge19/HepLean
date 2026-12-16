@@ -183,7 +183,7 @@ lemma Bundle.hasMFDerivAt_mk_symmL_trivializationAt
 /-- In the chart at `p`, the tangent map at `p` of a map `f` out of the total space sends
 `(a, 0)` to the tangent map of `f ∘ s` at `π p` applied to `a`, where `s` is the section through
 `p` constant in the frame at `π p`. -/
-lemma Bundle.mfderiv_apply_inl [IsManifold I 1 M] [ContMDiffVectorBundle 1 F V I]
+lemma Bundle.mfderiv_apply_inl [ContMDiffVectorBundle 1 F V I]
     {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
     {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
     {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] {f : TotalSpace F V → N}

@@ -75,7 +75,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 relative Lipschitz estimate near the initial data enters the segment ODE.
 The common parameter need only be continuous at the initial point. -/
 lemma eventuallyEq_of_hasFDerivWithinAt_of_lipschitz
-    {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+    {P : Type*} [PseudoEMetricSpace P]
     {s : Set E} {t : Set F} {x : E} {b : E → P} {f g : E → F} {V : P × F → E →L[ℝ] F}
     (hs : ∀ᶠ y in 𝓝[s] x, segment ℝ x y ⊆ s)
     (hx : x ∈ s) (hb : ContinuousWithinAt b s x)
@@ -114,8 +114,8 @@ lemma eventuallyEq_of_hasFDerivWithinAt_of_lipschitz
   have h₁ := hsol (a := f) fun t ht ↦ (hball (hc ht)).1
   have h₂ := hsol (a := g) fun t ht ↦ (hball (hc ht)).2
   have hK (p : P) : LipschitzOnWith K (fun q ↦ V (p, q)) {q | (p, q) ∈ W} := by
-    refine LipschitzOnWith.of_dist_le_mul fun q hq q' hq' ↦ ?_
-    simpa only [dist_prod_same_left] using hL.dist_le_mul (p, q) hq (p, q') hq'
+    intro q hq q' hq'
+    simpa [Prod.edist_eq] using hL (x := (p, q)) hq (y := (p, q')) hq'
   have hu := ODE_solution_unique_of_mem_Icc_right
     (v := fun t q ↦ V (b (c t), q) (y - x)) (s := fun t ↦ {q | (b (c t), q) ∈ W})
     (fun _ _ ↦ (ContinuousLinearMap.lipschitzWith_apply (y - x)).comp_lipschitzOnWith (hK _))

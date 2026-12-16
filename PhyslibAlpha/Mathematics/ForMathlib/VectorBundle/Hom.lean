@@ -198,8 +198,8 @@ lemma contMDiffAt_id_section {n : ℕ∞ω} (x : M) :
   exact (trivializationAt F₁ V₁ x).continuousLinearMapAt_symmL hy w
 
 variable (I F₁ V₁) in
-/-- Differentiability of the identity endomorphism in a differentiable bundle. -/
-lemma mdifferentiableAt_id_section [ContMDiffVectorBundle 1 F₁ V₁ I] (x : M) :
+/-- The identity section is differentiable in the bundle charts since its local matrix is constant. -/
+lemma mdifferentiableAt_id_section (x : M) :
     MDifferentiableAt I (I.prod 𝓘(𝕜, F₁ →L[𝕜] F₁))
       (fun y ↦ TotalSpace.mk' (F₁ →L[𝕜] F₁) (E := fun z ↦ V₁ z →L[𝕜] V₁ z) y
         (ContinuousLinearMap.id 𝕜 (V₁ y))) x :=

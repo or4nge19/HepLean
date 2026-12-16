@@ -51,7 +51,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 /-- The infinitesimal action of the source and target endomorphisms on Hom. -/
 @[expose] def ContinuousLinearMap.homEnd
     {V W : Type*} [AddCommGroup V] [Module 𝕜 V] [TopologicalSpace V]
-    [IsTopologicalAddGroup V] [ContinuousSMul 𝕜 V]
     [AddCommGroup W] [Module 𝕜 W] [TopologicalSpace W]
     [IsTopologicalAddGroup W] [ContinuousSMul 𝕜 W]
     (A : V →L[𝕜] V) (B : W →L[𝕜] W) :
@@ -61,7 +60,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 /-- The order zero action on a linear map, evaluated on a vector. -/
 @[simp] lemma ContinuousLinearMap.homEnd_apply
     {V W : Type*} [AddCommGroup V] [Module 𝕜 V] [TopologicalSpace V]
-    [IsTopologicalAddGroup V] [ContinuousSMul 𝕜 V]
     [AddCommGroup W] [Module 𝕜 W] [TopologicalSpace W]
     [IsTopologicalAddGroup W] [ContinuousSMul 𝕜 W]
     (A : V →L[𝕜] V) (B : W →L[𝕜] W) (φ : V →L[𝕜] W) (v : V) :

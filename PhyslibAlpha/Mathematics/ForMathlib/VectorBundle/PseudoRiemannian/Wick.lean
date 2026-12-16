@@ -51,8 +51,8 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimension
 /-- The subunit ellipsoid of a positive bilinear form is bounded in any finite-dimensional
 fibre coordinates, without a norm on the fibre. -/
 lemma ContinuousLinearMap.isVonNBounded_of_pos
-    {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V] [IsTopologicalAddGroup V]
-    [ContinuousSMul ℝ V] (g : V →L[ℝ] V →L[ℝ] ℝ) (e : F ≃L[ℝ] V)
+    {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
+    (g : V →L[ℝ] V →L[ℝ] ℝ) (e : F ≃L[ℝ] V)
     (hp : ∀ v, v ≠ 0 → 0 < g v v) : IsVonNBounded ℝ {v : V | g v v < 1} := by
   let L : F →L[ℝ] F →L[ℝ] ℝ :=
     ContinuousLinearMap.precomp ℝ e.toContinuousLinearMap ∘L (g ∘L e.toContinuousLinearMap)

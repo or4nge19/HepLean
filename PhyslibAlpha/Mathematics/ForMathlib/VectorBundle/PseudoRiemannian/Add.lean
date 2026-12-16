@@ -103,7 +103,7 @@ end
 variable {g : ContMDiffPseudoRiemannianMetric IB n F E} {h : Π b : B, E b →L[ℝ] E b →L[ℝ] ℝ}
 
 @[simp]
-lemma add_metric [∀ x, IsTopologicalAddGroup (E x)] [∀ x, ContinuousSMul ℝ (E x)]
+lemma add_metric
     (hsymm : ∀ b v w, h b v w = h b w v)
     (hh : ContMDiff IB (IB.prod 𝓘(ℝ, F →L[ℝ] F →L[ℝ] ℝ)) n
       (fun b ↦ TotalSpace.mk' (F →L[ℝ] F →L[ℝ] ℝ) b (h b)))
