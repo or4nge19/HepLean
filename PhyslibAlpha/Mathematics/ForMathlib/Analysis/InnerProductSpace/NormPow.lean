@@ -32,6 +32,8 @@ Hessian and the Laplacian of `x ↦ ‖x‖ ^ p` at `x ≠ 0`, for every real `p
 
 ## iv. References
 
+* The first and second derivatives and Laplacian of norm powers are adapted from
+  `TauCetiProject/TauCeti` at `a65dead`, `TauCeti/Analysis/InnerProductSpace/NormPow.lean`.
 * `Mathlib.Analysis.InnerProductSpace.NormPow`
 * `Mathlib.Analysis.SpecialFunctions.Pow.Deriv`
 -/

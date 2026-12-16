@@ -30,6 +30,8 @@ functions twice differentiable at a point.
 
 ## iv. References
 
+* `ContDiffAt.laplacian_fun_mul` is adapted from `TauCetiProject/TauCeti` at `a65dead`,
+  `TauCeti/Analysis/InnerProductSpace/Laplacian/Basic.lean`.
 * `Mathlib.Analysis.Calculus.Gradient.Basic`
 * `Mathlib.Analysis.InnerProductSpace.Calculus`
 * `Mathlib.Analysis.InnerProductSpace.Laplacian`

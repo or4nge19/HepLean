@@ -34,6 +34,8 @@ The space `Pₙ = homogeneousSubmodule σ R n` of homogeneous polynomials of deg
 
 ## iv. References
 
+* Adapted from `homogeneous_finrank` in OpenAI's `openai/math` at `fd4aeeb2`,
+  `lean/OAI/Geometry/HarmonicGrowth/Angular.lean`.
 * `Mathlib.RingTheory.MvPolynomial.Homogeneous`
 * `Mathlib.LinearAlgebra.Dimension.Constructions`
 * `Mathlib.Algebra.Order.Antidiag.FinsuppEquiv`

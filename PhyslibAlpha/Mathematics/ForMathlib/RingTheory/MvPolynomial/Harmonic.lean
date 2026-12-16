@@ -79,6 +79,8 @@ Over a field of characteristic zero:
 
 ## iv. References
 
+* The harmonic polynomial material adapts OpenAI's `openai/math` at `fd4aeeb2`,
+  `lean/OAI/Geometry/Relativity/CKS/HeatBase.lean`.
 * S. Axler, P. Bourdon, W. Ramey, *Harmonic Function Theory*, 2nd ed., ch. 5.
 * E. M. Stein, G. Weiss, *Introduction to Fourier Analysis on Euclidean Spaces*, ch. IV §2.
 -/
