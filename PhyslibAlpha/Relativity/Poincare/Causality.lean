@@ -141,68 +141,32 @@ section Sets
 /-- An orthochronous Poincaré transformation maps the causal future of a set to the causal
 future of its image. -/
 lemma causalFuture_smul {g : PoincareGroup d} (hg : g.IsOrthochronous) (K : Set (SpaceTime d)) :
-    (causalRelation d).causalFuture (g • K) = g • (causalRelation d).causalFuture K := by
-  ext q
-  constructor
-  · rintro ⟨p, hp, hpq⟩
-    obtain ⟨p', hp', rfl⟩ := Set.mem_smul_set.mp hp
-    refine Set.mem_smul_set.mpr ⟨g⁻¹ • q, ⟨p', hp', ?_⟩, smul_inv_smul g q⟩
-    have : causallyFollows (g • p') (g • (g⁻¹ • q)) := by
-      rw [smul_inv_smul]; exact hpq
-    exact (causallyFollows_smul_iff hg _ _).mp this
-  · rintro hq
-    obtain ⟨q', ⟨p', hp', hpq⟩, rfl⟩ := Set.mem_smul_set.mp hq
-    exact ⟨g • p', Set.smul_mem_smul_set hp', (causallyFollows_smul_iff hg _ _).mpr hpq⟩
+    (causalRelation d).causalFuture (g • K) = g • (causalRelation d).causalFuture K :=
+  (causalRelation d).causalFuture_image (causalRelation d)
+    (MulAction.surjective g) (fun x y ↦ (causallyFollows_smul_iff hg x y).symm) K
 
 /-- An orthochronous Poincaré transformation maps the causal past of a set to the causal past of
 its image. -/
 lemma causalPast_smul {g : PoincareGroup d} (hg : g.IsOrthochronous) (K : Set (SpaceTime d)) :
-    (causalRelation d).causalPast (g • K) = g • (causalRelation d).causalPast K := by
-  ext p
-  constructor
-  · rintro ⟨q, hq, hpq⟩
-    obtain ⟨q', hq', rfl⟩ := Set.mem_smul_set.mp hq
-    refine Set.mem_smul_set.mpr ⟨g⁻¹ • p, ⟨q', hq', ?_⟩, smul_inv_smul g p⟩
-    have : causallyFollows (g • (g⁻¹ • p)) (g • q') := by
-      rw [smul_inv_smul]; exact hpq
-    exact (causallyFollows_smul_iff hg _ _).mp this
-  · rintro hp
-    obtain ⟨p', ⟨q', hq', hpq⟩, rfl⟩ := Set.mem_smul_set.mp hp
-    exact ⟨g • q', Set.smul_mem_smul_set hq', (causallyFollows_smul_iff hg _ _).mpr hpq⟩
+    (causalRelation d).causalPast (g • K) = g • (causalRelation d).causalPast K :=
+  (causalRelation d).reverse.causalFuture_image (causalRelation d).reverse
+    (MulAction.surjective g) (fun x y ↦ (causallyFollows_smul_iff hg y x).symm) K
 
 /-- A Poincaré transformation that reverses time maps the causal future of a set to the causal
 past of its image. -/
 lemma causalFuture_smul_of_not {g : PoincareGroup d} (hg : ¬ g.IsOrthochronous)
     (K : Set (SpaceTime d)) :
-    (causalRelation d).causalFuture (g • K) = g • (causalRelation d).causalPast K := by
-  ext q
-  constructor
-  · rintro ⟨p, hp, hpq⟩
-    obtain ⟨p', hp', rfl⟩ := Set.mem_smul_set.mp hp
-    refine Set.mem_smul_set.mpr ⟨g⁻¹ • q, ⟨p', hp', ?_⟩, smul_inv_smul g q⟩
-    have : causallyFollows (g • p') (g • (g⁻¹ • q)) := by
-      rw [smul_inv_smul]; exact hpq
-    exact (causallyFollows_smul_iff_of_not hg _ _).mp this
-  · rintro hq
-    obtain ⟨q', ⟨p', hp', hpq⟩, rfl⟩ := Set.mem_smul_set.mp hq
-    exact ⟨g • p', Set.smul_mem_smul_set hp', (causallyFollows_smul_iff_of_not hg _ _).mpr hpq⟩
+    (causalRelation d).causalFuture (g • K) = g • (causalRelation d).causalPast K :=
+  (causalRelation d).reverse.causalFuture_image (causalRelation d)
+    (MulAction.surjective g) (fun x y ↦ (causallyFollows_smul_iff_of_not hg x y).symm) K
 
 /-- A Poincaré transformation that reverses time maps the causal past of a set to the causal
 future of its image. -/
 lemma causalPast_smul_of_not {g : PoincareGroup d} (hg : ¬ g.IsOrthochronous)
     (K : Set (SpaceTime d)) :
-    (causalRelation d).causalPast (g • K) = g • (causalRelation d).causalFuture K := by
-  ext p
-  constructor
-  · rintro ⟨q, hq, hpq⟩
-    obtain ⟨q', hq', rfl⟩ := Set.mem_smul_set.mp hq
-    refine Set.mem_smul_set.mpr ⟨g⁻¹ • p, ⟨q', hq', ?_⟩, smul_inv_smul g p⟩
-    have : causallyFollows (g • (g⁻¹ • p)) (g • q') := by
-      rw [smul_inv_smul]; exact hpq
-    exact (causallyFollows_smul_iff_of_not hg _ _).mp this
-  · rintro hp
-    obtain ⟨p', ⟨q', hq', hpq⟩, rfl⟩ := Set.mem_smul_set.mp hp
-    exact ⟨g • q', Set.smul_mem_smul_set hq', (causallyFollows_smul_iff_of_not hg _ _).mpr hpq⟩
+    (causalRelation d).causalPast (g • K) = g • (causalRelation d).causalFuture K :=
+  (causalRelation d).causalFuture_image (causalRelation d).reverse
+    (MulAction.surjective g) (fun x y ↦ (causallyFollows_smul_iff_of_not hg y x).symm) K
 
 /-- A Poincaré transformation maps the causal hull of a set to the causal hull of its image. -/
 lemma causalHull_smul (g : PoincareGroup d) (K : Set (SpaceTime d)) :

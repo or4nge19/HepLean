@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Tactic.Bound.Init
 public import Mathlib.Topology.Compactness.CompactlyCoherentSpace
+public import Mathlib.Topology.Maps.Proper.Basic
 
 /-!
 
@@ -15,10 +16,11 @@ public import Mathlib.Topology.Compactness.CompactlyCoherentSpace
 ## i. Overview
 
 Causal futures and pasts describe the allowed support of linear field responses.
+A map preserving and reflecting precedence pulls back the future of each image to
+the original future. Properness of the map suffices to pull back compact diamonds.
 
 ## ii. Key results
 
-- `reverse` : Reversing the causal direction exchanges retarded and advanced support.
 - `reverse` : Reversing the causal direction exchanges retarded and advanced support.
 - `causalFuture` : The events reachable from at least one event of a source set.
 - `causalPast` : The events able to influence at least one event of a target set.
@@ -40,7 +42,6 @@ None.
 
 ## A. Causal support geometry
 
-- `reverse` : Reversing the causal direction exchanges retarded and advanced support.
 - `reverse` : Reversing the causal direction exchanges retarded and advanced support.
 - `causalFuture` : The events reachable from at least one event of a source set.
 - `causalPast` : The events able to influence at least one event of a target set.
@@ -99,6 +100,43 @@ def causalFuture (A : Set M) : Set M := {q | ∃ p ∈ A, C.Precedes p q}
 /-- The events able to influence at least one event of a target set. -/
 def causalPast (A : Set M) : Set M := {p | ∃ q ∈ A, C.Precedes p q}
 
+/-- A map preserving and reflecting precedence recovers the future of every source set.
+Neither injectivity nor surjectivity is needed. -/
+lemma preimage_causalFuture_image {N : Type*} (D : CausalRelation N) (f : M → N)
+    (hf : ∀ x y, C.Precedes x y ↔ D.Precedes (f x) (f y)) (K : Set M) :
+    f ⁻¹' D.causalFuture (f '' K) = C.causalFuture K := by
+  ext y
+  constructor
+  · rintro ⟨_, ⟨x, hx, rfl⟩, h⟩
+    exact ⟨x, hx, (hf x y).mpr h⟩
+  · rintro ⟨x, hx, h⟩
+    exact ⟨f x, ⟨x, hx, rfl⟩, (hf x y).mp h⟩
+
+/-- Transport of the past is transport of the future for the reversed relations. -/
+lemma preimage_causalPast_image {N : Type*} (D : CausalRelation N) (f : M → N)
+    (hf : ∀ x y, C.Precedes x y ↔ D.Precedes (f x) (f y)) (K : Set M) :
+    f ⁻¹' D.causalPast (f '' K) = C.causalPast K :=
+  C.reverse.preimage_causalFuture_image D.reverse f (fun x y ↦ hf y x) K
+
+/-- Surjective maps preserving and reflecting precedence carry futures onto futures. -/
+lemma causalFuture_image {N : Type*} (D : CausalRelation N) {f : M → N}
+    (hs : Function.Surjective f) (hf : ∀ x y, C.Precedes x y ↔ D.Precedes (f x) (f y))
+    (K : Set M) : D.causalFuture (f '' K) = f '' C.causalFuture K :=
+  (Set.image_preimage_eq _ hs).symm.trans
+    (congrArg (Set.image f) (C.preimage_causalFuture_image D f hf K))
+
+/-- The projection of the closed causal graph restricted to a compact source is closed. -/
+lemma isClosed_causalFuture_of_isClosed [TopologicalSpace M]
+    (hJ : IsClosed {x : M × M | C.Precedes x.1 x.2}) {K : Set M} (hK : IsCompact K) :
+    IsClosed (C.causalFuture K) := by
+  let : CompactSpace K := isCompact_iff_compactSpace.mp hK
+  have h : C.causalFuture K = Prod.snd '' {x : K × M | C.Precedes x.1 x.2} :=
+    Set.ext fun q ↦ ⟨fun ⟨p, hp, hpq⟩ ↦ ⟨(⟨p, hp⟩, q), hpq, rfl⟩,
+      fun ⟨x, hx, hxq⟩ ↦ ⟨x.1, x.1.2, hxq ▸ hx⟩⟩
+  rw [h]
+  exact isClosedMap_snd_of_compactSpace _
+    (hJ.preimage (continuous_subtype_val.prodMap continuous_id))
+
 /-- The union of the causal past and future of a set. -/
 def causalHull (A : Set M) : Set M := C.causalFuture A ∪ C.causalPast A
 
@@ -140,16 +178,8 @@ lemma causalFuture_union : C.causalFuture (A ∪ B) = C.causalFuture A ∪ C.cau
     · exact ⟨q, Or.inr hq, hqp⟩
 
 @[simp]
-lemma causalPast_union : C.causalPast (A ∪ B) = C.causalPast A ∪ C.causalPast B := by
-  ext p
-  simp only [causalPast, Set.mem_ofPred_eq, Set.mem_union]
-  constructor
-  · rintro ⟨q, hq | hq, hpq⟩
-    · exact Or.inl ⟨q, hq, hpq⟩
-    · exact Or.inr ⟨q, hq, hpq⟩
-  · rintro (⟨q, hq, hpq⟩ | ⟨q, hq, hpq⟩)
-    · exact ⟨q, Or.inl hq, hpq⟩
-    · exact ⟨q, Or.inr hq, hpq⟩
+lemma causalPast_union : C.causalPast (A ∪ B) = C.causalPast A ∪ C.causalPast B :=
+  C.reverse.causalFuture_union
 
 @[simp]
 lemma causalFuture_idem : C.causalFuture (C.causalFuture A) = C.causalFuture A := by
@@ -159,11 +189,8 @@ lemma causalFuture_idem : C.causalFuture (C.causalFuture A) = C.causalFuture A :
   · exact C.subset_causalFuture
 
 @[simp]
-lemma causalPast_idem : C.causalPast (C.causalPast A) = C.causalPast A := by
-  apply Set.Subset.antisymm
-  · rintro p ⟨q, ⟨r, hr, hqr⟩, hpq⟩
-    exact ⟨r, hr, C.trans hpq hqr⟩
-  · exact C.subset_causalPast
+lemma causalPast_idem : C.causalPast (C.causalPast A) = C.causalPast A :=
+  C.reverse.causalFuture_idem
 
 /-- A closed field support is spacelike compact when it lies in the causal hull of a compact set.
 No equivalence with a Cauchy-surface definition is asserted without geometric hypotheses. -/
@@ -180,6 +207,16 @@ This does not by itself assert every part of global hyperbolicity. -/
 def HasCompactCausalDiamonds [TopologicalSpace M] : Prop :=
   ∀ K L : Set M, IsCompact K → IsCompact L →
     IsCompact (C.causalFuture K ∩ C.causalPast L)
+
+/-- A proper map preserving and reflecting precedence pulls back compact diamonds. -/
+lemma HasCompactCausalDiamonds.of_isProperMap [TopologicalSpace M]
+    {N : Type*} [TopologicalSpace N] {D : CausalRelation N} (hD : D.HasCompactCausalDiamonds)
+    {f : M → N} (hp : IsProperMap f) (hf : ∀ x y, C.Precedes x y ↔ D.Precedes (f x) (f y)) :
+    C.HasCompactCausalDiamonds := by
+  intro K L hK hL
+  rw [← C.preimage_causalFuture_image D f hf, ← C.preimage_causalPast_image D f hf,
+    ← Set.preimage_inter]
+  exact hp.isCompact_preimage (hD _ _ (hK.image hp.continuous) (hL.image hp.continuous))
 
 /-- Compact causal diamonds are unchanged by reversing time orientation. -/
 lemma HasCompactCausalDiamonds.reverse [TopologicalSpace M]

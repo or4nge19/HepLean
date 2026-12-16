@@ -275,14 +275,8 @@ Minguzzi 2019b, Proposition 2.143, p. 79; O'Neill, Exercise 14.4, p. 438, from c
 in the smooth case): it is the projection of the closed set `J ∩ (K × M)` along the compact
 factor. -/
 lemma isClosed_causalFuture_of_isClosed (hJ : IsClosed {x : M × M | C.CausalLE x.1 x.2})
-    {K : Set M} (hK : IsCompact K) : IsClosed (C.causalFuture K) := by
-  have := isCompact_iff_compactSpace.1 hK
-  have h : C.causalFuture K = Prod.snd '' {x : K × M | C.CausalLE x.1 x.2} :=
-    ext fun q ↦ ⟨fun ⟨p, hp, hpq⟩ ↦ ⟨(⟨p, hp⟩, q), hpq, rfl⟩,
-      fun ⟨x, hx, hxq⟩ ↦ ⟨x.1, x.1.2, hxq ▸ hx⟩⟩
-  rw [h]
-  exact isClosedMap_snd_of_compactSpace _
-    (hJ.preimage (continuous_subtype_val.prodMap continuous_id))
+    {K : Set M} (hK : IsCompact K) : IsClosed (C.causalFuture K) :=
+  C.toCausalRelation.isClosed_causalFuture_of_isClosed hJ hK
 
 /-- `J⁻(K)` is closed for compact `K` when `J` is closed. -/
 lemma isClosed_causalPast_of_isClosed (hJ : IsClosed {x : M × M | C.CausalLE x.1 x.2})
