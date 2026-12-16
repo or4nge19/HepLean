@@ -64,7 +64,7 @@ lemma mvfderiv_exp_two_mul (hφ : MDiffAt φ x) (u : TangentSpace I x) :
   have hd : MDiffAt (fun y ↦ 2 * φ y) x := mdifferentiableAt_const.mul hφ
   rw [mvfderiv_comp_apply_eq_deriv_mul Real.differentiableAt_exp hd,
     Real.deriv_exp, mvfderiv_fun_mul mdifferentiableAt_const hφ, mvfderiv_const]
-  simp
+  simp only [smul_zero, add_zero, smul_apply, smul_eq_mul]
   ring
 
 /-- Exponentiating twice a function preserves its differentiability order. -/

@@ -219,7 +219,7 @@ lemma IsGeodesicOn.exists_lift_pairing
         ContMDiffOn 𝓘(ℝ) I.tangent 1 (fun t ↦ (⟨γ t, W t⟩ : TangentBundle I M)) (Icc 0 b) := by
       have : IsManifold I (↑(0 : ℕ∞) + (1 : ℕ∞ω)) M := by simp; infer_instance
       have : ContMDiffVectorBundle (↑(0 : ℕ∞) + (1 : ℕ∞ω)) E (TangentSpace I : M → Type _) I := by
-        simp
+        simp only [WithTop.coe_zero, zero_add]
         infer_instance
       simpa using hW.contMDiffOn (r := 0) ordConnected_Icc (by simpa using hγ)
     exact (hd.smul_section_along ((hreg hZ).mono hs t ht)).add_section_along

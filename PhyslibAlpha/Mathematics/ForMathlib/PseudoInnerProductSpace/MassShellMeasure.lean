@@ -523,7 +523,7 @@ lemma massShellMeasure_lt_top_of_isCompact_of_ne_two (hE : coindex E = 1)
     · intro x hx
       exact mem_ball_zero_iff.2 (hsub _ ⟨g x, hx, by simp [g, massShellPoint]⟩)
     · have he := coindex_add_index_eq_finrank E
-      simp
+      simp only [finrank_euclideanSpace, Fintype.card_fin, ne_eq]
       omega
   exact massShellMeasure_lt_top_of_isCompact hE ht hK (.inl hm)
 

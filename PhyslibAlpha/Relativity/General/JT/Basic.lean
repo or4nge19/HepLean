@@ -298,12 +298,12 @@ lemma integral_smul_nullCharge {μ : MeasureTheory.Measure ℝ} {ρ : ℝ → �
   rw [← hc]
   fin_cases i
   · simp only [Pi.smul_apply, smul_eq_mul, nullCharge]
-    simp
+    simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero, Nat.succ_eq_add_one, Nat.reduceAdd]
     rw [← intervalIntegral.integral_add h0 h2, ← intervalIntegral.integral_div]
     congr 1; ext s; ring
   · simp [nullCharge, mul_comm]
   · simp only [Pi.smul_apply, smul_eq_mul, nullCharge]
-    simp
+    simp only [Fin.reduceFinMk, Matrix.cons_val, Nat.succ_eq_add_one, Nat.reduceAdd]
     rw [← intervalIntegral.integral_sub h0 h2, ← intervalIntegral.integral_div]
     congr 1; ext s; ring
 

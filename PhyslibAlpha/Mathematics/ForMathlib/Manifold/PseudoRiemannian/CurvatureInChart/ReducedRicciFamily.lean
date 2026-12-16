@@ -177,7 +177,7 @@ lemma reducedRicciFirstOrder_smul (G : Form)
     rw [← ((a (c • y)).inverse).map_smul]
     congr 1
     ext w
-    simp
+    simp only [flip_smul, smul_apply, sub_apply, add_apply, smul_eq_mul, flip_apply]
     ring
   let basis := Module.finBasis ℝ E
   have hH (y : E) : waveGaugeVectorInChart b y = c • waveGaugeVectorInChart a (c • y) := by

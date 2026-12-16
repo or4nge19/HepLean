@@ -367,8 +367,8 @@ lemma lagrangianTwoForm_inner_self_div_two_geodesicSpray (hcov : cov.IsPseudoMet
   rw [Bundle.fst_mfderiv_fiberDerivMap_apply _ hT' (cov.geodesicSpray v),
     Bundle.fst_mfderiv_fiberDerivMap_apply _ hT' w,
     snd_mfderiv_fiberDerivMap_inner_self_div_two_apply_eq hcov]
-  erw [snd_mfderiv_fiberDerivMap_inner_self_div_two_apply_eq hcov v (cov.geodesicSpray v) w.1,
-    mvfderiv_energyFun_inner_self_div_two_apply_eq hcov]
+  rw [snd_mfderiv_fiberDerivMap_inner_self_div_two_apply_eq hcov v (cov.geodesicSpray v) w.1]
+  refine Eq.trans ?_ (mvfderiv_energyFun_inner_self_div_two_apply_eq hcov v w).symm
   rw [cov.snd_geodesicSpray]
   dsimp only
   have hfst : (cov.geodesicSpray v).1 = v.2 := rfl

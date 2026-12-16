@@ -87,7 +87,9 @@ lemma christoffel_nullForm {p : ℝ × ℝ} (hp : p ∈ nullDomain) (a b : ℝ �
     rw [fderiv_apply₂ hd, he,
       HasFDerivAt.fderiv (f := fun y : ℝ × ℝ ↦ -2 * (a.1 * b.2 + a.2 * b.1) / (1 - y.1 * y.2) ^ 2)
         hs]
-    simp
+    simp only [Pi.pow_apply, id_eq, zero_mul, neg_mul, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one,
+      mul_one, sub_neg_eq_add, zero_add, neg_add_rev, smul_add, smul_neg, add_apply, neg_apply,
+      smul_apply, ContinuousLinearMap.coe_fst', smul_eq_mul, ContinuousLinearMap.coe_snd']
     field_simp
     ring
   have hinv : (nullForm p).IsInvertible :=

@@ -197,7 +197,7 @@ lemma flatCovariantDerivative_pullback_mfderivAlong_sub (f : C^1⟮I, M; I', M'�
   have h := mvfderiv_continuousLinearMapAt_mfderiv_sub hx hf hX hY
   simp only [flatCovariantDerivative, ContinuousLinearMap.comp_apply, ← map_sub]
   rw [pullback_symmL]
-  erw [h]
+  refine (congrArg ((trivializationAt E' (TangentSpace I') p).symmL ℝ (f x)) h).trans ?_
   exact (trivializationAt E' (TangentSpace I') p).symmL_continuousLinearMapAt (R := ℝ) hx _
 
 end Readout
@@ -276,7 +276,7 @@ lemma pullback_mfderivAlong_sub (hcov : cov.torsion = 0) (f : C^1⟮I, M; I', M'
             (fun y ↦ mfderivAlong I I' f y (X y)) x (Y x)) := by abel
     _ = _ := by
       rw [hsplit Y X, hsplit X Y, hflat]
-      erw [hΓ]
+      rw [hΓ]
       abel
 
 end CovariantDerivative

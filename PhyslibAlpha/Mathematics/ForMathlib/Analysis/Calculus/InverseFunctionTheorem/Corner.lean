@@ -63,7 +63,8 @@ lemma hasStrictFDerivAt_sub_add_pi_sub {𝕜 E ι : Type*} [NontriviallyNormedFi
     (hasStrictFDerivAt_pi.2 fun k ↦ (hF k).sub ((ℓ k).hasStrictFDerivAt.comp a
       ((hasStrictFDerivAt_id a).sub_const a))))).congr_fderiv ?_
   ext v
-  simp
+  simp only [ContinuousLinearMap.comp_id, sub_self, add_apply, ContinuousLinearMap.id_apply,
+    ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_pi', zero_apply, add_eq_left]
   exact map_zero R
 
 /-- The straightening `y ↦ y - a + R (F y - ℓ (y - a))` is as smooth at `a` as the `F k`. -/

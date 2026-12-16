@@ -167,7 +167,9 @@ lemma fderiv_staticSphericalForm_apply {y : SpacetimeChart} (hfd : Differentiabl
   rw [fderiv_apply₂ hd, he, HasFDerivAt.fderiv (f := fun y : SpacetimeChart ↦
     -f (y 𝐫) * (u 𝐭 * v 𝐭) + (f (y 𝐫))⁻¹ * (u 𝐫 * v 𝐫) + y 𝐫 ^ 2 * (u 𝛉 * v 𝛉) +
       y 𝐫 ^ 2 * Real.sin (y 𝛉) ^ 2 * (u 𝛗 * v 𝛗)) hF]
-  simp
+  simp only [Fin.isValue, smul_neg, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one,
+    Function.comp_apply, Pi.pow_apply, smul_add, add_apply, neg_apply, smul_apply,
+    ContinuousLinearMap.proj_apply, smul_eq_mul]
   field_simp
   ring
 
@@ -189,7 +191,8 @@ lemma christoffel_staticSphericalForm {y : SpacetimeChart} (hr : y 𝐫 ≠ 0) (
   rw [apply_christoffel hinv, fderiv_staticSphericalForm_apply f hfd hf,
     fderiv_staticSphericalForm_apply f hfd hf, fderiv_staticSphericalForm_apply f hfd hf,
     staticSphericalForm_apply]
-  simp
+  simp only [Fin.isValue, Nat.succ_eq_add_one, Nat.reduceAdd, Sum.elim_inl, neg_mul, Sum.elim_inr,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
   field_simp
   ring
 
@@ -298,7 +301,7 @@ lemma fderiv_christoffel_staticSphericalForm (h u v : SpacetimeChart) :
   · rw [HasFDerivAt.fderiv (f := fun y : SpacetimeChart ↦
       deriv f (y 𝐫) / (2 * f (y 𝐫)) * (u 𝐭 * v 𝐫 + u 𝐫 * v 𝐭))
       ((hA.comp_hasFDerivAt z pr).mul_const _)]
-    simp
+    simp only [Fin.isValue, smul_apply, ContinuousLinearMap.proj_apply, smul_eq_mul]
     field_simp
   · rw [HasFDerivAt.fderiv (f := fun y : SpacetimeChart ↦
       f (y 𝐫) * deriv f (y 𝐫) / 2 * (u 𝐭 * v 𝐭) - deriv f (y 𝐫) / (2 * f (y 𝐫)) * (u 𝐫 * v 𝐫) -
@@ -308,7 +311,9 @@ lemma fderiv_christoffel_staticSphericalForm (h u v : SpacetimeChart) :
         ((((hasDerivAt_id (z 𝐫)).mul hfd.hasDerivAt).comp_hasFDerivAt z pr).mul_const _) |>.sub
         (((((hasDerivAt_id (z 𝐫)).mul hfd.hasDerivAt).comp_hasFDerivAt z pr).mul
           (((Real.hasDerivAt_sin (z 𝛉)).pow 2).comp_hasFDerivAt z pθ)).mul_const _))]
-    simp
+    simp only [Fin.isValue, one_mul, id_eq, Function.comp_apply, Pi.mul_apply, Nat.cast_ofNat,
+      Nat.add_one_sub_one, pow_one, Pi.pow_apply, smul_add, sub_apply, smul_apply,
+      ContinuousLinearMap.proj_apply, smul_eq_mul, add_apply]
     field_simp
     ring
   · have hF := (((hasDerivAt_const (z 𝐫) (u 𝐫 * v 𝛉 + u 𝛉 * v 𝐫)).div (hasDerivAt_id (z 𝐫))
@@ -317,7 +322,8 @@ lemma fderiv_christoffel_staticSphericalForm (h u v : SpacetimeChart) :
         pθ).mul_const (u 𝛗 * v 𝛗))
     rw [HasFDerivAt.fderiv (f := fun y : SpacetimeChart ↦
       (u 𝐫 * v 𝛉 + u 𝛉 * v 𝐫) / y 𝐫 - Real.sin (y 𝛉) * Real.cos (y 𝛉) * (u 𝛗 * v 𝛗)) hF]
-    simp
+    simp only [Fin.isValue, id_eq, zero_mul, mul_one, zero_sub, neg_add_rev, mul_neg, sub_apply,
+      smul_apply, ContinuousLinearMap.proj_apply, smul_eq_mul]
     field_simp
     ring
   · have hF := (((hasDerivAt_const (z 𝐫) (u 𝐫 * v 𝛗 + u 𝛗 * v 𝐫)).div (hasDerivAt_id (z 𝐫))
@@ -327,7 +333,8 @@ lemma fderiv_christoffel_staticSphericalForm (h u v : SpacetimeChart) :
     rw [HasFDerivAt.fderiv (f := fun y : SpacetimeChart ↦
       (u 𝐫 * v 𝛗 + u 𝛗 * v 𝐫) / y 𝐫 +
         Real.cos (y 𝛉) / Real.sin (y 𝛉) * (u 𝛉 * v 𝛗 + u 𝛗 * v 𝛉)) hF]
-    simp
+    simp only [Fin.isValue, id_eq, zero_mul, mul_one, zero_sub, neg_add_rev, neg_mul, add_apply,
+      smul_apply, ContinuousLinearMap.proj_apply, smul_eq_mul]
     field_simp
     ring_nf
     simp only [Real.cos_sq']
@@ -489,7 +496,11 @@ lemma riemannComponent_ttrtr :
   simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk,
     fderiv_christoffel_staticSphericalForm hr hf hθ hd hf',
     christoffel_staticSphericalForm f hr hf hθ hd.self_of_nhds]
-  simp
+  simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, ne_eq, reduceCtorEq,
+    not_false_eq_true, Pi.single_eq_of_ne, zero_mul, Pi.single_eq_same, mul_one, mul_zero, add_zero,
+    zero_sub, Sum.inr.injEq, one_ne_zero, sub_zero, Fin.reduceEq, mul_neg, neg_zero, sub_self,
+    zero_div, one_mul, Sum.elim_inr, Matrix.cons_val_zero, Sum.elim_inl, Matrix.cons_val_one,
+    Matrix.cons_val, zero_add, Pi.sub_apply, Pi.add_apply]
   field_simp
   ring
 
@@ -509,7 +520,11 @@ lemma riemannComponent_rttr :
   simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk,
     fderiv_christoffel_staticSphericalForm hr hf hθ hd hf',
     christoffel_staticSphericalForm f hr hf hθ hd.self_of_nhds]
-  simp
+  simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, ne_eq, reduceCtorEq,
+    not_false_eq_true, Pi.single_eq_of_ne, zero_mul, mul_zero, Pi.single_eq_same, mul_one, zero_add,
+    sub_self, Sum.inr.injEq, one_ne_zero, Fin.reduceEq, add_zero, zero_div, neg_zero, one_mul,
+    sub_zero, Sum.elim_inr, Matrix.cons_val_zero, Sum.elim_inl, Matrix.cons_val_one,
+    Matrix.cons_val, zero_sub, Pi.sub_apply, Pi.add_apply, sub_neg_eq_add]
   field_simp
   ring
 
@@ -528,7 +543,12 @@ lemma riemannComponent_rthetathetar :
   simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk,
     fderiv_christoffel_staticSphericalForm hr hf hθ hd hf',
     christoffel_staticSphericalForm f hr hf hθ hd.self_of_nhds]
-  simp
+  simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, ne_eq, Sum.inr.injEq, zero_ne_one,
+    not_false_eq_true, Pi.single_eq_of_ne, zero_mul, reduceCtorEq, mul_zero, Pi.single_eq_same,
+    add_zero, sub_self, one_ne_zero, mul_one, Fin.reduceEq, one_div, neg_zero, zero_div, one_mul,
+    zero_sub, neg_add_rev, sub_zero, Sum.elim_inr, Matrix.cons_val_zero, Sum.elim_inl,
+    Matrix.cons_val_one, Matrix.cons_val, mul_neg, sub_neg_eq_add, zero_add, Pi.sub_apply,
+    Pi.add_apply, neg_neg]
   field_simp
   ring
 
@@ -552,7 +572,11 @@ lemma riemannComponent_rphiphir :
   simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk,
     fderiv_christoffel_staticSphericalForm hr hf hθ hd hf',
     christoffel_staticSphericalForm f hr hf hθ hd.self_of_nhds]
-  simp
+  simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, ne_eq, Sum.inr.injEq, Fin.reduceEq,
+    not_false_eq_true, Pi.single_eq_of_ne, zero_mul, reduceCtorEq, mul_zero, Pi.single_eq_same,
+    add_zero, sub_self, one_ne_zero, mul_one, zero_div, neg_zero, one_div, one_mul, zero_sub,
+    mul_neg, sub_zero, Sum.elim_inr, Matrix.cons_val_zero, Sum.elim_inl, Matrix.cons_val_one,
+    Matrix.cons_val, sub_neg_eq_add, zero_add, Pi.sub_apply, Pi.add_apply]
   field_simp
   ring
 
@@ -593,7 +617,10 @@ lemma riemannComponent_thetattheta :
     (Pi.single 𝛉 1)
   simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk, Pi.add_apply,
     Pi.sub_apply, e1, e2, christoffel_staticSphericalForm f hr hf hθ hd]
-  simp
+  simp only [sub_self, Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, Pi.single_eq_same, ne_eq,
+    reduceCtorEq, not_false_eq_true, Pi.single_eq_of_ne, mul_zero, Sum.inr.injEq, zero_ne_one,
+    mul_one, add_zero, Fin.reduceEq, zero_div, Sum.elim_inr, Matrix.cons_val_zero, Sum.elim_inl,
+    Matrix.cons_val_one, Matrix.cons_val, sub_zero, zero_mul, one_mul, zero_add, zero_sub]
   field_simp
 
 include hθ in
@@ -622,7 +649,10 @@ lemma riemannComponent_phittphi :
     (Pi.single 𝛗 1)
   simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk, Pi.add_apply,
     Pi.sub_apply, e1, e2, christoffel_staticSphericalForm f hr hf hθ hd]
-  simp
+  simp only [sub_self, Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, Pi.single_eq_same, ne_eq,
+    reduceCtorEq, not_false_eq_true, Pi.single_eq_of_ne, mul_zero, Sum.inr.injEq, Fin.reduceEq,
+    mul_one, add_zero, zero_div, Sum.elim_inr, Matrix.cons_val_zero, Sum.elim_inl,
+    Matrix.cons_val_one, Matrix.cons_val, sub_zero, zero_mul, one_mul, zero_add, zero_sub]
   field_simp
 
 include hr hf hd hf' in
@@ -642,7 +672,11 @@ lemma riemannComponent_thetaphithetaphi :
   simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk,
     fderiv_christoffel_staticSphericalForm hr hf hθ hd hf',
     christoffel_staticSphericalForm f hr hf hθ hd.self_of_nhds]
-  simp
+  simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, ne_eq, Sum.inr.injEq, zero_ne_one,
+    not_false_eq_true, Pi.single_eq_of_ne, zero_mul, reduceCtorEq, Fin.reduceEq, mul_zero, add_zero,
+    sub_self, Pi.single_eq_same, mul_one, zero_sub, mul_neg, neg_zero, one_mul, zero_div, neg_sub,
+    one_div, Sum.elim_inr, Matrix.cons_val_zero, Sum.elim_inl, Matrix.cons_val_one, sub_neg_eq_add,
+    zero_add, Matrix.cons_val, sub_zero, Pi.sub_apply, Pi.add_apply]
   field_simp
   ring
 
@@ -663,7 +697,11 @@ lemma ricciInChart_staticSphericalForm (v w : SpacetimeChart) :
     Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_three, riemannInChartLM,
     LinearMap.coe_mk, AddHom.coe_mk, fderiv_christoffel_staticSphericalForm hr hf hθ hd hf',
     christoffel_staticSphericalForm f hr hf hθ hd.self_of_nhds]
-  simp
+  simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, ne_eq, reduceCtorEq,
+    not_false_eq_true, Pi.single_eq_of_ne, zero_mul, sub_self, neg_zero, Pi.single_eq_same, one_mul,
+    add_zero, mul_zero, sub_zero, zero_div, Sum.elim_inr, Matrix.cons_val_zero, Sum.elim_inl,
+    Matrix.cons_val_one, Matrix.cons_val, zero_add, Pi.sub_apply, Pi.add_apply, zero_sub,
+    Sum.inr.injEq, one_ne_zero, Fin.reduceEq, mul_neg, sub_neg_eq_add, zero_ne_one, neg_sub]
   field_simp
   ring_nf
   simp only [Real.cos_sq']

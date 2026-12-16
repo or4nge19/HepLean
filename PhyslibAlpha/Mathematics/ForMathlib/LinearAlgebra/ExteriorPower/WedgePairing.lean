@@ -11,16 +11,14 @@ public import Mathlib.LinearAlgebra.ExteriorPower.WedgePairing
 /-!
 # Wedge pairing on exterior powers: basis values and graded commutativity
 
-Ports, with their proofs, of `exteriorPower.wedgePairing_basis_exteriorPower` from Mathlib PR
-#46148 (merged after this library's Mathlib pin) and `exteriorPower.wedgePairing_comm` from Mathlib
-PR #46705 (open).
+The wedge pairing of basis multivectors gives the sign in graded commutativity.
 
 ## i. Overview
 
-Delete when upstream: both then live in
-`Mathlib.LinearAlgebra.ExteriorPower.WedgePairing` under these names. The two transport lemmas
-that are private there are public here (`exteriorPower.apply_eqRec_of_coe_eq`,
-`exteriorPower.apply_eqRec_eq_apply_eqRec`), since this library has no private declarations.
+The pinned version of `Mathlib.LinearAlgebra.ExteriorPower.WedgePairing` lacks the basis formula
+from Mathlib PR #46148 and graded commutativity from PR #46705. This file uses the same names
+and proofs so that upgrading Mathlib can replace the local declarations. The transport lemmas
+`exteriorPower.apply_eqRec_of_coe_eq` and `exteriorPower.apply_eqRec_eq_apply_eqRec` are public.
 
 ## ii. Key results
 

@@ -1,7 +1,8 @@
 /-
 Copyright (c) 2026 Myeongjin Kang. All rights reserved.
 Copyright (c) 2026 Matteo Cipollina. All rights reserved.
-Released under MIT license; see the full license notice below.
+The PhyslibAlpha port is released under Apache 2.0 as described in LICENSE.
+The original MIT notice and permission terms follow.
 Authors: Myeongjin Kang, Matteo Cipollina
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

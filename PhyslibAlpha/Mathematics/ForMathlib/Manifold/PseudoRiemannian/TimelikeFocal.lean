@@ -314,7 +314,7 @@ lemma covDerivWithin_eq_zero_of_normal_jacobi_of_maximizing
       (fun t ↦ (⟨γ t, W t⟩ : TangentBundle I M)) S := by
     have : IsManifold I (↑(0 : ℕ∞) + (1 : ℕ∞ω)) M := by simp; infer_instance
     have : ContMDiffVectorBundle (↑(0 : ℕ∞) + (1 : ℕ∞ω)) E (TangentSpace I : M → Type _) I := by
-      simp
+      simp only [WithTop.coe_zero, zero_add]
       infer_instance
     have hX := hY.contMDiffOn (r := 0) ordConnected_Icc (by simpa using hγ)
     simp at hX

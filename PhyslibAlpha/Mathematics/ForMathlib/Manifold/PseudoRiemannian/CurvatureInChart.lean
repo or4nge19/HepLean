@@ -507,7 +507,12 @@ lemma trace_inverse_comp_eq_trace_inChart
   rw [← LinearMap.trace_conj' _ Φ.toLinearEquiv]
   congr 1
   ext v
-  simp
+  simp only [toLinearMap_comp, LinearEquiv.conj_apply_apply,
+    ContinuousLinearEquiv.coe_symm_toLinearEquiv, LinearMap.coe_comp, coe_coe, Function.comp_apply,
+    ContinuousLinearEquiv.coe_toLinearEquiv, ContinuousLinearEquiv.symm_symm,
+    ContinuousLinearEquiv.arrowCongr_symm, ContinuousLinearEquiv.refl_symm,
+    ContinuousLinearEquiv.toLinearMap_toContinuousLinearMap,
+    ContinuousLinearEquiv.toLinearEquiv_symm, LinearEquiv.coe_coe, EmbeddingLike.apply_eq_iff_eq]
   congr 1
   ext w
   simp

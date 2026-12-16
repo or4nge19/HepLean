@@ -99,7 +99,9 @@ lemma killingGen_apply (Y a : Fin 3 → ℝ) :
 lemma associated_η_killingGen (Y a b : Fin 3 → ℝ) :
     associated η (killingGen Y a) b = (Matrix.of ![Y, a, b]).det := by
   rw [associated_η_apply, killingGen_apply, Matrix.det_fin_three]
-  simp
+  simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, neg_sub, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val, Matrix.of_apply, Matrix.cons_val',
+    Matrix.cons_val_fin_one]
   ring
 
 /-- `killingGen Y` is `η`-skew: `η (killingGen Y a, b) = -η (a, killingGen Y b)`. -/
@@ -107,7 +109,8 @@ lemma isSkewAdjoint_killingGen (Y : Fin 3 → ℝ) :
     LinearMap.IsSkewAdjoint (pseudoInnerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm (killingGen Y) :=
   isSkewAdjoint_toBilinForm_iff.mpr fun a b ↦ by
     simp only [inner_eq_associated_η, associated_η_apply, killingGen_apply]
-    simp
+    simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, neg_sub, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val, neg_add_rev, neg_neg]
     ring
 
 /-- The `η`-cross products restrict to Killing fields of `dS₂`. -/
@@ -118,14 +121,16 @@ lemma isKilling_killingGen (Y : Fin 3 → ℝ) :
 /-- The cross product `Y × x` is orthogonal to `Y`. -/
 lemma associated_η_killingGen_left (Y x : Fin 3 → ℝ) : associated η (killingGen Y x) Y = 0 := by
   rw [associated_η_killingGen, Matrix.det_fin_three]
-  simp
+  simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, Matrix.of_apply, Matrix.cons_val',
+    Matrix.cons_val_fin_one, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
   ring
 
 /-- The cross product `Y × x` is orthogonal to `x`. -/
 lemma associated_η_killingGen_right (Y x : Fin 3 → ℝ) :
     associated η (killingGen Y x) x = 0 := by
   rw [associated_η_killingGen, Matrix.det_fin_three]
-  simp
+  simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, Matrix.of_apply, Matrix.cons_val',
+    Matrix.cons_val_fin_one, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
   ring
 
 /-- The **Lagrange identity** of the `η`-cross product: for `x ⊥ Y`,
@@ -134,7 +139,8 @@ lemma η_killingGen_of_associated_eq_zero {Y x : Fin 3 → ℝ} (h : associated 
     η (killingGen Y x) = -(η Y * η x) := by
   rw [associated_η_apply] at h
   rw [η_apply, η_apply, η_apply, killingGen_apply]
-  simp
+  simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, neg_sub, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val]
   linear_combination (-(Y 0 * x 0) + Y 1 * x 1 + Y 2 * x 2) * h
 
 lemma mvfderiv_coe_skewField_killingGen (Y : Fin 3 → ℝ) (x : dS₂) :

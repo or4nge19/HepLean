@@ -301,7 +301,7 @@ lemma CovariantDerivative.contMDiffCovariantDerivative_pseudoLeviCivitaConnectio
     ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) ω := by
   have : IsManifold I (ω + 2) M := by simp; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (ω + 1) E (TangentSpace I : M → Type _) := by
-    simp
+    simp only [WithTop.top_add]
     infer_instance
   exact contMDiffCovariantDerivative_pseudoLeviCivitaConnection I M
 

@@ -405,7 +405,7 @@ lemma exists_submanifoldIndexForm_pos_of_screen
     have hγ := hg.contMDiffOn_one (uniqueDiffOn_Icc hb)
     have : IsManifold I (↑(0 : ℕ∞) + (1 : ℕ∞ω)) M := by simp; infer_instance
     have : ContMDiffVectorBundle (↑(0 : ℕ∞) + (1 : ℕ∞ω)) E (TangentSpace I : M → Type _) I := by
-      simp
+      simp only [WithTop.coe_zero, zero_add]
       infer_instance
     have hX := (hY i).contMDiffOn (r := 0) ordConnected_Icc (by simpa using hγ)
     simp at hX

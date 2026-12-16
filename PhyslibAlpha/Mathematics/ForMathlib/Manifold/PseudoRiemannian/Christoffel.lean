@@ -110,7 +110,7 @@ lemma apply_christoffel (hx : (g x).IsInvertible) (u v w : V) :
     g x (christoffel g x u v) w =
       (fderiv ℝ g x u v w + fderiv ℝ g x v u w - fderiv ℝ g x w u v) / 2 := by
   rw [christoffel_apply, hx.self_apply_inverse]
-  simp
+  simp only [smul_apply, sub_apply, add_apply, flip_apply, smul_eq_mul]
   ring
 
 /-- At a point of differentiability, `∂_h f(u, v)` is the derivative of `f(u, v)`. -/

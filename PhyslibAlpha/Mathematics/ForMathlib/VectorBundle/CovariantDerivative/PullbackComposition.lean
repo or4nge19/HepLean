@@ -104,7 +104,7 @@ lemma pullback_comp_apply (cov : CovariantDerivative I'' F V)
     B + (localConnectionForm I'' (trivializationAt F V (f (g x)))
       cov.isCovariantDerivativeOn (f (g x)) (σ x)).comp (mfderiv I I'' (f ∘ g) x)
   rw [hflat]
-  erw [localConnectionForm_pullback cov f (g x) (σ x)]
+  rw [localConnectionForm_pullback cov f (g x) (σ x)]
   rw [mfderiv_comp x (f.contMDiff.mdifferentiable (by simp) (g x))
     (g.contMDiff.mdifferentiable (by simp) x)]
   rfl

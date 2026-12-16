@@ -176,7 +176,7 @@ lemma einsteinTensor_add_smul_eq_zero_of_curvatureTensor_eq {x : M} {K : ℝ}
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = 0 := by
   rw [einsteinTensor_eq_smul_of_ricci_eq_smul (ricci_eq_of_curvatureTensor_eq h)]
   ext u v
-  simp
+  simp only [add_apply, smul_apply, smul_eq_mul, zero_apply]
   ring
 
 /-- Flat connections have zero Einstein tensor, for every metric. -/

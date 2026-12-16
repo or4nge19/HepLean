@@ -158,7 +158,7 @@ lemma η_single_add_smul (x : dS₂) :
   rw [η_apply] at hx
   rw [η_apply]
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply]
-  simp
+  simp only [↓reduceIte, Fin.isValue, one_ne_zero, zero_add, Fin.reduceEq]
   linear_combination (x : Fin 3 → ℝ) 0 ^ 2 * hx
 
 /-- The ambient time field is timelike: its square is `-1 - (X⁰)²`. -/

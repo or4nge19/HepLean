@@ -1,6 +1,8 @@
 /-
 Copyright (c) 2026 Myeongjin Kang. All rights reserved.
 Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+The PhyslibAlpha port is released under Apache 2.0 as described in LICENSE.
+The original MIT notice and permission terms follow.
 Authors: Myeongjin Kang, Matteo Cipollina
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -189,7 +191,8 @@ lemma curvature_smul_left (hf : MDiffAt f x) (hX : MDiffAt (T% X) x)
   rw [curvature_apply, curvature_apply, hsection,
     cov.isCovariantDerivativeOnUniv.leibniz (cov.mdifferentiableAt_apply hσ hX) hf,
     VectorField.mlieBracket_smul_left hf hX]
-  simp
+  simp only [Pi.smul_apply', map_smul, add_apply, smul_apply, ContinuousLinearMap.smulRight_apply,
+    neg_smul, map_add, map_neg]
   module
 
 lemma curvature_add_left (hX : MDiffAt (T% X) x) (hX' : MDiffAt (T% X') x)
@@ -202,7 +205,7 @@ lemma curvature_add_left (hX : MDiffAt (T% X) x) (hX' : MDiffAt (T% X') x)
   rw [curvature_apply, curvature_apply, curvature_apply, hsection,
     cov.isCovariantDerivativeOnUniv.add (cov.mdifferentiableAt_apply hσ hX)
       (cov.mdifferentiableAt_apply hσ hX'), VectorField.mlieBracket_add_left hX hX']
-  simp
+  simp only [Pi.add_apply, map_add, add_apply]
   module
 
 lemma curvature_smul_right (hf : MDiffAt f x) (hY : MDiffAt (T% Y) x)

@@ -37,8 +37,8 @@ finite set of breaks.
 
 * `velocity I γ t`: the tangent lift of `γ` at `t`, with the derivative as fibre component. Over
   `ℝ` it is the `velocity` of Mathlib PR #36036.
-* `velocityWithin I γ s t`: the same with the derivative within `s`; it is more general than
-  #36036's `velocity` by its parameter set (one-sided velocities, corners).
+* `velocityWithin I γ s t` uses the derivative within the parameter set `s`. For a half-line
+  this gives the one-sided velocity at an endpoint or on either side of a corner.
 * `IsPiecewiseContMDiffOn I n γ a b`: `γ` is piecewise `C^n` on `[a, b]` (O'Neill's piecewise
   smooth curve segments, at regularity `n`).
 

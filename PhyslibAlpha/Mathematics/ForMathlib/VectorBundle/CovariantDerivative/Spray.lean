@@ -34,16 +34,14 @@ in the tangent frame at `π v`.
 
 **Implementation notes**
 
-#36036's `geodVF` is `geodesicSpray`: both are the horizontal lift of `v` at `v`, read there
-through the connection map and here in the chart at `v`.
+Both `geodVF` in Mathlib PR #36036 and `geodesicSpray` here are the horizontal lift of `v` at
+`v`. The former uses the connection map. Here the chart at `v` gives the horizontal lift and
+the acceleration within `s` in a common tangent frame at `γ t`.
 
-The spray, its homogeneity and the derivative of the velocity within `s` hold over any
-nontrivially normed field, for any connection on the tangent bundle of a `C¹` manifold with
-corners, with no rank, completeness or regularity hypothesis: the acceleration within `s` and the
-horizontal lift are read in the same trivialization, the tangent frame at `γ t`. This beats
-#36036's `geodVF` (real, finite-dimensional, `C²` manifolds) and TauCeti's `geodesicSpray`
-(Christoffel symbols of the Riemannian Levi-Civita connection in a basis) by being the spray of
-every connection on the tangent bundle.
+This calculation works over any nontrivially normed field for every connection on the tangent
+bundle of a `C¹` manifold with corners. It requires no finite-rank, completeness or connection
+regularity hypothesis. For the Riemannian Levi-Civita connection, TauCeti's `geodesicSpray`
+uses Christoffel symbols in a basis.
 
 ## ii. Key results
 

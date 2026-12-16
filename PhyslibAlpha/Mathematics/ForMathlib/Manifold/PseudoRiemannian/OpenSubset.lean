@@ -499,7 +499,7 @@ lemma christoffel_of_static (hs : IsOpen s) (hf : ∀ p ∈ s, ContDiffAt ℝ 2 
         (hasFDerivAt_snd (𝕜 := ℝ) (p := p)))
     rw [fderiv_apply₂ hd, he.fderiv_eq,
       HasFDerivAt.fderiv (f := fun y : ℝ × ℝ ↦ -(f y.2 * (u.1 * v.1)) + u.2 * v.2 / f y.2) hF]
-    simp
+    simp only [zero_mul, zero_sub, smul_apply, coe_snd', smul_eq_mul]
     field_simp
     ring
   have hinv := isInvertible_of_static hgs hp h0'
@@ -539,7 +539,8 @@ lemma fderiv_christoffel_of_static (hs : IsOpen s) (hf : ∀ p ∈ s, ContDiffAt
   rw [fderiv_apply₂ hΓ, he.fderiv_eq, HasFDerivAt.fderiv (f := fun y : ℝ × ℝ ↦
     (deriv f y.2 / (2 * f y.2) * (u.1 * v.2 + u.2 * v.1),
       f y.2 * deriv f y.2 / 2 * (u.1 * v.1) - deriv f y.2 / (2 * f y.2) * (u.2 * v.2))) hF]
-  simp
+  simp only [ContinuousLinearMap.prod_apply, smul_apply, coe_snd', smul_eq_mul, sub_apply,
+    Prod.mk.injEq]
   constructor <;> field_simp
 
 /-- The coordinate curvature of `-f(r) dt² + dr² / f(r)` has the constant-curvature form, with
