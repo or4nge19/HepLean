@@ -5,7 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Causality.PushUp
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.TimeOrientation
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Minkowski
 public import Mathlib.Order.Comparable
 
@@ -269,6 +269,34 @@ lemma causalComplement_subset_of_le (hC : C ≤ C') (A : Set M) :
 ## D. Minkowski space
 -/
 
+end Manifold.ConeStructure
+
+namespace PseudoRiemannian.TimeOrientation
+
+open Manifold PseudoInnerProductSpace
+
+attribute [local instance] tangentPseudoInnerProductSpace
+
+variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [PseudoInnerProductSpace ℝ W]
+  {τ : W}
+
+/-- For a constant timelike field, the cone structure of the metric time orientation is
+the constant future cone. This identifies all the curve and separation constructions. -/
+lemma coneStructure_ofField_const (hW : PseudoInnerProductSpace.coindex W = 1)
+    (hτ : IsTimelike τ) :
+    letI := isLorentzian_vectorSpace W hW
+    (ofField (I := 𝓘(ℝ, W)) (fun _ ↦ τ) (continuous_mk_const τ)
+      fun _ ↦ hτ).coneStructure =
+        ConeStructure.const (futureCausalCone hW hτ) (blunt_futureCausalCone hW hτ) := by
+  let _ := isLorentzian_vectorSpace W hW
+  apply ConeStructure.ext
+  funext x
+  exact SetLike.ext fun _ ↦ mem_coneStructure_ofField_cone
+
+end PseudoRiemannian.TimeOrientation
+
+namespace Manifold.ConeStructure
+
 section Minkowski
 
 open PseudoInnerProductSpace
@@ -282,16 +310,9 @@ vector space, `x ≤ y` iff `y - x` lies in the closed future cone. -/
 lemma const_causalLE_iff :
     (const (futureCausalCone hF hτ) (blunt_futureCausalCone hF hτ)).CausalLE x y ↔
       y - x ∈ closedFutureCone hF hτ := by
-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · rcases (causalLE_iff _).1 h with rfl | h
-    · rw [sub_self]
-      exact (closedFutureCone hF hτ).zero_mem
-    · exact closure_minimal (futureCausalCone_subset_closedFutureCone hF hτ)
-        (closedFutureCone hF hτ).isClosed (const_sub_mem_closure_of_causalPrec _ h)
-  · rcases (mem_closedFutureCone_iff_eq_zero_or hF hτ).1 h with h | h
-    · rw [sub_eq_zero] at h
-      rw [h]
-    · exact (const_causalPrec _ h).causalLE
+  rw [mem_closedFutureCone_iff_eq_zero_or hF hτ, sub_eq_zero,
+    ← PseudoRiemannian.TimeOrientation.causalLE_ofField_const_iff hF hτ,
+    PseudoRiemannian.TimeOrientation.coneStructure_ofField_const hF hτ]
 
 /-- In Minkowski space two points are causally unrelated iff they are strictly spacelike
 separated. -/

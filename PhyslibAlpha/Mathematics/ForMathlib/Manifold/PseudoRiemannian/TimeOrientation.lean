@@ -8,7 +8,7 @@ module
 public import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.Causal
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Causality.LocalTime
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Causality.Map
-public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Causality.Separation
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Causality.PushUp
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Causality.TimelikeField
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Minkowski
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Isometry
@@ -748,19 +748,6 @@ lemma continuous_mk_const (τ : W) :
 
 attribute [local instance] tangentPseudoInnerProductSpace
 
-/-- For a constant timelike field, the cone structure of the metric time orientation is
-the constant future cone. This identifies all the curve and separation constructions. -/
-lemma coneStructure_ofField_const (hW : PseudoInnerProductSpace.coindex W = 1)
-    (hτ : IsTimelike τ) :
-    letI := isLorentzian_vectorSpace W hW
-    (ofField (I := 𝓘(ℝ, W)) (fun _ ↦ τ) (continuous_mk_const τ)
-      fun _ ↦ hτ).coneStructure =
-        ConeStructure.const (futureCausalCone hW hτ) (blunt_futureCausalCone hW hτ) := by
-  let _ := isLorentzian_vectorSpace W hW
-  apply ConeStructure.ext
-  funext x
-  exact SetLike.ext fun _ ↦ mem_coneStructure_ofField_cone
-
 /-- **The causal future of a point of a Lorentz vector space** (O'Neill, p. 402): for the time
 orientation of a timelike `τ`, `p ≤ q` exactly when `q = p` or `q - p` is future causal. -/
 lemma causalLE_ofField_const_iff (hW : PseudoInnerProductSpace.coindex W = 1) (hτ : IsTimelike τ)
@@ -769,8 +756,21 @@ lemma causalLE_ofField_const_iff (hW : PseudoInnerProductSpace.coindex W = 1) (h
       (ofField (I := 𝓘(ℝ, W)) (fun _ ↦ τ) (continuous_mk_const τ)
         fun _ ↦ hτ).coneStructure.CausalLE p q) ↔ q = p ∨ IsFutureCausal τ (q - p) := by
   let _ := isLorentzian_vectorSpace W hW
-  rw [coneStructure_ofField_const hW hτ, ConeStructure.const_causalLE_iff hW hτ,
-    mem_closedFutureCone_iff_eq_zero_or hW hτ, sub_eq_zero]
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · have h' := h.eq_or_isFutureCausal_sub (ι := id) hW hτ contMDiff_id fun x v hv ↦ by
+      rw [mvfderiv_eq_fderiv, fderiv_id]
+      exact mem_coneStructure_ofField_cone.1 hv
+    simpa using h'
+  · rcases h with rfl | h
+    · exact ConeStructure.causalLE_refl _ _
+    · have hγ := ConeStructure.causalPrec_of_contMDiff
+        (C := (ofField (I := 𝓘(ℝ, W)) (fun _ ↦ τ) (continuous_mk_const τ)
+          fun _ ↦ hτ).coneStructure) zero_lt_one
+        (γ := fun s : ℝ ↦ p + s • (q - p))
+        (contDiff_const.add (contDiff_id.smul contDiff_const)).contMDiff fun t _ ↦ by
+          rw [velocity_model_space, (hasDerivAt_add_smul_sub p q t).deriv]
+          exact mem_coneStructure_ofField_cone.2 h
+      simpa using hγ.causalLE
 
 /-- **The chronological future of a point of a Lorentz vector space** (O'Neill, p. 402): for the
 time orientation of a timelike `τ`, `p ≪ q` exactly when `q - p` is future timelike. -/

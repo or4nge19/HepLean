@@ -5,7 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.TimeOrientation
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Causality.Separation
 public import PhyslibAlpha.Relativity.Causality.LightCone
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Lorentzian
 
