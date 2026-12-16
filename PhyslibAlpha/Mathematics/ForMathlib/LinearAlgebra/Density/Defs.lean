@@ -376,7 +376,7 @@ variable {K V W ι : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [A
   [Module K V] [AddCommGroup W] [Module K W] [Fintype ι]
 
 /-- The sign of a frame scales by the sign of `det L`, in the degree of the rank. -/
-lemma _root_.Orientation.frameSign_comp_eq [DecidableEq ι] (e : Basis ι K V)
+lemma _root_.Orientation.frameSign_comp_eq (e : Basis ι K V)
     (o : Orientation K V ι) (L : V →ₗ[K] V) (b : ι → V) :
     o.frameSign (⇑L ∘ b) = (SignType.sign (LinearMap.det L) : K) * o.frameSign b := by
   rw [Orientation.frameSign, Orientation.frameSign,

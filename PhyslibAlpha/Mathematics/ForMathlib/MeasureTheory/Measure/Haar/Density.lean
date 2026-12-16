@@ -85,7 +85,7 @@ lemma addHaar_parallelepiped (ρ : Module.AbsDensity ℝ V ℝ ι) (b : ι → V
     rw [ρ.apply_eq_zero_of_isEmpty, abs_zero, ENNReal.ofReal_zero]
     rfl
 
-lemma addHaar_eq_smul [DecidableEq ι] (ρ : Module.AbsDensity ℝ V ℝ ι) (e : Basis ι ℝ V) :
+lemma addHaar_eq_smul (ρ : Module.AbsDensity ℝ V ℝ ι) (e : Basis ι ℝ V) :
     ρ.addHaar = ENNReal.ofReal |ρ e| • e.addHaar := by
   have : FiniteDimensional ℝ V := Module.Finite.of_basis e
   have hl : ρ.addHaar.IsAddLeftInvariant := by

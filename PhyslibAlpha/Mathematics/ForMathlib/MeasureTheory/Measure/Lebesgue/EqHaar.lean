@@ -139,9 +139,10 @@ to `b'.addHaar`. -/
 lemma Module.Basis.measurePreserving_addHaar {ι E F : Type*} [Fintype ι]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [MeasurableSpace F] [BorelSpace F]
-    [SecondCountableTopology F] [SigmaCompactSpace F] (b : Basis ι ℝ E) (b' : Basis ι ℝ F)
+    (b : Basis ι ℝ E) (b' : Basis ι ℝ F)
     (f : E ≃L[ℝ] F) (hf : ∀ i, f (b i) = b' i) :
     MeasureTheory.MeasurePreserving f b.addHaar b'.addHaar :=
+  have : FiniteDimensional ℝ F := Module.Finite.of_basis b'
   ⟨f.continuous.measurable, by
     rw [b.map_addHaar f]
     exact congrArg Basis.addHaar (Basis.eq_of_apply_eq fun i ↦ (b.map_apply _ i).trans (hf i))⟩

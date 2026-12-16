@@ -102,7 +102,7 @@ lemma Manifold.regularBoundary_subset (n : WithTop ℕ∞) (A : Set M) :
 /-- A chart of the maximal atlas in which the germ of `A` is polyhedral makes `A` locally
 polyhedral. -/
 lemma Manifold.IsLocallyPolyhedralAt.of_mem_maximalAtlas {n : WithTop ℕ∞} (hn : 1 ≤ n)
-    [IsManifold I n M] {A : Set M} {x : M} {e : OpenPartialHomeomorph M H}
+    {A : Set M} {x : M} {e : OpenPartialHomeomorph M H}
     (he : e ∈ IsManifold.maximalAtlas I n M) (hx : x ∈ e.source) {a b : ℕ}
     {ℓ : Fin a → Fin b → E →L[ℝ] ℝ} {c : Fin a → Fin b → ℝ}
     (h : e.extend I '' (A ∩ e.source) =ᶠ[𝓝 (e.extend I x)] ⋃ i, ⋂ j, {y | ℓ i j y ≤ c i j}) :
@@ -116,7 +116,7 @@ lemma Manifold.IsLocallyPolyhedralAt.of_mem_maximalAtlas {n : WithTop ℕ∞} (h
 
 /-- A chart of the maximal atlas in which the germ of `A` is a half-space gives a regular point. -/
 lemma Manifold.mem_regularBoundary_of_mem_maximalAtlas {n : WithTop ℕ∞} (hn : 1 ≤ n)
-    [IsManifold I n M] {A : Set M} {x : M} {e : OpenPartialHomeomorph M H}
+    {A : Set M} {x : M} {e : OpenPartialHomeomorph M H}
     (he : e ∈ IsManifold.maximalAtlas I n M) (hx : x ∈ e.source) (ℓ : E →L[ℝ] ℝ) (hℓ : ℓ ≠ 0)
     (h : e.extend I '' (A ∩ e.source) =ᶠ[𝓝 (e.extend I x)] {y | ℓ y ≤ ℓ (e.extend I x)}) :
     x ∈ Manifold.regularBoundary I n A :=

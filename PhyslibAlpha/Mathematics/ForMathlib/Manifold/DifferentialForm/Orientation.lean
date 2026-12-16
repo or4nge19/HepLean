@@ -158,4 +158,4 @@ lemma VectorBundleOrientation.nonempty_iff_exists_ne_zero [T2Space M] [Paracompa
     rw [h0]
     exact (by simp : (SignType.sign (0 : ℝ) : ℝ) = 0)
   · rintro ⟨μ, hμ⟩
-    exact ⟨VectorBundleOrientation.of_ne_zero I μ hμ⟩
+    exact ⟨VectorBundleOrientation.ofNeZero I μ hμ⟩

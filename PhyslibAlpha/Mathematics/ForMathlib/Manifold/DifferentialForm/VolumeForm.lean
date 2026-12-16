@@ -133,7 +133,7 @@ lemma VectorBundleOrientation.exists_of_frameSign_eq_sign [IsManifold I 1 M]
       (continuousAt_sign_of_ne_zero hne)) hc).congr heq (heq y hy)
 
 /-- A nowhere vanishing continuous top form orients the tangent bundle by its sign. -/
-noncomputable def VectorBundleOrientation.of_ne_zero [IsManifold I 1 M]
+noncomputable def VectorBundleOrientation.ofNeZero [IsManifold I 1 M]
     [Fact (finrank ℝ E = n)] {r : ℕ∞ω} (μ : DifferentialForm (M := M) I ℝ n r)
     (hμ : ∀ x, μ x ≠ 0) : VectorBundleOrientation E (TangentSpace I : M → Type _) (Fin n) :=
   let o := fun x ↦ rayOfNeZero ℝ (μ x).toAlternatingMap fun h ↦ hμ x
@@ -149,7 +149,7 @@ of the form evaluated on it. -/
 lemma VectorBundleOrientation.frameSign_of_ne_zero [IsManifold I 1 M]
     [Fact (finrank ℝ E = n)] {r : ℕ∞ω} (μ : DifferentialForm (M := M) I ℝ n r)
     (hμ : ∀ x, μ x ≠ 0) (x : M) (b : Fin n → E) :
-    (VectorBundleOrientation.of_ne_zero I μ hμ x).frameSign b =
+    (VectorBundleOrientation.ofNeZero I μ hμ x).frameSign b =
       (SignType.sign (μ x b : ℝ) : ℝ) :=
   Orientation.frameSign_rayOfNeZero (μ x).toAlternatingMap
     (fun h ↦ hμ x (ContinuousAlternatingMap.ext fun v ↦ congrArg (· v) h)) b
@@ -219,7 +219,7 @@ lemma VectorBundleOrientation.nonempty_iff_exists_smooth_ne_zero [T2Space M] [Si
     rw [h0]
     exact (by simp : (SignType.sign (0 : ℝ) : ℝ) = 0)
   · rintro ⟨μ, hμ⟩
-    exact ⟨VectorBundleOrientation.of_ne_zero I μ hμ⟩
+    exact ⟨VectorBundleOrientation.ofNeZero I μ hμ⟩
 
 /-- **Locality of orientations**: an orientation on a neighbourhood in `U` of each point of `U` is
 an orientation on `U`. -/
