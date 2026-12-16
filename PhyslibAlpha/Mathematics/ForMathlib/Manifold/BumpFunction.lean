@@ -30,6 +30,7 @@ manifold (`contMDiff_indicator_comp_extChartAt`).
 ## ii. Key results
 
 * `SmoothBumpFunction.contMDiff_of_le`
+* `IsCompact.exists_contMDiff_one_nhds`
 * `tsupport_indicator_comp_extChartAt_subset`
 * `hasCompactSupport_indicator_comp_extChartAt`
 * `contMDiff_indicator_comp_extChartAt`
@@ -51,7 +52,7 @@ manifold (`contMDiff_indicator_comp_extChartAt`).
 
 public section
 
-open Set Function
+open Set Function Filter
 open scoped Topology
 open scoped Manifold ContDiff
 
@@ -92,6 +93,24 @@ lemma Manifold.exists_finset_contMDiff_sum_eq_one {E : Type*} [NormedAddCommGrou
         ((b j).contMDiff_of_le (n := n) hn)),
     (b x).hasCompactSupport.mul_right, tsupport_mul_subset_left.trans (hb x (hsK x hx))⟩,
     hs⟩
+
+/-- A compact set has a compactly supported cutoff equal to one on a neighborhood.
+Finite chart covers suffice, even on a manifold with corners of finite regularity. -/
+lemma IsCompact.exists_contMDiff_one_nhds (I : ModelWithCorners ℝ E H)
+    {r : ℕ∞ω} [IsManifold I r M] (hr : r ≤ ∞) {K : Set M} (hK : IsCompact K) :
+    ∃ χ : M → ℝ, ContMDiff I 𝓘(ℝ) r χ ∧ HasCompactSupport χ ∧
+      ∀ x ∈ K, χ =ᶠ[𝓝 x] 1 := by
+  have : LocallyCompactSpace H := I.locallyCompactSpace
+  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace H M
+  obtain ⟨L, hL, hKL⟩ := exists_compact_superset hK
+  obtain ⟨s, ψ, hψ, hsum⟩ := Manifold.exists_finset_contMDiff_sum_eq_one I hr hL
+    (fun _ ↦ univ) (fun _ _ ↦ Filter.univ_mem)
+  refine ⟨∑ i ∈ s, ψ i, contMDiff_finsetSum' fun i hi ↦ (hψ i hi).1,
+    HasCompactSupport.finset_sum fun i hi ↦ (hψ i hi).2.1, ?_⟩
+  intro x hx
+  filter_upwards [mem_interior_iff_mem_nhds.mp (hKL hx)] with y hy
+  rw [Finset.sum_apply]
+  exact hsum y hy
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]

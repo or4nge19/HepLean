@@ -16,8 +16,10 @@ A past compact source is cut off to compact pieces.
 
 ## i. Overview
 
-A past compact source is cut off to compact pieces. The retarded responses to the pieces define a
-response to the whole source.
+The response germ at each event depends only on the source germs at its predecessors.
+Truncations can be arbitrary away from the relevant causal past. Compact diamonds
+put the response in the past-compact field space and give the compact overlap needed
+to split spacelike-compact fields.
 
 ## ii. Key results
 
@@ -35,7 +37,7 @@ response to the whole source.
 
 ## iii. Table of contents
 
-- A. Compact localization of past-compact sources
+- A. Causal splitting and compact localization of past-compact sources
 - B. Constructing Green extensions by local compact truncation
 - C. Compact source localization by smooth bump functions
 
@@ -43,7 +45,9 @@ response to the whole source.
 
 None.
 
-## A. Compact localization of past-compact sources
+## A. Causal splitting and compact localization of past-compact sources
+
+- `IsLocalFieldSpace.hasCausalCutoffs` glues two fields near their compact overlap.
 
 - `PastLocalization` : The geometric and cutoff data for localizing past-compact sections to compact
   test sections.
@@ -52,7 +56,8 @@ None.
   truncations.
 
 Lemmas: `mem_past_bound`, `sourceAt_agrees`, `predecessor_mem_past_bound`,
-`retardedValue_eq_on_past_bound`, `retardedValue_eventuallyEq`, `retardedValue_mem`,
+`ofTruncation`, `retardedValue_eq_on_past_bound`, `retardedValue_eq`, `retardedValue_eventuallyEq`,
+`retardedValue_mem`,
 `homogeneous_eq_zero`, `pastCompactOperator_injective`.
 
 ## B. Constructing Green extensions by local compact truncation
@@ -71,8 +76,8 @@ Lemmas: `retardedSection_solves`, `retardedValue_support`, `retardedSection_supp
 - `truncationBump` : A smooth compact bump equal to one near the relevant source intersection.
 - `bumpTruncate` : A bump truncation is a compact admissible source, not an assumed larger-support
   solution.
-- `ofBumpFunctions` : Construct all local compact-source truncation data from bump stability and
-  causal topology.
+- `ofBumpFunctions` : Construct local truncations for any causal relation from bump stability
+  and local gluing.
 
 Lemmas: `truncationRadius_pos`, `mem_truncation_ball`, `bumpTruncate_support`,
 `bumpTruncate_agrees`.
@@ -85,6 +90,65 @@ noncomputable section
 
 open scoped Topology
 open CausalRelation LocalOperator Topology
+
+section
+
+variable {𝕜 M V : Type*} [Ring 𝕜] [TopologicalSpace M] [AddCommGroup V] [Module 𝕜 V]
+  {S : Submodule 𝕜 (M → V)} {C : CausalRelation M} {P : LocalOperator S}
+
+/-- Glue the original field on the future to a compact truncation on the past.
+The two representatives agree near the compact overlap and off the causal hull. -/
+lemma IsLocalFieldSpace.hasCausalCutoffs [CompactlyCoherentSpace M] [T2Space M]
+    (hlocal : IsLocalFieldSpace S)
+    (hcut : ∀ (u : S) (A : Set M), IsCompact (tsupport (u : M → V) ∩ A) →
+      ∃ a : compactFields S, ∀ x ∈ A, (a.val : M → V) =ᶠ[𝓝 x] (u : M → V))
+    (hC : C.HasCompactCausalDiamonds) : P.HasCausalCutoffs C := by
+  classical
+  intro u
+  obtain ⟨K, hK, hu⟩ := u.property
+  obtain ⟨a, ha⟩ := hcut u.val ((C.causalFuture K ∩ C.causalPast K) ∪
+      (tsupport u.val.val)ᶜ) (by
+    rw [Set.inter_union_distrib_left, Set.inter_compl_self, Set.union_empty]
+    exact (hC K K hK hK).inter_left (isClosed_tsupport _))
+  have hf := CausalRelation.HasCompactCausalDiamonds.isClosed_causalFuture C hC hK
+  have hp : IsClosed (C.causalPast K) :=
+    CausalRelation.HasCompactCausalDiamonds.isClosed_causalFuture C.reverse
+      (CausalRelation.HasCompactCausalDiamonds.reverse C hC) hK
+  let w := fun x ↦ if x ∈ C.causalFuture K then u.val.val x else a.val.val x
+  have hagree : ∀ x ∉ C.causalPast K, w =ᶠ[𝓝 x] u.val.val := by
+    intro x hx
+    filter_upwards [hp.isOpen_compl.mem_nhds hx] with y hy
+    by_cases h : y ∈ C.causalFuture K
+    · exact ite_eq_left h
+    exact (show w y = a.val.val y from ite_eq_right h).trans
+      (ha y (Or.inr fun ht ↦ (hu ht).elim h hy)).eq_of_nhds
+  have hw : w ∈ S := by
+    apply hlocal
+    intro x
+    by_cases h : x ∈ C.causalFuture K
+    · refine ⟨u.val, ?_⟩
+      by_cases h' : x ∈ C.causalPast K
+      · filter_upwards [ha x (Or.inl ⟨h, h'⟩)] with y hy
+        exact if h : y ∈ C.causalFuture K then ite_eq_left h else
+          (show w y = a.val.val y from ite_eq_right h).trans hy
+      · exact hagree x h'
+    refine ⟨a.val, ?_⟩
+    filter_upwards [hf.isOpen_compl.mem_nhds h] with y hy using ite_eq_right hy
+  let v : S := ⟨w, hw⟩
+  refine ⟨⟨v, K ∪ tsupport a.val.val, hK.union a.property, ?_⟩,
+    ⟨v - u.val, K, hK, ?_⟩, sub_sub_cancel _ _⟩
+  · refine closure_minimal ?_
+      (CausalRelation.HasCompactCausalDiamonds.isClosed_causalFuture C hC (hK.union a.property))
+    intro x hx
+    by_cases h : x ∈ C.causalFuture K
+    · exact C.causalFuture_mono Set.subset_union_left h
+    refine C.subset_causalFuture (Or.inr (subset_tsupport _ ?_))
+    exact fun hz ↦ hx ((show w x = a.val.val x from ite_eq_right h).trans hz)
+  · intro x hx
+    by_contra h
+    exact (notMem_tsupport_sub_iff_eventuallyEq.mpr (hagree x h)) hx
+
+end
 
 namespace GreenOperator
 
@@ -102,16 +166,11 @@ structure PastLocalization (C : CausalRelation M) (P : LocalOperator S) where
   bound_neighborhood : ∀ x, C.causalPast (bound x) ∈ 𝓝 x
   /-- Admissible fields glue from local representatives. -/
   local_fields : IsLocalFieldSpace S
-  /-- The causal future of a compact set is closed. -/
-  closed_compact_future : ∀ K : Set M, IsCompact K → IsClosed (C.causalFuture K)
   /-- Compact source truncation near the causal past of a compact observation set. -/
   truncate : P.pastCompactFields C → (K : Set M) → IsCompact K → P.compactSources
   /-- Truncation agrees as germs with the source throughout that causal past. -/
   truncate_agrees : ∀ f K hK x, x ∈ C.causalPast K →
     ((truncate f K hK).val : M → V) =ᶠ[𝓝 x] (f.val : M → V)
-  /-- Compact truncation introduces no support outside the original source. -/
-  truncate_support : ∀ f K hK,
-    tsupport ((truncate f K hK).val : M → V) ⊆ tsupport (f.val : M → V)
 end
 
 end GreenOperator
@@ -122,6 +181,20 @@ section
 variable {𝕜 M V : Type*} [Ring 𝕜] [TopologicalSpace M] [AddCommGroup V] [Module 𝕜 V] {S : Submodule
     𝕜 (M → V)}
 variable {C : CausalRelation M} {P : LocalOperator S} (L : PastLocalization C P)
+
+/-- On a weakly locally compact space every compact neighborhood is already an
+observation bound by reflexivity. It suffices to truncate the source on its causal past. -/
+def ofTruncation [WeaklyLocallyCompactSpace M] (hlocal : IsLocalFieldSpace S)
+    (cut : P.pastCompactFields C → (K : Set M) → IsCompact K → P.compactSources)
+    (hcut : ∀ f K hK x, x ∈ C.causalPast K →
+      ((cut f K hK).val : M → V) =ᶠ[𝓝 x] (f.val : M → V)) : PastLocalization C P where
+  bound x := (exists_compact_mem_nhds x).choose
+  bound_compact x := (exists_compact_mem_nhds x).choose_spec.1
+  bound_neighborhood x := Filter.mem_of_superset (exists_compact_mem_nhds x).choose_spec.2
+    C.subset_causalPast
+  local_fields := hlocal
+  truncate := cut
+  truncate_agrees := hcut
 
 lemma mem_past_bound (x : M) : x ∈ C.causalPast (L.bound x) :=
   mem_of_mem_nhds (L.bound_neighborhood x)
@@ -163,6 +236,25 @@ lemma retardedValue_eventuallyEq (G : RetardedGreenOperator C P)
     L.retardedValue G f =ᶠ[𝓝 x] (G.toLinearMap (L.sourceAt f x) : M → V) := by
   filter_upwards [L.bound_neighborhood x] with y hy
   exact L.retardedValue_eq_on_past_bound G f x hy
+
+/-- Agreement near each predecessor suffices for agreement near the observation event.
+The two solutions can use unrelated choices of bounds and truncations. -/
+lemma retardedValue_eventuallyEq_of_predecessors (L' : PastLocalization C P)
+    (G : RetardedGreenOperator C P) (f g : P.pastCompactFields C) {x : M}
+    (h : ∀ y, C.Precedes y x → (f.val : M → V) =ᶠ[𝓝 y] (g.val : M → V)) :
+    L.retardedValue G f =ᶠ[𝓝 x] L'.retardedValue G g := by
+  refine (L.retardedValue_eventuallyEq G f x).trans
+    ((G.eventuallyEq_of_predecessors (L.sourceAt f x) (L'.sourceAt g x) ?_).trans
+      (L'.retardedValue_eventuallyEq G g x).symm)
+  intro y hy
+  exact (L.sourceAt_agrees f x (L.predecessor_mem_past_bound hy)).trans
+    ((h y hy).trans (L'.sourceAt_agrees g x (L'.predecessor_mem_past_bound hy)).symm)
+
+/-- The glued response is independent of every localization choice. -/
+lemma retardedValue_eq (L' : PastLocalization C P) (G : RetardedGreenOperator C P)
+    (f : P.pastCompactFields C) : L.retardedValue G f = L'.retardedValue G f :=
+  funext fun x ↦ (L.retardedValue_eventuallyEq_of_predecessors L' G f f (x := x)
+    fun _ _ ↦ Filter.EventuallyEq.rfl).eq_of_nhds
 
 /-- The pointwise construction is admissible by local gluing. -/
 lemma retardedValue_mem (G : RetardedGreenOperator C P) (f : P.pastCompactFields C) :
@@ -221,20 +313,27 @@ lemma retardedSection_solves (f : P.pastCompactFields C) :
   have hsolve := congrArg (fun u : S => (u : M → V) x) (G.solves (L.sourceAt f x))
   exact hlocal.trans (hsolve.trans (L.sourceAt_agrees f x (L.mem_past_bound x)).eq_of_nhds)
 
-/-- Pointwise support of the glued response lies in the future of the source. -/
-lemma retardedValue_support (f : P.pastCompactFields C) :
-    Function.support (L.retardedValue G f) ⊆ C.causalFuture (tsupport (f.val : M → V)) := by
-  intro x hx
-  have hresp : x ∈ tsupport (G.toLinearMap (L.sourceAt f x) : M → V) :=
-    subset_tsupport _ hx
-  exact C.causalFuture_mono (L.truncate_support f _ _) (G.support _ hresp)
-
-/-- The topological support bound follows from the closed future of a past-compact source. -/
+/-- The support of the glued response is causal. At `x` the response agrees locally with
+the response to a single truncation. Any source point witnessing the latter support must
+precede `x`, where the truncation agrees locally with the original field. -/
 lemma retardedSection_support (f : P.pastCompactFields C) :
     tsupport (L.retardedSection G f : M → V) ⊆ C.causalFuture (tsupport (f.val : M → V)) := by
-  apply closure_minimal (L.retardedValue_support G f)
-  exact IsPastCompact.isClosed_causalFuture C L.closed_compact_future
-    (fun x => ⟨L.bound x, L.bound_compact x, L.bound_neighborhood x⟩) f.property
+  intro x hx
+  have hresp : x ∈ tsupport (G.toLinearMap (L.sourceAt f x) : M → V) := by
+    by_contra h
+    exact (notMem_tsupport_iff_eventuallyEq.mpr
+      ((L.retardedValue_eventuallyEq G f x).trans (notMem_tsupport_iff_eventuallyEq.mp h))) hx
+  obtain ⟨y, hy, hyx⟩ := G.support _ hresp
+  refine ⟨y, ?_, hyx⟩
+  by_contra h
+  exact (notMem_tsupport_iff_eventuallyEq.mpr
+    ((L.sourceAt_agrees f x (L.predecessor_mem_past_bound hyx)).trans
+      (notMem_tsupport_iff_eventuallyEq.mp h))) hy
+
+/-- Pointwise support of the glued response lies in the future of the source. -/
+lemma retardedValue_support (f : P.pastCompactFields C) :
+    Function.support (L.retardedValue G f) ⊆ C.causalFuture (tsupport (f.val : M → V)) :=
+  (subset_tsupport _).trans (L.retardedSection_support G f)
 
 /-- Causal support and compact diamonds put the constructed response in the full past-compact
 class. -/
@@ -290,6 +389,20 @@ lemma pastCompact_unique {u v : S}
   have h : (⟨u, hu⟩ : P.pastCompactFields C) = ⟨v, hv⟩ :=
     L.pastCompactOperator_injective G (Subtype.ext heq)
   exact congrArg Subtype.val h
+
+include L G in
+/-- A past-compact source admits a unique solution with sharp retarded support.
+The support bound alone puts every competing solution in the uniqueness class. -/
+lemma existsUnique_retardedSolution (hC : C.HasCompactCausalDiamonds)
+    (f : P.pastCompactFields C) :
+    ∃! u : S, P.operator u = f.val ∧
+      tsupport (u : M → V) ⊆ C.causalFuture (tsupport (f.val : M → V)) := by
+  refine ⟨L.retardedSection G f, ⟨L.retardedSection_solves G f, L.retardedSection_support G f⟩,
+    fun u hu ↦ ?_⟩
+  exact L.pastCompact_unique G
+    (IsPastCompact.mono C (IsPastCompact.causalFuture C hC f.property) (isClosed_tsupport _) hu.2)
+    (L.retardedSection_mem_pastCompactFields G hC f)
+    (hu.1.trans (L.retardedSection_solves G f).symm)
 
 include L G in
 /-- One-sided uniqueness on compactly generated future support is now a theorem. -/
@@ -388,20 +501,10 @@ lemma bumpTruncate_agrees (f : P.pastCompactFields C) (K : Set E) (hK : IsCompac
     rw [hy]
     exact smul_zero _
 
-/-- Construct all local compact-source truncation data from bump stability and causal topology.
-No existence or uniqueness of a Green response is an input. -/
-def ofBumpFunctions (hlocal : IsLocalFieldSpace S)
-    (hclosed : ∀ K : Set E, IsCompact K → IsClosed (C.causalFuture K))
-    (hbound : ∀ x : E, ∃ K : Set E, IsCompact K ∧ C.causalPast K ∈ 𝓝 x) :
-    PastLocalization C P where
-  bound x := Classical.choose (hbound x)
-  bound_compact x := (Classical.choose_spec (hbound x)).1
-  bound_neighborhood x := (Classical.choose_spec (hbound x)).2
-  local_fields := hlocal
-  closed_compact_future := hclosed
-  truncate := bumpTruncate hmul
-  truncate_agrees := bumpTruncate_agrees hmul
-  truncate_support := bumpTruncate_support hmul
+/-- Smooth bump stability and local gluing suffice for every causal relation on a
+finite-dimensional normed space. -/
+def ofBumpFunctions (hlocal : IsLocalFieldSpace S) : PastLocalization C P :=
+  ofTruncation hlocal (bumpTruncate hmul) (bumpTruncate_agrees hmul)
 end
 
 end GreenOperator.PastLocalization

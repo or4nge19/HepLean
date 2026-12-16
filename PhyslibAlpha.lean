@@ -87,6 +87,7 @@ public import PhyslibAlpha.ClassicalFieldTheory.GaugeTheory.MatterField.Prod
 public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.Basic
 public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.CausalPropagator
 public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.Localization
+public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.Manifold
 public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.SmoothFields
 public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.Uniqueness
 public import PhyslibAlpha.ClassicalFieldTheory.KleinGordon.Basic

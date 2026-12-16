@@ -243,24 +243,34 @@ lemma eq_zero_of_no_causal_source (f : P.compactSources) {x : M}
   obtain ⟨y, hy, hyx⟩ := G.support f hx
   exact h y hyx hy
 
+/-- The germ of the response depends only on source germs at causal predecessors.
+Apply the support estimate to the difference of the sources. -/
+lemma eventuallyEq_of_predecessors (f g : P.compactSources) {x : M}
+    (h : ∀ y, C.Precedes y x → (f.val : M → V) =ᶠ[𝓝 y] (g.val : M → V)) :
+    (G.toLinearMap f : M → V) =ᶠ[𝓝 x] (G.toLinearMap g : M → V) := by
+  have hn : x ∉ tsupport (G.toLinearMap (f - g) : M → V) := by
+    intro hx
+    obtain ⟨y, hy, hyx⟩ := G.support (f - g) hx
+    exact (notMem_tsupport_sub_iff_eventuallyEq.mpr (h y hyx)) hy
+  rw [G.toLinearMap.map_sub f g] at hn
+  exact notMem_tsupport_sub_iff_eventuallyEq.mp hn
+
 /-- Two compact-source responses coincide when their discrepancy cannot reach the observation
 event. -/
 lemma eq_of_no_causal_difference (f g : P.compactSources) {x : M}
     (h : ∀ y : M, C.Precedes y x → y ∉ tsupport ((f.val - g.val : S) : M → V)) :
-    (G.toLinearMap f : M → V) x = (G.toLinearMap g : M → V) x := by
-  have hz := G.eq_zero_of_no_causal_source (f - g) h
-  apply sub_eq_zero.mp
-  exact (congrArg (fun u : S => (u : M → V) x) (G.toLinearMap.map_sub f g)).symm.trans hz
+    (G.toLinearMap f : M → V) x = (G.toLinearMap g : M → V) x :=
+  (G.eventuallyEq_of_predecessors f g fun y hy ↦
+    notMem_tsupport_sub_iff_eventuallyEq.mp (h y hy)).eq_of_nhds
 
 /-- Compact truncations agreeing with the same field in the observation's causal past give
 identical retarded responses. Equality is needed as germs to control topological support. -/
 lemma eq_of_local_truncations (f g : P.compactSources) (u : S) {x : M}
     (hf : ∀ y : M, C.Precedes y x → (f.val : M → V) =ᶠ[𝓝 y] (u : M → V))
     (hg : ∀ y : M, C.Precedes y x → (g.val : M → V) =ᶠ[𝓝 y] (u : M → V)) :
-    (G.toLinearMap f : M → V) x = (G.toLinearMap g : M → V) x := by
-  apply G.eq_of_no_causal_difference f g
-  intro y hyx
-  exact notMem_tsupport_sub_iff_eventuallyEq.mpr ((hf y hyx).trans (hg y hyx).symm)
+    (G.toLinearMap f : M → V) x = (G.toLinearMap g : M → V) x :=
+  (G.eventuallyEq_of_predecessors f g fun y hy ↦
+    (hf y hy).trans (hg y hy).symm).eq_of_nhds
 end
 
 end GreenOperator.RetardedGreenOperator

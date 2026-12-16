@@ -20,7 +20,8 @@ Retarded and advanced Green operators of the Klein–Gordon equation on `SpaceTi
 ## i. Overview
 
 Retarded and advanced Green operators of the Klein–Gordon equation on `SpaceTime d` for every mass.
-Uniqueness and the exact sequence follow.
+A past-compact source also has a unique retarded solution with sharp support.
+The exact sequence uses the causal splitting for local fields.
 
 ## ii. Key results
 
@@ -119,7 +120,7 @@ Lemmas: `existsUnique_retardedSolution`, `causalGreen_exactSequence`.
 
 noncomputable section
 
-open scoped Distributions ContDiff
+open scoped Distributions ContDiff Manifold
 open CausalRelation FieldIntertwiner LocalOperator Minkowski TestFunction TimeSlice TimeSpace
     WaveEquation TopologicalSpace Topology GreenOperator
 
@@ -467,6 +468,17 @@ lemma existsUnique_retardedSolution (m : ℝ)
   (retardedGreenOperator F m).existsUnique_retardedSolution_of_localization
     (Minkowski.smoothPastLocalization _) (hasCompactCausalDiamonds d) f
 
+/-- The compact-source Fourier inverse extends to past-compact forcing, with uniqueness
+among all smooth fields supported in the causal future of the source. -/
+lemma existsUnique_retardedSolution_pastCompact (m : ℝ)
+    (f : (equation (d := d) (V := F) m).pastCompactFields (causalRelation d)) :
+    ∃! u : smoothFields d F,
+      (equation (V := F) m).operator u = f.val ∧
+      tsupport (u : SpaceTime d → F) ⊆
+        (causalRelation d).causalFuture (tsupport (f.val : SpaceTime d → F)) :=
+  (Minkowski.smoothPastLocalization _).existsUnique_retardedSolution
+    (retardedGreenOperator F m) (hasCompactCausalDiamonds d) f
+
 /-- The causal Green sequence for the Klein–Gordon equation in every spatial dimension:
 the equation of motion is injective on compact fields, the causal propagator is exact in the
 middle and the equation of motion is surjective on spacelike-compact fields. -/
@@ -477,9 +489,9 @@ lemma causalGreen_exactSequence (m : ℝ) :
       Function.Exact (greenOperators F m).toSpacelikeCompact
         (P.spacelikeCompactOperator (causalRelation d)) ∧
       Function.Surjective (P.spacelikeCompactOperator (causalRelation d)) :=
-  (greenOperators F m).causalGreen_exactSequence (Minkowski.smoothPastLocalization _)
-    (Minkowski.smoothFutureLocalization _) (hasCompactCausalDiamonds d)
-    (Minkowski.smoothHasCausalCutoffs _)
+  (greenOperators F m).causalGreen_exactSequence_of_manifold (I := 𝓘(ℝ, SpaceTime d))
+    (r := ∞) le_rfl smoothFields_isLocal
+    (fun χ hχ _ ↦ Minkowski.smoothFields_smul χ hχ.contDiff) (hasCompactCausalDiamonds d)
 
 /-- Fix the inherited field addition for quotient inference. -/
 local instance smoothFieldsAddGroup : AddCommGroup (smoothFields d F) :=

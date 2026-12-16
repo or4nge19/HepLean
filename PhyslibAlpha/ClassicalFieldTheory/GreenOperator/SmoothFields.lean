@@ -5,7 +5,7 @@ Authors: Tom Ole Diem
 -/
 module
 
-public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.Localization
+public import PhyslibAlpha.ClassicalFieldTheory.GreenOperator.Manifold
 public import PhyslibAlpha.Relativity.Causality.LightCone
 public import PhyslibAlpha.SpaceAndTime.SpaceTime.Fields
 
@@ -15,7 +15,8 @@ public import PhyslibAlpha.SpaceAndTime.SpaceTime.Fields
 
 ## i. Overview
 
-Smooth fields on spacetime admit past and future localization and temporal cutoffs.
+Compactly supported smooth multipliers give localization and a causal splitting.
+The temporal estimates also control the explicit smooth transition in the time coordinate.
 
 ## ii. Key results
 
@@ -65,7 +66,7 @@ Lemmas: `isCompact_causalPast_inter`, `isCompact_causalFuture_inter`, `tsupport_
 
 noncomputable section
 
-open scoped ContDiff
+open scoped ContDiff Manifold
 open CausalRelation Minkowski Lorentz.Vector Topology
 
 namespace GreenOperator.Minkowski
@@ -79,7 +80,6 @@ def pastLocalization (hlocal : IsLocalFieldSpace S)
     (hmul : ∀ (b : ContDiffBump (0 : SpaceTime d)) (u : S), (fun x => b x • u.val x) ∈ S) :
     PastLocalization (causalRelation d) P :=
   PastLocalization.ofBumpFunctions hmul hlocal
-    (fun _ hK => isClosed_causalFuture hK) local_causalPast_bound
 
 /-- Advanced localization uses the same field hypotheses and the reversed verified causal
 geometry. -/
@@ -87,17 +87,20 @@ def futureLocalization (hlocal : IsLocalFieldSpace S)
     (hmul : ∀ (b : ContDiffBump (0 : SpaceTime d)) (u : S), (fun x => b x • u.val x) ∈ S) :
     PastLocalization (causalRelation d).reverse P :=
   PastLocalization.ofBumpFunctions hmul hlocal
-    (fun _ hK => isClosed_causalPast hK) local_causalFuture_bound
 end
 
 section
 variable {d : ℕ} {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
+/-- Smooth scalar multiplication preserves smooth fields. -/
+lemma smoothFields_smul (χ : SpaceTime d → ℝ) (hχ : ContDiff ℝ ∞ χ)
+    (u : smoothFields d V) : (fun x ↦ χ x • u.val x) ∈ smoothFields d V :=
+  hχ.smul (smoothFields_contDiff u)
+
 /-- Smooth scalar bump multiplication preserves the smooth admissible field space. -/
 lemma smoothFields_bumpStable (b : ContDiffBump (0 : SpaceTime d)) (u : smoothFields d V) :
-    (fun x => b x • u.val x) ∈ smoothFields d V := by
-  change ContDiff ℝ ∞ (fun x => b x • u.val x)
-  exact b.contDiff.smul (smoothFields_contDiff u)
+    (fun x => b x • u.val x) ∈ smoothFields d V :=
+  smoothFields_smul b b.contDiff u
 
 /-- All past-compact smooth fields admit the compact truncations required by the general theory. -/
 def smoothPastLocalization (P : LocalOperator (smoothFields d V)) :
@@ -209,35 +212,12 @@ lemma tsupport_cutoff_sub_subset (u : SpaceTime d → V) :
   by_contra h
   exact hx (by simp only [Real.smoothTransition.one_of_one_le (not_le.1 h).le, sub_self])
 
-/-- Every smooth field space has the temporal cutoff splitting of spacelike-compact fields. -/
+/-- The causal splitting follows from compact diamonds in every spatial dimension. -/
 lemma smoothHasCausalCutoffs (P : LocalOperator (smoothFields d V)) :
-    P.HasCausalCutoffs (causalRelation d) := by
-  intro u
-  obtain ⟨K, hK, hu⟩ := u.property
-  set χ : SpaceTime d → ℝ := fun x => Real.smoothTransition x.timeComponent with hχdef
-  have hχ : ContDiff ℝ ∞ χ := Real.smoothTransition.contDiff.comp (temporalCLM d).contDiff
-  have hud := smoothFields_contDiff u.val
-  refine ⟨⟨⟨fun x => χ x • u.val.val x, hχ.smul hud⟩,
-      K ∪ ((causalRelation d).causalPast K ∩ {x | 0 ≤ x.timeComponent}),
-      hK.union (isCompact_causalPast_inter hK), ?_⟩,
-    ⟨⟨fun x => (χ x - 1) • u.val.val x, (hχ.sub contDiff_const).smul hud⟩,
-      K ∪ ((causalRelation d).causalFuture K ∩ {x | x.timeComponent ≤ 1}),
-      hK.union (isCompact_causalFuture_inter hK), ?_⟩, ?_⟩
-  · intro x hx
-    obtain ⟨h0, hxu⟩ := tsupport_cutoff_subset u.val.val hx
-    rcases hu hxu with hf | hp
-    · exact (causalRelation d).causalFuture_mono Set.subset_union_left hf
-    · exact (causalRelation d).causalFuture_mono Set.subset_union_right
-        ((causalRelation d).subset_causalFuture ⟨hp, h0⟩)
-  · intro x hx
-    obtain ⟨h1, hxu⟩ := tsupport_cutoff_sub_subset u.val.val hx
-    rcases hu hxu with hf | hp
-    · exact (causalRelation d).reverse.causalFuture_mono Set.subset_union_right
-        ((causalRelation d).reverse.subset_causalFuture ⟨hf, h1⟩)
-    · exact (causalRelation d).reverse.causalFuture_mono Set.subset_union_left hp
-  · refine Subtype.ext (funext fun x => ?_)
-    change χ x • u.val.val x - (χ x - 1) • u.val.val x = u.val.val x
-    rw [sub_smul, one_smul]; abel
+    P.HasCausalCutoffs (causalRelation d) :=
+  smoothFields_isLocal.hasCausalCutoffs
+    (compactFields.exists_eventuallyEq (I := 𝓘(ℝ, SpaceTime d)) (r := ∞) le_rfl
+      (fun χ hχ _ ↦ smoothFields_smul χ hχ.contDiff)) (hasCompactCausalDiamonds d)
 end
 
 end GreenOperator.Minkowski
