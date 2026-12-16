@@ -166,6 +166,7 @@ public import PhyslibAlpha.ClassicalMechanics.MomentMap.Cohomology
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.GalileanMass
 public import PhyslibAlpha.ClassicalMechanics.MomentMap.GalileanMassCocycle
 public import PhyslibAlpha.ClassicalMechanics.Momentum
+public import PhyslibAlpha.ClassicalMechanics.Momentum.Noether
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.GaussianKernel
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.InteractionEnergy
 public import PhyslibAlpha.ClassicalMechanics.NewtonianPotential.NewtonPotential
@@ -343,6 +344,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.BumpFunction
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.CodRestrict
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.Convolution
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.Extension
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.Extension.Weights
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.Gluing
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.MultilinearPrecomp
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.Multipliers
@@ -353,6 +355,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.See
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.Symmetric
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.TaylorIdentity
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.Whitney
+public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.Whitney.Jet
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.Deriv.Abs
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.Deriv.Det
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.Deriv.Inverse
@@ -503,6 +506,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Causality.Defs
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Causality.GeodesicEscape
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Causality.InextendibleLimit
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Causality.Ladder
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Causality.Ladder.CausalSimplicity
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Causality.LimitCurve
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Causality.LocalTime
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Causality.Map
@@ -526,6 +530,8 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.Diffeomorph.Group
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.Defs
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.Density
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.Density.Chart
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.Density.Integral
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.DensityDerivative
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.DensityForm
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.DensityFundamentalLemma
@@ -543,6 +549,9 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.Orie
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.Polyhedral
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.Pullback
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.Stokes
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.Stokes.Boundary
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.Stokes.Model
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.Stokes.RegularBoundary
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.StokesHausdorff
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.VolumeDensity
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.DifferentialForm.VolumeForm
@@ -1499,6 +1508,7 @@ public import PhyslibAlpha.Relativity.General.Einstein.OfRiemann
 public import PhyslibAlpha.Relativity.General.Einstein.Trace
 public import PhyslibAlpha.Relativity.General.Einstein.Vacuum
 public import PhyslibAlpha.Relativity.General.JT.Action
+public import PhyslibAlpha.Relativity.General.JT.Action.Variation
 public import PhyslibAlpha.Relativity.General.JT.Basic
 public import PhyslibAlpha.Relativity.General.JT.CausalContact
 public import PhyslibAlpha.Relativity.General.JT.CausalOrder
