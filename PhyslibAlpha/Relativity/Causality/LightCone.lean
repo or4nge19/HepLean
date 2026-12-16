@@ -251,44 +251,14 @@ lemma hasCompactCausalDiamonds (d : ℕ) : (causalRelation d).HasCompactCausalDi
 /-- Each event has a compact future observation bound whose causal past is a neighborhood. -/
 lemma local_causalPast_bound (p : SpaceTime d) :
     ∃ K : Set (SpaceTime d), IsCompact K ∧ (causalRelation d).causalPast K ∈ 𝓝 p := by
-  let q := p + basis (Sum.inl 0)
-  have hsp : (q - p).spatialPart = 0 := by
-    change (p + basis (Sum.inl 0) - p).spatialPart = 0
-    rw [add_sub_cancel_left]
-    exact spatialCLM_basis_sum_inl
-  have ht : (q - p).timeComponent = 1 := by
-    change (p + basis (Sum.inl 0) - p).timeComponent = 1
-    rw [add_sub_cancel_left]
-    exact timeComponent_basis_sum_inl
-  have hopen : IsOpen {x : SpaceTime d | ‖(q - x).spatialPart‖ < (q - x).timeComponent} :=
-    isOpen_lt ((spatialCLM d).continuous.comp (continuous_const.sub continuous_id)).norm
-      ((temporalCLM d).continuous.comp (continuous_const.sub continuous_id))
-  have hp : p ∈ {x : SpaceTime d | ‖(q - x).spatialPart‖ < (q - x).timeComponent} := by
-    simp only [Set.mem_ofPred_eq, hsp, ht, norm_zero, zero_lt_one]
-  refine ⟨{q}, isCompact_singleton, Filter.mem_of_superset (hopen.mem_nhds hp) ?_⟩
-  intro x hx
-  exact ⟨q, rfl, (causallyFollows_iff_norm x q).mpr hx.le⟩
+  obtain ⟨K, hK, hp⟩ := exists_compact_mem_nhds p
+  exact ⟨K, hK, Filter.mem_of_superset hp (causalRelation d).subset_causalPast⟩
 
 /-- Each event has a compact past observation bound whose causal future is a neighborhood. -/
 lemma local_causalFuture_bound (p : SpaceTime d) :
     ∃ K : Set (SpaceTime d), IsCompact K ∧ (causalRelation d).causalFuture K ∈ 𝓝 p := by
-  let q := p - basis (Sum.inl 0)
-  have hsp : (p - q).spatialPart = 0 := by
-    change (p - (p - basis (Sum.inl 0))).spatialPart = 0
-    rw [sub_sub_cancel]
-    exact spatialCLM_basis_sum_inl
-  have ht : (p - q).timeComponent = 1 := by
-    change (p - (p - basis (Sum.inl 0))).timeComponent = 1
-    rw [sub_sub_cancel]
-    exact timeComponent_basis_sum_inl
-  have hopen : IsOpen {x : SpaceTime d | ‖(x - q).spatialPart‖ < (x - q).timeComponent} :=
-    isOpen_lt ((spatialCLM d).continuous.comp (continuous_id.sub continuous_const)).norm
-      ((temporalCLM d).continuous.comp (continuous_id.sub continuous_const))
-  have hp : p ∈ {x : SpaceTime d | ‖(x - q).spatialPart‖ < (x - q).timeComponent} := by
-    simp only [Set.mem_ofPred_eq, hsp, ht, norm_zero, zero_lt_one]
-  refine ⟨{q}, isCompact_singleton, Filter.mem_of_superset (hopen.mem_nhds hp) ?_⟩
-  intro x hx
-  exact ⟨q, rfl, (causallyFollows_iff_norm q x).mpr hx.le⟩
+  obtain ⟨K, hK, hp⟩ := exists_compact_mem_nhds p
+  exact ⟨K, hK, Filter.mem_of_superset hp (causalRelation d).subset_causalFuture⟩
 end
 
 end Minkowski

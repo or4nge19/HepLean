@@ -481,6 +481,12 @@ structure IsGloballyHyperbolic : Prop where
   isCompact_causalFuture_inter_causalPast ⦃K₁ K₂ : Set M⦄ :
     IsCompact K₁ → IsCompact K₂ → IsCompact (C.causalFuture K₁ ∩ C.causalPast K₂)
 
+/-- Global hyperbolicity adds causality to the compactness condition of Green theory. -/
+lemma isGloballyHyperbolic_iff_hasCompactCausalDiamonds :
+    C.IsGloballyHyperbolic ↔ C.IsCausal ∧ C.toCausalRelation.HasCompactCausalDiamonds :=
+  ⟨fun h ↦ ⟨h.isCausal, fun _ _ hK hL ↦ h.isCompact_causalFuture_inter_causalPast hK hL⟩,
+    fun h ↦ ⟨h.1, fun _ _ hK hL ↦ h.2 _ _ hK hL⟩⟩
+
 section Definitions
 
 variable [IsManifold I 1 M]

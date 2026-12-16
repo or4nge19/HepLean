@@ -134,28 +134,24 @@ lemma IsGloballyHyperbolic.reverse (h : C.IsGloballyHyperbolic) :
 
 end Implicit
 
-/-- `J⁺(p)` is closed when the causal emeralds are compact, on a Hausdorff manifold: a limit `q` of
-`u n ∈ J⁺(p)` lies in the compact emerald `J⁺(p) ∩ J⁻({q} ∪ range u)` (Minguzzi, Theorem 2.38). -/
+/-- The future of a point is closed when the causal emeralds are compact. -/
 lemma isClosed_causalFuture_singleton_of_isCompact [T2Space M]
     (hE : ∀ ⦃K₁ K₂ : Set M⦄, IsCompact K₁ → IsCompact K₂ →
       IsCompact (C.causalFuture K₁ ∩ C.causalPast K₂)) (p : M) :
     IsClosed (C.causalFuture {p}) := by
   have := I.firstCountableTopology M
-  refine isClosed_of_closure_subset fun q hq ↦ ?_
-  obtain ⟨u, hu, hlim⟩ := mem_closure_iff_seq_limit.1 hq
-  have hB := (hE (isCompact_singleton (x := p)) hlim.isCompact_insert_range).isClosed
-  exact (hB.mem_of_tendsto hlim (Eventually.of_forall fun n ↦ ⟨hu n,
-    C.mem_causalPast.2 ⟨u n, mem_insert_of_mem _ (mem_range_self n), C.causalLE_refl _⟩⟩)).1
+  exact CausalRelation.HasCompactCausalDiamonds.isClosed_causalFuture C.toCausalRelation
+    (fun _ _ hK hL ↦ hE hK hL) isCompact_singleton
 
 /-- `J⁻(q)` is closed when the causal emeralds are compact, on a Hausdorff manifold. -/
 lemma isClosed_causalPast_singleton_of_isCompact [T2Space M]
     (hE : ∀ ⦃K₁ K₂ : Set M⦄, IsCompact K₁ → IsCompact K₂ →
       IsCompact (C.causalFuture K₁ ∩ C.causalPast K₂)) (q : M) :
     IsClosed (C.causalPast {q}) := by
-  rw [← reverse_causalFuture]
-  refine C.reverse.isClosed_causalFuture_singleton_of_isCompact (fun K₁ K₂ h₁ h₂ ↦ ?_) q
-  rw [reverse_causalFuture, reverse_causalPast, inter_comm]
-  exact hE h₂ h₁
+  have := I.firstCountableTopology M
+  exact CausalRelation.HasCompactCausalDiamonds.isClosed_causalFuture C.toCausalRelation.reverse
+    (CausalRelation.HasCompactCausalDiamonds.reverse _ fun _ _ hK hL ↦ hE hK hL)
+    isCompact_singleton
 
 /-- **Compact emeralds close `J`** (Minguzzi, Theorem 2.38, p. 48), on a Hausdorff manifold, without
 causality: for `(a n, b n) → (p, q)` in `J`, the emeralds of the tails of `a` and `b` are nested,

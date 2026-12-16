@@ -1485,6 +1485,7 @@ public import PhyslibAlpha.Relativity.Bispinors.ComplexifiedAction
 public import PhyslibAlpha.Relativity.Bispinors.MetricPairing
 public import PhyslibAlpha.Relativity.Bispinors.Pauli.Basic
 public import PhyslibAlpha.Relativity.Causality.LightCone
+public import PhyslibAlpha.Relativity.Causality.Minkowski
 public import PhyslibAlpha.Relativity.Fermions.Dirac.MinimalDimension
 public import PhyslibAlpha.Relativity.Fermions.Weyl.Metric
 public import PhyslibAlpha.Relativity.Fermions.Weyl.MetricPairing

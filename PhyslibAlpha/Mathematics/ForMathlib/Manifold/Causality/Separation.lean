@@ -48,9 +48,8 @@ separation is strict spacelike separation, `⟪x - y, x - y⟫ < 0`, with no clo
 * `Manifold.ConeStructure.const_causalLE_iff`, `const_areCausallySeparated_iff`,
   `const_causalComplement`, `areCausallySeparated_fin_one_sum_iff`: Minkowski space.
 
-Beats lgt's coordinate `AreSpacelikeSeparated` (Minkowski space `ℝ^{1+d}` only) by holding on
-every cone structure, de Sitter space included, and Physlib's Minkowski-only causal character by
-being one relation for every spacetime.
+The Minkowski specialization identifies incomparability with negativity of the squared
+interval, independently of the choice of future cone.
 
 ## iii. Table of contents
 
@@ -301,19 +300,15 @@ lemma const_incompRel_iff :
       pseudoInner ℝ (x - y) (x - y) < 0 := by
   rw [IncompRel, const_causalLE_iff hF hτ, const_causalLE_iff hF hτ]
   refine ⟨fun ⟨h1, h2⟩ ↦ not_le.1 fun h ↦ ?_, fun h ↦ ⟨fun h' ↦ ?_, fun h' ↦ ?_⟩⟩
-  · rcases (h.eq_or_lt) with h0 | h0
-    · by_cases hxy : x - y = 0
-      · exact h2 (by rw [hxy]; exact (closedFutureCone hF hτ).zero_mem)
-      · rcases IsCausal.isFutureCausal_or_neg hF hτ ⟨h, hxy⟩ with hc | hc
-        · exact h2 ⟨hc.1.1, hc.2.le⟩
-        · exact h1 (by rw [← neg_sub]; exact ⟨hc.1.1, hc.2.le⟩)
-    · rcases IsCausal.isFutureCausal_or_neg hF hτ ⟨h, fun h' ↦ by simp [h'] at h0⟩ with hc | hc
-      · exact h2 ⟨hc.1.1, hc.2.le⟩
-      · exact h1 (by rw [← neg_sub]; exact ⟨hc.1.1, hc.2.le⟩)
-  · have := h'.1
-    rw [← neg_sub, pseudoInner_neg_left, pseudoInner_neg_right, neg_neg] at this
-    linarith
-  · linarith [h'.1]
+  · rcases le_total 0 (pseudoInner ℝ (x - y) τ) with ht | ht
+    · exact h2 ⟨h, ht⟩
+    rw [← neg_sub] at h1
+    exact h1 ⟨by simpa only [pseudoInner_neg_left, pseudoInner_neg_right, neg_neg] using h,
+      by simpa only [pseudoInner_neg_left, neg_nonneg] using ht⟩
+  · have hle := h'.1
+    rw [← neg_sub, pseudoInner_neg_left, pseudoInner_neg_right, neg_neg] at hle
+    exact h.not_ge hle
+  · exact h.not_ge h'.1
 
 /-- **Causal separation in Minkowski space is strict spacelike separation**, with no closure. -/
 lemma const_areCausallySeparated_iff {s t : Set F} :

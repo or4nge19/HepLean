@@ -6,7 +6,7 @@ Authors: Tom Ole Diem
 module
 
 public import Mathlib.Tactic.Bound.Init
-public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Compactness.CompactlyCoherentSpace
 
 /-!
 
@@ -73,6 +73,7 @@ open scoped Topology
 
 /-- The causal relation used to bound field propagation. Further geometric hypotheses belong
 in the results requiring them rather than in this minimal structure. -/
+@[ext]
 structure CausalRelation (M : Type*) where
   /-- An event can influence a causally later event. -/
   Precedes : M → M → Prop
@@ -196,6 +197,21 @@ variable {M : Type*} [TopologicalSpace M] (C : CausalRelation M) {A B : Set M}
 compact. -/
 def IsPastCompact (A : Set M) : Prop :=
   ∀ K : Set M, IsCompact K → IsCompact (A ∩ C.causalPast K)
+
+/-- A past-compact set is closed wherever compact sets detect closedness. -/
+lemma IsPastCompact.isClosed [CompactlyCoherentSpace M] [T2Space M]
+    (hA : C.IsPastCompact A) : IsClosed A := by
+  apply (CompactlyCoherentSpace.isClosed_iff A).mpr
+  intro K hK
+  have heq : (Subtype.val : K → M) ⁻¹' A = Subtype.val ⁻¹' (A ∩ C.causalPast K) :=
+    Set.ext fun x ↦ ⟨fun hx ↦ ⟨hx, C.subset_causalPast x.property⟩, fun hx ↦ hx.1⟩
+  rw [heq]
+  exact (hA K hK).isClosed.preimage continuous_subtype_val
+
+/-- Compact diamonds make the causal future of each compact set closed. -/
+lemma HasCompactCausalDiamonds.isClosed_causalFuture [CompactlyCoherentSpace M] [T2Space M]
+    (hC : C.HasCompactCausalDiamonds) (hA : IsCompact A) : IsClosed (C.causalFuture A) :=
+  IsPastCompact.isClosed C (fun K hK ↦ hC A K hA hK)
 
 lemma isPastCompact_empty : C.IsPastCompact ∅ := by
   intro K _
