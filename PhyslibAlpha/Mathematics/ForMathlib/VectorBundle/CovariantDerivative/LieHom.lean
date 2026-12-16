@@ -76,7 +76,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 /-- The infinitesimal Hom action is a derivation for composition. -/
 lemma ContinuousLinearMap.homEnd_comp
     {V W U : Type*} [AddCommGroup V] [Module 𝕜 V] [TopologicalSpace V]
-    [IsTopologicalAddGroup V] [ContinuousSMul 𝕜 V]
     [AddCommGroup W] [Module 𝕜 W] [TopologicalSpace W]
     [IsTopologicalAddGroup W] [ContinuousSMul 𝕜 W]
     [AddCommGroup U] [Module 𝕜 U] [TopologicalSpace U]
