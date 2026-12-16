@@ -67,8 +67,9 @@ This structure is used locally to avoid imposing a bracket on arbitrary modules.
   exact { toModule := inferInstanceAs (Module R U)
           lie_smul := fun t _ _ ↦ (smul_zero t).symm }
 
-/-- The translation bracket vanishes identically. -/
-@[simp] lemma translationLieRing_bracket (v w : U) :
+/-- The translation bracket vanishes identically. Use this explicitly with the local Lie ring.
+A global simp rule would try to synthesize an additive group for every Lie bracket. -/
+lemma translationLieRing_bracket (v w : U) :
     letI := translationLieRing U
     ⁅v, w⁆ = 0 := rfl
 
