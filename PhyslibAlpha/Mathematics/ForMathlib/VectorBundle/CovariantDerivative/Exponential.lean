@@ -48,10 +48,9 @@ Proposition 3.30).
 
 The maximal geodesic is read off `maximalIntegralCurve`, the one maximal-flow carrier, so no curve
 is chosen here and the theory of maximal integral curves (uniqueness with corners, the flow domain,
-its regularity) applies to it as it stands. Beats O'Neill (Levi-Civita connections of smooth
-metrics on manifolds without boundary) by being the exponential map of any connection on the
-tangent bundle, with maximal geodesics that may end on the boundary, `C^n` regularity and a
-star-shaped domain with no hypothesis.
+its regularity) applies to it as it stands. The connection on the tangent bundle determines the
+exponential map. Maximal geodesics may end at the boundary. The argument for star-shapedness of
+the domain uses only reparametrization.
 
 The fibre of `TM` over `p` is the model space `E`, so $\exp_p$ is the map
 `fun w : E ↦ cov.exp ⟨p, w⟩`, and `exp ⟨p, w⟩` is the simp normal form of `expAt p w`
@@ -246,8 +245,7 @@ lemma IsGeodesicOn.subset_geodesicDomain {γ : ℝ → M} {s : Set ℝ} (h : cov
 
 /-- **The domain of `exp_p` is star-shaped** about `0` (O'Neill, Corollary 5.4), with no
 hypothesis on the connection or on `M`: rescaling an integral curve of the spray gives one
-(`IsMIntegralCurveOn.smul_comp_mul_add`). Beats O'Neill (smooth metrics, no boundary) by needing
-nothing: corners, non-Hausdorff manifolds and every regularity are allowed. -/
+(`IsMIntegralCurveOn.smul_comp_mul_add`). -/
 lemma starConvex_expDomainAt (p : M) : StarConvex ℝ 0 (cov.expDomainAt p) := by
   intro w hw a b ha hb hab
   rw [mem_expDomainAt, mem_geodesicDomain] at hw

@@ -35,11 +35,9 @@ manifolds with corners because the coefficients are differentiated on `M`, not i
 
 **Implementation notes**
 
-The statement beats O'Neill's (smooth two-parameter maps on open sets with the interval
-condition, the Levi-Civita connection of a semi-Riemannian manifold, vector fields on the map) by
-allowing any parameter space, any set of unique differentiability accumulated by its interior,
-data of class `C²` within it, a `C¹` connection on any finite-rank bundle, and a target with
-corners.
+The statement uses `C²` data within a set of unique differentiability accumulated by its
+interior. The parameter space is arbitrary and the target may have corners. The connection is
+`C¹` on a finite-rank bundle.
 
 ## ii. Key results
 

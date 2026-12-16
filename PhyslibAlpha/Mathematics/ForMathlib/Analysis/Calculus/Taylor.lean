@@ -38,9 +38,8 @@ constant `p x n`.
 * `HasFTaylorSeriesUpToOn.norm_sub_iteratedFDeriv_partialSum_le`: the estimate above.
 * `ContDiffOn.norm_iteratedFDeriv_le_of_flat`: its form for a map flat to order `n` at `x`.
 
-The estimate beats Mathlib's `map_add_eq_sum_add_integral_iteratedFDeriv` (integral remainder,
-complete target, a map `C^(n+1)` near the segment) by needing only a Taylor series of order `n`
-within a convex set, with no completeness, interior or finite dimension.
+The estimate uses only a Taylor series of order `n` within a convex set. It requires neither
+completeness of the target nor an interior point or a dimension bound.
 
 ## iii. Table of contents
 

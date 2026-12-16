@@ -451,9 +451,8 @@ the derivative of `exp_p` within `𝒟_p` at `v` satisfies `⟪d(exp_p)_v v, d(e
 The vector `v` may be conjugate to `0`, and `exp_p` need not be injective near `v`: no normal
 neighbourhood enters. At a point of the boundary of `𝒟_p`, where the radial geodesic runs into the
 boundary of `M`, the derivatives are taken within `𝒟_p`, and `A` may be one-sided, as at the
-breaks of a broken curve. Beats O'Neill (smooth metrics, no boundary) and TauCeti (`C^∞`
-Riemannian, no boundary) by holding in every signature, for a `C¹` Levi-Civita connection, on
-manifolds with corners, on all of `𝒟_p`. -/
+breaks of a broken curve. The formula holds on all of `𝒟_p` for a `C¹` Levi-Civita connection,
+in every signature. -/
 lemma IsPseudoLeviCivitaConnection.inner_mfderivWithin_expAt_radial_of_hasDerivWithinAt
     (hcov : cov.IsPseudoLeviCivitaConnection) {p : M} {v w : TangentSpace I p} {β : ℝ → E}
     {A : Set ℝ} {s₀ : ℝ} (hs₀ : s₀ ∈ A) (hA : UniqueDiffWithinAt ℝ A s₀)

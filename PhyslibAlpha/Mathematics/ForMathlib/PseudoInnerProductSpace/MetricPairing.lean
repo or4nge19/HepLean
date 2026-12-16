@@ -42,9 +42,8 @@ on `⟪v, ·⟫` for a nonzero spacelike `v` (`metricPairing_ofSubsingleton_pseu
 The values are paired by an arbitrary continuous bilinear map `B : F →L[ℝ] G →L[ℝ] H`, so one
 definition covers real forms (`B` the product), forms with values in a Lie algebra with an
 invariant inner product (`B = innerSL ℝ`), and complex forms with the Hermitian product
-(`B (a, b) = conj a * b`, real-bilinear). Beats lgt's frame sums and Mathlib's exterior-power
-form `LinearMap.BilinForm.exteriorPower` (scalar-valued, on multivectors) by pairing continuous
-alternating maps with values in arbitrary normed spaces, frame-free.
+(`B (a, b) = conj a * b`, real-bilinear). The pairing acts on continuous alternating maps with
+values in arbitrary normed spaces.
 
 ## ii. Key results
 

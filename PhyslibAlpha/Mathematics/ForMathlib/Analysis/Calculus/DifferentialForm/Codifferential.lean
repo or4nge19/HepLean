@@ -54,11 +54,8 @@ formula fails for an orthogonal frame that is not normalized
 (`Counterexample.Codifferential.codifferential_ne_sum_of_not_normalized`), and the Euclidean
 weights fail in Lorentzian signature
 (`Counterexample.Codifferential.codifferential_minkowski_ne_euclidean`).
-Beats lgt's `SchwartzMap.formCodifferential e s`, a frame sum with free weights, by a frame-free
-definition valid for every signature and every basis, with no regularity in the definition. The
-identity `δ = ±⋆d⋆` is a theorem here, not a definition: it beats the Riemannian textbook statement
-(`m`-dimensional, positive definite, smooth forms) by holding in every signature, for every form,
-with the index in the sign.
+The operator is intrinsic and defined on arbitrary forms. In the identity `δ = ±⋆d⋆`, the index
+records the contribution of the signature to the sign.
 
 ## ii. Key results
 

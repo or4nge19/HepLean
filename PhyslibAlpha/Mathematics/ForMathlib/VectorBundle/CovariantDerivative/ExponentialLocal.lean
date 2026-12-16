@@ -166,8 +166,7 @@ lemma isLocalDiffeomorphAt_proj_exp_of_eventually_contMDiffAt [CompleteSpace E] 
 the interior of `M` (as it always does without boundary), for a `C^n` connection on a `C^{n+2}`
 manifold with corners, `1 ≤ n`. Nonsingularity puts `w` in the domain of `exp_p`
 (`CovariantDerivative.mem_expDomainAt_of_isInvertible_mfderiv`) and `exp_p w` in the interior;
-the interior geodesic makes `exp` `C^n` near `⟨p, w⟩`. Beats O'Neill (smooth metrics, no boundary)
-by its connection, its regularity and the boundary. -/
+the interior geodesic makes `exp` `C^n` near `⟨p, w⟩`. -/
 lemma isLocalDiffeomorphAt_proj_exp {n : ℕ∞} [IsManifold I (n + 2) M]
     [cov.ContMDiffCovariantDerivative n] (hn : 1 ≤ n) {p : M} {w : E}
     (hint : ∀ t ∈ Ico (0 : ℝ) 1, I.IsInteriorPoint (cov.expAt p (t • w)))

@@ -71,10 +71,8 @@ his statements transfer to these by `g ↦ -g`.
   under a map into a Lorentz vector space that is future causal (timelike) on the cones, `J`
   (`I`) lies in the ambient future cone (timecone).
 
-Beats O'Neill (smooth metrics, smooth fields) by allowing a continuous metric and continuous
-representing fields, while still producing a `C^n` timelike field on a `C^{n+1}` manifold
-(Lemma 5.32 for a `C⁰` metric), and TauCeti's time orientations (a quotient of fields, with no
-cone structure) by equality of cones and a cone structure carrying the whole causal engine.
+Equality of time orientations is equality of their timecones. For a constant timelike field on
+a Lorentz vector space the induced cone structure is the constant future cone.
 
 ## iii. Table of contents
 

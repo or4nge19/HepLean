@@ -43,10 +43,10 @@ Lemma 5.9).
 
 **Implementation notes**
 
-The definitions are affine and hold on manifolds with corners for `C¹` connections; beats O'Neill
-(Levi-Civita connections of smooth metrics, no boundary) there. A convex open set lies in the
-interior of `M` (`CovariantDerivative.IsConvexOpen.isInteriorPoint`), which is why Lemma 5.9 needs
-no boundarylessness.
+The definitions are affine and hold on manifolds with corners for `C¹` connections.
+A convex open set lies in the interior of `M`
+(`CovariantDerivative.IsConvexOpen.isInteriorPoint`), so Lemma 5.9 also applies when `M` has a
+boundary.
 
 ## ii. Key results
 
@@ -384,8 +384,7 @@ end Displacement
 `Δ (p, q) = exp_p⁻¹ q`, the initial velocity of the geodesic segment from `p` to `q` in `U`, is
 `C^n` on `U × U`, for a `C^n` connection on a `C^{n+2}` manifold with corners, `1 ≤ n`. It inverts
 `E = (π, exp)` there, by O'Neill, Lemma 5.6, and the uniqueness of geodesic segments in `U`
-(O'Neill, Proposition 3.31). Beats O'Neill (smooth metrics, no boundary) by its connection, its
-regularity and the boundary of `M`. -/
+(O'Neill, Proposition 3.31). -/
 lemma IsConvexOpen.contMDiffOn_displacement {n : ℕ∞} [IsManifold I (n + 2) M]
     [ContMDiffCovariantDerivative cov n] (hn : 1 ≤ n) {U : Set M} (hU : cov.IsConvexOpen U) :
     ContMDiffOn (I.prod I) I.tangent n (cov.displacement U) (U ×ˢ U) := by
@@ -522,9 +521,7 @@ corners. In the chart at `p`, with a Euclidean structure `T` on the model space,
 `‖T (φ q - φ p)‖ < δ` is convex for small `δ`: along a geodesic, where the connection coefficients
 are bounded, the squared radius is convex (`convexOn_norm_sq_sub_of_spray`), so a short geodesic
 between two points of the ball stays in it, and the two-point exponential map
-(`CovariantDerivative.exists_partialDiffeomorph_proj_exp`) gives its initial vector. Beats O'Neill
-(smooth metrics, no boundary) by being affine, `C¹` and valid at interior points of manifolds with
-corners. -/
+(`CovariantDerivative.exists_partialDiffeomorph_proj_exp`) gives its initial vector. -/
 lemma exists_isConvexOpen_subset [ContMDiffCovariantDerivative cov 1] {p : M}
     (hp : I.IsInteriorPoint p) {W : Set M} (hW : W ∈ 𝓝 p) :
     ∃ U ⊆ W, p ∈ U ∧ cov.IsConvexOpen U := by

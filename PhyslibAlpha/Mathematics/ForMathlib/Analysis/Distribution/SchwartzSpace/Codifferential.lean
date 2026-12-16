@@ -37,12 +37,8 @@ with both integrals taken in the completion of `H`.
 
 **Implementation notes**
 
-Beats lgt's `SchwartzMap.formCodifferential e s` (a frame sum with free weights, with
-integration by parts left unstated there) by a frame-free operator whose adjointness is proved
-for every signature, every pairing of the values and every additive Haar measure. The sign is
-forced: `+∑ᵢ εᵢ ι_{bᵢ} ∂_{bᵢ}` fails the adjoint relation
-(`Counterexample.Codifferential.not_integral_metricPairing_extDeriv_eq_neg_codifferential` in
-`tests/Counterexamples`).
+Integration by parts gives adjointness for each signature, pairing of the values and additive
+Haar measure. This fixes the minus sign in the frame formula for the codifferential.
 
 ## ii. Key results
 

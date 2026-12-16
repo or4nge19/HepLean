@@ -66,9 +66,9 @@ not leave, which implies O'Neill's form; that the two agree on closed cone struc
   `IsCausallySimple.isReflective`, `IsStronglyCausalOn.isDistinguishing`,
   `IsDistinguishing.isCausal`, `IsStablyCausal.isCausal`, `IsCausal.isChronological`.
 
-Beats Minguzzi's Theorem 2.38 (closed cone structures on finite-dimensional manifolds, through
-compact neighbourhoods) by closing `J` from compact emeralds for every cone structure on a
-Hausdorff manifold with corners modelled on a real normed space, through sequences.
+On a Hausdorff manifold with corners modelled on a real normed space, compact causal emeralds
+imply closedness of `J`. The sequence argument uses first countability, including in infinite
+dimension.
 
 ## iii. Table of contents
 

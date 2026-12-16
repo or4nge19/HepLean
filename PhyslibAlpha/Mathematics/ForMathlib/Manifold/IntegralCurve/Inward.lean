@@ -36,9 +36,8 @@ solves the original equation.
 **Implementation notes**
 
 The positive tangent cone `posTangentConeAt` is the right cone: the symmetric `tangentConeAt` of
-`[0, ∞)` at `0` is all of `ℝ`. Beats Mathlib's `exists_isMIntegralCurveAt_of_contMDiffAt`, which
-needs an interior point, at the boundary and the corners of every polyhedral model. General
-model ranges wait for Whitney's extension theorem within closed convex sets.
+`[0, ∞)` at `0` is all of `ℝ`. The construction applies at boundary points and corners of
+polyhedral models.
 
 ## ii. Key results
 
@@ -172,8 +171,7 @@ variable [IsManifold I 1 M] [CompleteSpace E] {v : (x : M) → TangentSpace I x}
 
 /-- **Integral curves from strictly inward vectors**: on a manifold whose model range is a
 polyhedral cone, a vector field `C¹` at `x₀` and pointing strictly inward there has an integral
-curve through `x₀` on `[t₀, t₀ + ε)`, boundary and corners included. Beats Mathlib's
-`exists_isMIntegralCurveAt_of_contMDiffAt` (interior points) at the boundary. -/
+curve through `x₀` on `[t₀, t₀ + ε)`, boundary and corners included. -/
 lemma exists_isMIntegralCurveOn_Ico_of_isStrictlyInward {ι : Type*} {s : Finset ι}
     {ℓ : ι → E →L[ℝ] ℝ} (hI : range I = {y | ∀ j ∈ s, 0 ≤ ℓ j y})
     (hv : ContMDiffAt I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)

@@ -76,9 +76,8 @@ solutions `0` and `(t + √u)²` from `0` and `u > 0` do not depend continuously
   variational equation.
 * `ODE.contDiffWithinAt_apply_of_hasDerivWithinAt_of_time`: time-dependent equations.
 
-Beats Lang (*Differential and Riemannian Manifolds*, IV §1: open domain, local flow near a point)
-by taking a given family on any compact interval, within a convex set with corners; Mathlib has
-no dependence on parameters along a compact interval.
+Solutions are given on a common compact time interval. Convexity and unique differentiability
+concern the state domain. The parameter set is arbitrary.
 
 ## iii. Table of contents
 

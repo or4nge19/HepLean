@@ -48,10 +48,8 @@ chain rule and chart independence also assume finite rank: they compare `∇` on
 the same value at a point, and Mathlib's `CovariantDerivative` gives that comparison only through
 its scalar Leibniz rule and a frame.
 
-The operator beats O'Neill's induced covariant derivative (Proposition 3.18, smooth curves in a
-semi-Riemannian manifold) by acting within any parameter set, along any map, on any vector bundle
-with any connection: its laws hold within every set of unique differentiability, at the ends of
-closed intervals and at corners.
+The operator acts along any map on any vector bundle with connection. Its laws hold within sets
+of unique differentiability, including endpoints of closed intervals and corners.
 
 ## ii. Key results
 

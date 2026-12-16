@@ -33,11 +33,9 @@ The first is symmetric by Schwarz's theorem within `U`
 
 **Implementation notes**
 
-The statement beats O'Neill's (smooth two-parameter maps on open sets with the interval
-condition, Levi-Civita connections) by allowing any parameter space, any set of unique
-differentiability accumulated by its interior, maps of class `C²` within it, and any torsion-free
-connection, with no metric. Torsion-freeness is forced: the identity is the vanishing of the
-torsion on `x_a, x_b`.
+The statement allows a `C²` map within a set of unique differentiability accumulated by its
+interior, in any parameter space. The identity says exactly that the torsion vanishes on `x_a,
+x_b`. No metric enters.
 
 ## ii. Key results
 

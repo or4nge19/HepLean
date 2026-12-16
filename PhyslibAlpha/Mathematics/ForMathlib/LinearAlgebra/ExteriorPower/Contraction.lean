@@ -38,9 +38,8 @@ The interior product is the restriction of Mathlib's `CliffordAlgebra.contractLe
 contraction; the open Mathlib PR #43708 defines the Koszul differential `koszulComplex.d φ n` by the
 formula of `contractLeft_eq_alternatingMapLinearEquiv`, so the two agree. Every statement holds
 over any commutative ring and for any bilinear form, symmetric or not: adjointness needs no
-nondegeneracy, and the Hodge star relation no discriminant. Beats Mathlib (no interior product on
-exterior powers at this pin) and the coordinate interior products of the physics libraries by a
-basis-free contraction with its adjointness and its Hodge star relation over any commutative ring.
+nondegeneracy, and the Hodge star relation no discriminant. Both the adjointness formula and
+the Hodge star identity hold over a commutative ring.
 
 ## ii. Key results
 

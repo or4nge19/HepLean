@@ -53,10 +53,9 @@ pointwise norm and the polar decomposition for `χ = |·|`.
 * `Orientation.toSignDensity_injective`, `AlternatingMap.toDensity_apply`: an orientation is a
   sign-density of value `± 1` on bases; top forms are `id`-densities.
 
-Beats Bourbaki's densities (*Variétés* 10.1.5, real or over a locally compact field through
-`mod`) by allowing any multiplicative character of any commutative ring and values in any module;
-beats the real densities read on arbitrary frames by having no junk index type: every statement
-here holds for every `ι`, with no rank hypothesis.
+The transformation law uses a multiplicative character of a commutative ring and takes values
+in a module. The definition accepts any basis index type. Evaluation and pullback use finite
+index types.
 
 ## iii. Table of contents
 
@@ -623,8 +622,8 @@ lemma ratio_eq [Fintype ι] (σ ρ : Module.Density χ V R ι) {b : ι → V} (h
   rw [ratio, dite_eq_left hex, key _ hex.choose_spec]
 
 /-- **Every scalar density is a multiple of a nonzero one**: `σ = (σ / ρ) • ρ`. This is the ratio
-that defines a divergence (Lang, XIII §3); beats Lang by asking neither positivity of `ρ` nor an
-orientation. -/
+that defines a divergence (Lang, XIII §3).
+The ratio requires neither positivity of `ρ` nor an orientation. -/
 lemma ratio_smul_self [Fintype ι] (σ ρ : Module.Density χ V R ι) (hρ : ρ ≠ 0) :
     σ.ratio ρ • ρ = σ := by
   classical

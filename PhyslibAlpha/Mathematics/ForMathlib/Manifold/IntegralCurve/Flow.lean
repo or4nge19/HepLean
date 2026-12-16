@@ -183,8 +183,7 @@ def flowHom (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) : ℝ →+ Additive (Equ
 @[simp] lemma flowHom_apply (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) (t : ℝ) (x : M) :
     hc.flowHom hv (Multiplicative.ofAdd t) x = maximalIntegralCurve v x t := rfl
 
-/-- If the orbit of `x` revisits a point, it is periodic, corners allowed. Beats Mathlib's
-`IsMIntegralCurve.periodic_of_eq` (no boundary) by allowing the boundary. -/
+/-- If the orbit of `x` revisits a point, it is periodic, corners allowed. -/
 lemma periodic_maximalIntegralCurve_of_eq (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) {x : M}
     {a b : ℝ} (h : maximalIntegralCurve v x a = maximalIntegralCurve v x b) :
     Function.Periodic (maximalIntegralCurve v x) (a - b) := fun t ↦ by

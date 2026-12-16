@@ -49,9 +49,8 @@ of the finite orders.
 * `ContMDiffWithinAt.maximalIntegralCurve`, `ContMDiffOn.maximalIntegralCurve`: **`C^n`
   dependence of maximal integral curves on their initial point**, corners included.
 
-Beats `contMDiffOn_maximalIntegralCurve` and Lang (*Differential and Riemannian Manifolds*, IV §2,
-Theorem 2.6), which need a manifold without boundary, by allowing corners and fields not tangent
-to the boundary, and by asking existence only up to the time considered.
+The field need only have an integral curve up to the time considered. This permits fields
+transverse to the boundary.
 
 ## iii. Table of contents
 

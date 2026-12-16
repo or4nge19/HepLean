@@ -19,7 +19,7 @@ a vector on the left.
 This file extends it to every product: `d⌋(a b) = (d⌋a) b + â (d⌋b)`, with
 `â` the grade involution (`CliffordAlgebra.contractLeft_mul`). On the exterior algebra, where the
 grade involution is `(-1)^k` in degree `k`, it is the graded Leibniz rule of the interior product.
-Beats Mathlib (the vector case only) by the rule for every product and every quadratic form.
+The product rule applies to arbitrary products and quadratic forms.
 
 ## ii. Key results
 

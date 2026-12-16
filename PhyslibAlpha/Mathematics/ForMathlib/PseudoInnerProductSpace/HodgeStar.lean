@@ -54,10 +54,8 @@ on exterior powers (`exteriorPower.contractLeft_hodgeStar`).
 
 Mathlib's `exteriorPower.hodgeStar` works for any bijective bilinear form, so it applies to the
 metric of any signature; this file only supplies the metric volume and transports the star to
-continuous alternating maps, instead of building a second Hodge star. Beats Mathlib (whose Hodge
-star at this pin acts on multivectors and takes the volume as data) and the frame-based stars of
-the physics libraries by a frame-free, orientation-only star on vector-valued forms in every
-signature.
+continuous alternating maps, instead of building a second Hodge star. The orientation
+determines the Hodge star on vector-valued forms in every signature.
 
 ## ii. Key results
 

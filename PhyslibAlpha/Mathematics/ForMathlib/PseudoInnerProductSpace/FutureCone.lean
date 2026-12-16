@@ -51,9 +51,8 @@ intersection of closed half-spaces, by self-duality.
 * `PseudoInnerProductSpace.isContPerfPair_toBilinForm`: in finite dimension `⟪·, ·⟫` is a
   continuous perfect pairing.
 
-Beats lgt's coordinate cones `openForwardCone`, `closedForwardCone` (one Minkowski space
-`ℝ^{1+d}`, sets with no cone structure and no duality) and Physlib's Minkowski-only causal
-character by holding in every Lorentz vector space, as Mathlib cones with Mathlib's duality.
+The open and closed future cones are Mathlib cones, so the duality statements use the same
+pairing API as other convex cones.
 
 ## iii. Table of contents
 

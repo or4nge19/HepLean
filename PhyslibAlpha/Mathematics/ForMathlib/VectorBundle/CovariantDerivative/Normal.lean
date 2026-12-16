@@ -49,10 +49,9 @@ neighbourhood determines its normal domain (`CovariantDerivative.IsNormalDomain.
 **Implementation notes**
 
 The predicates are affine: any connection on `TM`, no metric, no torsion condition, no signature.
-Beats O'Neill (Levi-Civita connections of smooth metrics, no boundary) by holding on manifolds
-with corners for every `C¹` connection, with the regularity of `exp_p` on a normal domain derived
-rather than assumed. The statements read `exp_p` as `cov.expAt p`; the model space of `T_pM` is
-`E`, and maps out of it are written `fun w : E ↦ …` (`CovariantDerivative.expAt_eq_exp`).
+For a `C¹` connection on a manifold with corners the proof derives the regularity of `exp_p` on
+a normal domain. The notation `cov.expAt p` uses the model space `E` of `T_pM`, so maps out of
+it are written `fun w : E ↦ …` (`CovariantDerivative.expAt_eq_exp`).
 
 ## ii. Key results
 
@@ -584,8 +583,7 @@ lemma IsNormalDomain.velocityWithin_eq_and_eqOn (hU : cov.IsNormalDomain p U) {q
 /-- **O'Neill, Proposition 3.31**: in a normal neighbourhood of `p`, the radial geodesic
 `σ : t ↦ exp_p (t log q)` runs from `p` to `q` inside the neighbourhood, is a geodesic on `[0, 1]`
 with initial velocity `log q`, and is the only geodesic on `[0, 1]` from `p` to `q` that stays in
-the neighbourhood. Beats O'Neill (smooth metrics, no boundary) by holding for every `C¹`
-connection on a manifold with corners, geodesics on the closed parameter interval. -/
+the neighbourhood. -/
 lemma IsNormalDomain.isGeodesicOn_radial_and_unique (hU : cov.IsNormalDomain p U) {q : M}
     (hq : q ∈ cov.expAt p '' U) :
     cov.IsGeodesicOn (fun t ↦ cov.expAt p (t • cov.logAt p U q)) (Icc 0 1) ∧
@@ -621,8 +619,7 @@ variable (cov) in
 /-- **Normal domains exist at every interior point** (O'Neill, Proposition 3.30), inside any
 neighbourhood: a small ball of `T_pM` around `0`, for a `C¹` connection on a `C³` manifold with
 corners. The point must be interior: at a boundary point the outward vectors near `0` leave
-`M` at once (`CovariantDerivative.IsNormalDomain.isInteriorPoint`). Beats O'Neill (smooth metrics,
-no boundary) by its connection, its regularity and the boundary of `M`. -/
+`M` at once (`CovariantDerivative.IsNormalDomain.isInteriorPoint`). -/
 lemma exists_isNormalDomain [ContMDiffCovariantDerivative cov 1] (hp : I.IsInteriorPoint p)
     {W : Set M} (hW : W ∈ 𝓝 p) :
     ∃ U : Set (TangentSpace I p), cov.IsNormalDomain p U ∧ cov.expAt p '' U ⊆ W := by

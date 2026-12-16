@@ -146,9 +146,8 @@ lemma mvfderiv_coe_diffeomorphOfIsOrthogonal (f : V →L[ℝ] V)
 spaces in place of frames: for points `p`, `q` and `L : T_p ≃ T_q` preserving the metric, there
 is a unique linear isometry `A` of `V` with `A p = q` inducing `L`, that is
 `A (dι u) = dι (L u)`. It is `A w = (⟪p, w⟫ / c) q + dι_q (L (g_p w))`, with `g_p` the graph
-chart at `p`, the inverse of `dι_p` on `p^⊥`; it is determined on `ℝ p ⊕ p^⊥ = V`. Beats O'Neill
-(frames, one sign of the form at a time) by quantifying over linear isometries in every signature,
-and stating the uniqueness of `A`. -/
+chart at `p`, the inverse of `dι_p` on `p^⊥`; it is determined on `ℝ p ⊕ p^⊥ = V`. The
+extending linear isometry `A` is unique in every signature. -/
 lemma existsUnique_linearIsometry_pseudosphere (p q : pseudosphere V c)
     (L : TangentSpace (𝓡 n) p →ₗ[ℝ] TangentSpace (𝓡 n) q)
     (hL : ∀ u w, pseudoInner ℝ (L u) (L w) = pseudoInner ℝ u w) :

@@ -31,10 +31,8 @@ has a finite bump covering without `σ`-compactness.
 
 The map stands in for a complete Riemannian metric (Nomizu–Ozeki) where only a proper reference
 metric, locally bi-Lipschitz to the charts, is needed: arc-length reparametrizations and
-Arzelà–Ascoli arguments for curves. It beats Mathlib's `exists_embedding_euclidean_of_compact`
-(compact `C^∞` manifolds) on regularity and compactness: `C¹` manifolds, local bounds without
-compactness, properness on `σ`-compact manifolds; the price is an infinite-dimensional target and
-Lipschitz control in place of an immersion.
+Arzelà–Ascoli arguments for curves. It gives local Lipschitz bounds on a `C¹` manifold and a
+proper map in the `σ`-compact case. The target can be infinite-dimensional.
 
 * `SmoothBumpCovering.lpEmbedding`: the map `M → ℓ^∞(ι, E × ℝ)` defined by a bump covering and
   weights.

@@ -569,8 +569,7 @@ namespace PseudoRiemannian
 /-- **The isometry group does not depend on the regularity** (the bootstrap as a group statement):
 for a `C^k` metric on a manifold without boundary and `2 ≤ m ≤ k + 1`, every `C^m` isometry is a
 `C^(k + 1)` one, so forgetting regularity maps `I(M)` of class `k + 1` onto `I(M)` of class `m`.
-Beats O'Neill and the competitors (`C^∞` isometries of `C^∞` metrics only) by allowing `C²`
-isometries of `C^k` metrics in every signature. -/
+The regularity argument starts with a `C²` isometry of `C^k` metrics in any signature. -/
 lemma isometryGroup_eq {m : ℕ∞ω} (hm : 2 ≤ m) (hmk : m ≤ k + 1) :
     (isometryGroup I M (k + 1)).map (Diffeomorph.ofLEHom hmk) = isometryGroup I M m := by
   have hm0 : m ≠ 0 := (lt_of_lt_of_le (by norm_num) hm).ne'

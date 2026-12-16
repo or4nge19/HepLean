@@ -51,9 +51,7 @@ The causal complement needs no time orientation. Spacelike separation is strict,
 * `PseudoInnerProductSpace.causalComplement_causalComplement_doubleCone`: causal completeness
   `D(x, y)′′ = D(x, y)`.
 
-Beats lgt's `AreSpacelikeSeparated` on `ℝ^{1+d}` (a relation on one coordinate space, with no
-complement or Galois connection) by proving causal completeness in every Lorentz vector space of
-dimension at least two. The line witnesses the dimension bound (`Counterexample.DoubleCone`).
+Causal completeness holds in every Lorentz vector space of dimension at least two.
 
 ## iii. Table of contents
 

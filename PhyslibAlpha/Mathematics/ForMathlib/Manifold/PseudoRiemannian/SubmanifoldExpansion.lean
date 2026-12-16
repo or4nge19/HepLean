@@ -59,8 +59,8 @@ spacelike `N` has a negative definite metric, which is why the trace carries a s
   `IsIsometricImmersion.continuousOn_nullExpansion_symm`: continuity along continuous sections of
   `ι^* TM`, and jointly in a trivialization of `TM`.
 
-Beats PaperLib's null second form, which differentiates an ambient extension of the normal, by
-needing no extension, and is defined for every vector of `T_{ι p} M` and every signature of `N`.
+The contraction of the second fundamental form takes any ambient vector at the point. Only the
+comparison for a metric connection differentiates a normal section along the immersion.
 
 ## iii. Table of contents
 

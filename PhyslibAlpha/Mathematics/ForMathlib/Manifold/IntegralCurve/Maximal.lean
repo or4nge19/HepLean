@@ -44,13 +44,11 @@ boundary (`contMDiffOn_maximalIntegralCurve`).
 
 **Implementation notes**
 
-Uniqueness beats Mathlib's `isMIntegralCurveOn_Ioo_eqOn_of_contMDiff`, which asks the curves to
-stay in the interior of `M`, by allowing the boundary and corners. At a boundary point the local
-flow comes from the invariance of the convex model range under the chart field
-(`exists_continuousOn_forall_mem_hasDerivAt_of_mem_posTangentConeAt`). The positive tangent cone
-is forced: the symmetric cone `tangentConeAt ℝ` of `[0, ∞)` at `0` is all of `ℝ`. `C^n`
-dependence at the boundary needs a `C^n` extension of the chart field across the model range,
-which is not proved here.
+Uniqueness holds at the boundary and at corners. At a boundary point the local flow comes from
+invariance of the convex model range under the chart field
+(`exists_continuousOn_forall_mem_hasDerivAt_of_mem_posTangentConeAt`). The positive tangent
+cone matters here because the symmetric cone `tangentConeAt ℝ` of `[0, ∞)` at `0` is all of
+`ℝ`.
 
 ## ii. Key results
 
@@ -189,8 +187,7 @@ lemma isMIntegralCurveOn_eventuallyEq_of_contMDiffAt (hs : s.OrdConnected) (ht�
 
 /-- **Uniqueness of integral curves**, boundary and corners included: two integral curves of a
 field `C¹` along the first, on a preconnected set of times, agreeing at one time, agree on the whole
-set. Beats Mathlib's `isMIntegralCurveOn_Ioo_eqOn_of_contMDiff` (curves in the interior of `M`, open
-intervals) by allowing the boundary and any interval. -/
+set. -/
 lemma isMIntegralCurveOn_eqOn_of_contMDiffAt [T2Space M] (hs : IsPreconnected s) (ht₀ : t₀ ∈ s)
     (hv : ∀ t ∈ s, CMDiffAt 1 (T% v) (γ t)) (hγ : IsMIntegralCurveOn γ v s)
     (hγ' : IsMIntegralCurveOn γ' v s) (h : γ t₀ = γ' t₀) : EqOn γ γ' s := by
@@ -1025,8 +1022,8 @@ lemma eventually_continuousAt_maximalIntegralCurve (hv : CMDiff 1 (T% v))
   exact hsub hp
 
 /-- The flow domain of a `C¹` field tangent to the boundary of a Hausdorff Banach manifold with
-corners is open (Lang IV §2, Theorem 2.6). Beats Lang (no boundary) by allowing corners: tangency to
-the boundary replaces the absence of boundary. -/
+corners is open (Lang IV §2, Theorem 2.6). Tangency to the boundary allows the local flow to
+run in both time directions at corners. -/
 lemma isOpen_maximalIntegralCurveDomain (hv : CMDiff 1 (T% v)) (htan : IsTangentToBoundary v) :
     IsOpen {q : ℝ × M | q.1 ∈ maximalIntegralCurveDomain v q.2} :=
   isOpen_iff_mem_nhds.2 fun _ hp ↦
@@ -1091,8 +1088,7 @@ section Complete
 variable [IsManifold I 1 M] [T2Space M]
 
 /-- If every maximal integral curve is defined on `(-ε, ε)` for one `ε > 0`, the field is complete:
-the group law extends the domain of every orbit by `ε` at each of its times. Beats Mathlib's
-`exists_isMIntegralCurve_of_isMIntegralCurveOn` (no boundary) by allowing corners. -/
+the group law extends the domain of every orbit by `ε` at each of its times. -/
 lemma isMComplete_of_forall_Ioo_subset (hv : CMDiff 1 (T% v)) {ε : ℝ} (hε : 0 < ε)
     (h : ∀ x : M, Ioo (-ε) ε ⊆ maximalIntegralCurveDomain v x) : IsMComplete v := by
   refine (isMComplete_iff_forall_maximalIntegralCurveDomain_eq_univ hv).2 fun x ↦
@@ -1121,8 +1117,7 @@ lemma isMComplete_of_forall_Ioo_subset (hv : CMDiff 1 (T% v)) {ε : ℝ} (hε : 
 /-- A compactly supported `C¹` field tangent to the boundary of a Hausdorff Banach manifold with
 corners is complete (Lang IV §2, Corollary 2.4, with compact support in place of a compact
 manifold, corners allowed): the local flows of finitely many points cover the support with one
-time `ε`, and outside the support the field vanishes. Beats Mathlib PR #26395 (compact manifold
-without boundary) by compact support and corners. -/
+time `ε`, and outside the support the field vanishes. -/
 lemma isMComplete_of_hasCompactSupport [CompleteSpace E] (hv : CMDiff 1 (T% v))
     (htan : IsTangentToBoundary v) {K : Set M} (hK : IsCompact K) (hvK : ∀ x ∉ K, v x = 0) :
     IsMComplete v := by

@@ -38,8 +38,7 @@ metric trace (`metricContraction_toLinearMap₁₂`).
 The tree's `metricTrace` is scalar and continuous; Mathlib's `LinearMap.trace` is scalar. The
 contraction here takes values in an arbitrary module `W` and needs no topology on it, so forms with
 values in a Lie algebra, in `ℂ`, or in any normed space contract without a choice of coordinates.
-It beats the frame sums of lgt's codifferentials by having no frame argument: a frame enters only
-through `metricContraction_eq_sum`.
+The definition requires no choice of frame.
 
 ## ii. Key results
 

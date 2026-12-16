@@ -52,12 +52,9 @@ first integrals are `PseudoRiemannian.inner_velocity_eq_of_acceleration_eq_zero`
 `CovariantDerivative.IsGeodesicOn` is Mathlib's `IsMIntegralCurveOn` for the velocity within `s`
 and the spray, so it keeps that convention: at a parameter isolated in `s` every curve qualifies.
 It restricts to subsets of unique differentiability (`CovariantDerivative.IsGeodesicOn.mono`), in
-particular to subintervals. The object beats TauCeti's `IsGeodesicCurveOn` (Levi-Civita connection
-of a Riemannian metric, `C²` curves on sets of unique differentiability) and Mathlib PR #36036's
-`isGeodAt` (germs at a parameter) by being a geodesic of any connection on the tangent bundle,
-within any parameter set, corners included; O'Neill's Proposition 3.28 then holds with no
-hypothesis on `s`, any rank and a `C¹` manifold (O'Neill: smooth curves on open intervals,
-Levi-Civita connections).
+particular to subintervals. The object allows any connection on the tangent bundle and any
+parameter set. The proof of O'Neill's Proposition 3.28 uses a `C¹` manifold with corners, with
+no restriction on the rank.
 
 A `C¹` curve here is a `C¹` map defined on all of `ℝ`, as in `CovariantDerivative.acceleration`;
 `CovariantDerivative.exists_acceleration_eq_zero` composes a solution of the geodesic system with a
@@ -329,10 +326,8 @@ lemma IsGeodesicAt.congr_of_eventuallyEq (h : cov.IsGeodesicAt γ t₀) {γ' : �
 
 /-- **Geodesics are the curves of zero acceleration** (O'Neill, Proposition 3.28, within any
 parameter set): a curve is a geodesic within `s` exactly when its velocity within `s` is
-differentiable within `s` and its acceleration within `s` vanishes. Beats O'Neill (smooth curves on
-open intervals, Levi-Civita connections) by holding within every parameter set, closed ends and
-isolated parameters included, for every connection on the tangent bundle of a `C¹` manifold with
-corners, in any rank. -/
+differentiable within `s` and its acceleration within `s` vanishes. This includes closed
+endpoints and isolated parameters. -/
 lemma isGeodesicOn_iff_accelerationWithin_eq_zero :
     cov.IsGeodesicOn γ s ↔
       (∀ t ∈ s, MDifferentiableWithinAt 𝓘(ℝ) I.tangent (velocityWithin I γ s) s t) ∧
@@ -416,8 +411,7 @@ lemma IsGeodesicOn.velocityWithin_comp_mul_add (h : cov.IsGeodesicOn γ s) (a b 
       exact congrArg (TotalSpace.mk' E _) (by rw [hz, smul_zero]; rfl)
 
 /-- **Affine reparametrization** (O'Neill, Lemma 3.26): `t ↦ γ (a t + b)` is a geodesic on the
-preimage of `s`, for every `a` and `b`, `a = 0` included. Beats O'Neill (open intervals) by holding
-within every parameter set. -/
+preimage of `s`, for every `a` and `b`, `a = 0` included. -/
 lemma IsGeodesicOn.comp_mul_add (h : cov.IsGeodesicOn γ s) (a b : ℝ) :
     cov.IsGeodesicOn (fun t ↦ γ (a * t + b)) ((fun t ↦ a * t + b) ⁻¹' s) :=
   (IsMIntegralCurveOn.smul_comp_mul_add h a b).congr fun _ ht ↦
@@ -484,9 +478,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- **Local existence of geodesics** (O'Neill, Lemma 3.22): through every interior point of `M`,
 with every initial velocity, there is a geodesic near `t₀`, for a `C¹` connection on the tangent
 bundle of a `C³` manifold with corners. Its restrictions to `[t₀, t₀ + ε)` and `(t₀ - ε, t₀]` are
-geodesics on those intervals (`CovariantDerivative.IsGeodesicOn.mono`). Beats O'Neill (Levi-Civita
-connections of smooth metrics on manifolds without boundary) by its connection, its regularity and
-the boundary of `M`. -/
+geodesics on those intervals (`CovariantDerivative.IsGeodesicOn.mono`). -/
 lemma exists_isGeodesicAt {v : TangentBundle I M} (hv : I.IsInteriorPoint v.proj) (t₀ : ℝ) :
     ∃ γ : ℝ → M, velocity I γ t₀ = v ∧ cov.IsGeodesicAt γ t₀ := by
   obtain ⟨c, hc0, hc⟩ := exists_isMIntegralCurveAt_of_contMDiffAt t₀
@@ -544,8 +536,7 @@ lemma IsGeodesicOn.eqOn_velocityWithin (hα : cov.IsGeodesicOn α s) (hβ : cov.
 /-- **Uniqueness of geodesics** (O'Neill, Lemma 3.23): two geodesics on a preconnected parameter
 set with the same velocity at one parameter agree on the whole set, for a `C¹` connection on the
 tangent bundle of a Hausdorff `C³` manifold. The set may have closed ends and the geodesics may run
-along the boundary and the corners of `M`. Beats O'Neill (open intervals, smooth Levi-Civita
-connections, no boundary) by the parameter set, the connection, its regularity and the boundary. -/
+along the boundary and the corners of `M`. -/
 lemma IsGeodesicOn.eqOn (hα : cov.IsGeodesicOn α s) (hβ : cov.IsGeodesicOn β s)
     (hs : IsPreconnected s) (ha : a ∈ s) (hab : velocityWithin I α s a = velocityWithin I β s a) :
     EqOn α β s := fun _ ht ↦ congrArg TotalSpace.proj (hα.eqOn_velocityWithin hβ hs ha hab ht)

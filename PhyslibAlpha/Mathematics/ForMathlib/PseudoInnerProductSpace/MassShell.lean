@@ -70,9 +70,7 @@ Lorentz invariance at every mass. `MassShellUnique` uses the transitivity above 
 * `PseudoInnerProductSpace.exists_mem_properOrthochronousGroup_apply_eq_of_ne`: transitivity on
   `H_m` whenever `m ≠ 0` or `finrank E ≠ 2`, the exact range.
 
-Beats lgt's `ProperOrthochronousPoincare d` (Physlib's matrix group `SO⁺(1, d)` acting on
-`ℝ^{1+d}`, with no transitivity theorem) by holding in every Lorentz vector space, with a
-coordinate-free group and an explicit transitive action.
+The action is defined intrinsically on a Lorentz vector space.
 
 ## iii. Table of contents
 

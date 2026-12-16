@@ -181,9 +181,8 @@ connection of a `C¹` metric of any signature on a `C³` manifold with corners, 
 In the chart at `p`, `exp_p` is a `C¹` map `G` with `dG(0) = id` whose rays solve the geodesic
 equations; `dG` is differentiable at `0` (`ODE.differentiableAt_fderiv_spray_flow`, the variational
 equation along the constant geodesic), so `d²G(0) = -Γ`; and
-`∂_u g(a, b) = g(Γ(u, a), b) + g(a, Γ(u, b))`. Beats O'Neill (smooth metrics, no boundary) by a
-`C¹` connection on a `C³` manifold and interior points of a manifold with corners (finite
-dimension, Hausdorff). -/
+`∂_u g(a, b) = g(Γ(u, a), b) + g(a, Γ(u, b))`. For a finite-dimensional Hausdorff `C³` manifold
+with corners the construction applies at interior points with a `C¹` connection. -/
 lemma hasFDerivAt_normalMetric_zero [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 3 M]
     [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
     [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection) (p : M)
