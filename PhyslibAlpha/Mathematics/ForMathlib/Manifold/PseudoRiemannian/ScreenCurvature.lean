@@ -206,7 +206,6 @@ lemma tidalMap_apply (x : M) (k w : TangentSpace I x) :
   rfl
 
 /-- The tidal map kills its generator. -/
-@[simp]
 lemma tidalMap_self (x : M) (k : TangentSpace I x) : cov.tidalMap x k k = 0 := by
   rw [tidalMap_apply, curvatureTensor_self, zero_apply]
 

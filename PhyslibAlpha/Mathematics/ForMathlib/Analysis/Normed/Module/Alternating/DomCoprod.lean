@@ -469,7 +469,7 @@ variable {a b c : ℕ}
 
 /-- Forgetting continuity in a reindexed exterior product gives the algebraic
 exterior product followed by the linear map induced by the pairing. -/
-@[simp] lemma toAlternatingMap_domCoprodCLM_domDomCongr {n : ℕ} (hn : a + b = n)
+lemma toAlternatingMap_domCoprodCLM_domDomCongr {n : ℕ} (hn : a + b = n)
     (B : F →L[𝕜] G →L[𝕜] W) (f : E [⋀^Fin a]→L[𝕜] F) (g : E [⋀^Fin b]→L[𝕜] G) :
     (((domCoprodCLM E (Fin a) (Fin b) B f g).domDomCongr finSumFinEquiv).domDomCongr
         (finCongr hn)).toAlternatingMap =

@@ -94,7 +94,7 @@ lemma coindex_fin_one_sum : coindex (Fin 1 ⊕ q → ℝ) = 1 := by
   rw [coindex_ofIndefiniteDiagonal, Fintype.card_fin]
 
 /-- Pairing with `e₀` reads the time coordinate. -/
-@[simp]
+@[simp↓]
 lemma pseudoInner_single_right (y : Fin 1 ⊕ q → ℝ) :
     pseudoInner ℝ y (Pi.single (Sum.inl 0) 1) = y (Sum.inl 0) := by
   rw [pseudoInner_fin_one_sum]

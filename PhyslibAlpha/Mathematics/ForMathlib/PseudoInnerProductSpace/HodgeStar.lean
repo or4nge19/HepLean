@@ -377,7 +377,7 @@ abbrev hodgeStarMultivector (o : Orientation ℝ E (Fin (finrank ℝ E)))
   exteriorPower.hodgeStar metricForm bijective_metricForm (volumeEquiv o) hkl
 
 /-- Reversing the orientation negates the Hodge star on multivectors. -/
-@[simp]
+@[simp↓]
 lemma hodgeStarMultivector_neg_orientation (o : Orientation ℝ E (Fin (finrank ℝ E)))
     (hkl : l + k = finrank ℝ E) (x : ⋀[ℝ]^l E) :
     hodgeStarMultivector E (-o) hkl x = -hodgeStarMultivector E o hkl x := by

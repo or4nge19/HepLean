@@ -969,7 +969,7 @@ lemma normDensity_ofBasis [Fintype ι] [DecidableEq ι] (e : Basis ι ℝ V) (w 
 
 /-- The module of the density of a top-degree alternating map against an orientation is `‖φ b‖`
 on every frame (Bourbaki, *Variétés* 10.1.6): it does not depend on the orientation. -/
-@[simp]
+@[simp↓]
 lemma normDensity_ofOrientation_apply [Fintype ι] [h : Nonempty (Basis ι ℝ V)]
     (o : Orientation ℝ V ι) (φ : V [⋀^ι]→ₗ[ℝ] W) (b : ι → V) :
     (ofOrientation o φ).normDensity b = ‖φ b‖ := by

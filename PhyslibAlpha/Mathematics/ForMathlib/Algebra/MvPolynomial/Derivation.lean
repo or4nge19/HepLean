@@ -143,7 +143,6 @@ lemma derivation_apply_eq_mvMapCoeffs_add_mkDerivation [Module K N]
 
 /-- The coefficient-wise extension of a derivation `d` of `K` to `MvPolynomial σ K` moves the
 constants by `d`. -/
-@[simp]
 lemma mvMapCoeffs_compDer_C (d : Derivation R K K) (a : K) :
     ((Algebra.linearMap K (MvPolynomial σ K)).compDer d).mvMapCoeffs (C a : MvPolynomial σ K) =
       C (d a) :=
