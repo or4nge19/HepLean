@@ -692,7 +692,9 @@ lemma solution_eq_zero_of_not_mem_causalFuture {μ : ℝ} (hμ : 0 ≤ μ) {t : 
   refine sineEvolution_slice_eq_zero F f hμ hs ?_
   intro y hy
   by_contra hle
-  exact h ⟨(s, y), hy, by simpa [norm_sub_rev] using not_lt.1 hle⟩
+  apply h
+  refine ⟨(s, y), hy, TimeSpace.precedes_iff.mpr ?_⟩
+  simpa [dist_eq_norm, norm_sub_rev] using not_lt.1 hle
 
 /-- The topological support of the retarded field lies in the source's causal future. -/
 lemma tsupport_solution_subset {μ : ℝ} (hμ : 0 ≤ μ) :
@@ -702,28 +704,32 @@ lemma tsupport_solution_subset {μ : ℝ} (hμ : 0 ≤ μ) :
   by_contra h
   exact hp (solution_eq_zero_of_not_mem_causalFuture F f hμ h)
 
-/-- **Causal support of the advanced solution.** -/
-lemma advancedSolution_eq_zero_of_not_mem_causalPast {μ : ℝ} (hμ : 0 ≤ μ) {t : ℝ} {x₀ : E}
-    (h : (t, x₀) ∉ causalPast (tsupport f)) : advancedSolution F f μ t x₀ = 0 := by
-  refine solution_eq_zero_of_not_mem_causalFuture F (reflect F f) hμ ?_
-  rintro ⟨q, hq, hle⟩
-  rw [tsupport_reflect] at hq
-  refine h ⟨timeReflect q, hq, ?_⟩
-  simp only [timeReflect_apply] at hle ⊢
-  linarith
+/-- Time reflection exchanges causal past with causal future. -/
+lemma _root_.TimeSpace.timeReflect_preimage_causalFuture {X : Type*} [PseudoMetricSpace X]
+    (K : Set (ℝ × X)) :
+    timeReflect ⁻¹' causalFuture (timeReflect ⁻¹' K) = causalPast K := by
+  have he : timeReflect ⁻¹' K = timeReflect '' K :=
+    (timeReflect.image_eq_preimage_symm K).symm
+  rw [he]
+  apply (lightCone 1 ℝ X).reverse.preimage_causalFuture_image (lightCone 1 ℝ X)
+  intro x y
+  show (lightCone 1 ℝ X).Precedes y x ↔ _
+  rw [TimeSpace.precedes_iff, TimeSpace.precedes_iff, timeReflect_apply, timeReflect_apply]
+  simp only [neg_sub_neg, dist_comm]
 
 /-- The topological support of the advanced field lies in the source's causal past. -/
 lemma tsupport_advancedSolution_subset {μ : ℝ} (hμ : 0 ≤ μ) :
     tsupport (fun p : ℝ × E => advancedSolution F f μ p.1 p.2) ⊆ causalPast (tsupport f) := by
-  have he : (fun p : ℝ × E => advancedSolution F f μ p.1 p.2) =
-      (fun p : ℝ × E => solution F (reflect F f) μ p.1 p.2) ∘ timeReflect := rfl
-  rw [he, tsupport, Function.support_comp_eq_preimage, ← Homeomorph.preimage_closure]
-  intro p hp
-  obtain ⟨q, hq, hle⟩ := tsupport_solution_subset F (reflect F f) hμ hp
-  rw [tsupport_reflect] at hq
-  refine ⟨timeReflect q, hq, ?_⟩
-  simp only [timeReflect_apply] at hle ⊢
-  linarith
+  have hs := Set.preimage_mono (f := timeReflect) (tsupport_solution_subset F (reflect F f) hμ)
+  rw [tsupport_reflect, timeReflect_preimage_causalFuture, ← tsupport_comp_eq_preimage] at hs
+  exact hs
+
+/-- **Causal support of the advanced solution.** -/
+lemma advancedSolution_eq_zero_of_not_mem_causalPast {μ : ℝ} (hμ : 0 ≤ μ) {t : ℝ} {x₀ : E}
+    (h : (t, x₀) ∉ causalPast (tsupport f)) : advancedSolution F f μ t x₀ = 0 := by
+  exact image_eq_zero_of_notMem_tsupport
+    (f := fun p : ℝ × E ↦ advancedSolution F f μ p.1 p.2)
+    (x := (t, x₀)) (fun hp ↦ h (tsupport_advancedSolution_subset F f hμ hp))
 end
 
 end KleinGordon

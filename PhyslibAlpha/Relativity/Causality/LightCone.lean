@@ -8,53 +8,45 @@ module
 public import Physlib.Relativity.Causality.CausallyFollows
 public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import PhyslibAlpha.Mathematics.Order.CausalRelation
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Topology.MetricSpace.Thickening
 
 /-!
 
 # Light cones in time and space
 
-Causal future and past of sets in time and space and in Minkowski spacetime.
-
 ## i. Overview
 
-Causal future and past of sets in time and space and in Minkowski spacetime. Causal futures of
-compact sets are closed and causal diamonds are compact.
+The light cone on a product compares spatial distance with the time available for travel.
+Its time coordinate is affine, so the order needs neither a clock origin nor a preferred
+unit of speed. On Minkowski spacetime this is precisely Physlib's Lorentzian order.
 
 ## ii. Key results
 
-- `causalFuture` : The causal future of a set of spacetime points, in units where the speed of light
-  is `1`.
-- `causalPast` : The causal past of a set of spacetime points.
-- `precedes_iff_time_space` : In any speed-of-light units the existing geometric causal relation has
-  the familiar elapsed-time and spatial-distance characterization.
-- `causallyFollows_iff_norm` : The existing Lorentzian causal order is equivalently the spatial norm
-  bounded by elapsed Lorentz time.
+- `TimeSpace.hasCompactCausalDiamonds_iff` characterizes compact diamonds by spatial properness.
+- `Minkowski.precedes_iff_toTimeAndSpace` identifies both orders at every speed of light.
+- `Minkowski.hasCompactCausalDiamonds` supplies compactness for causal Green operators.
 
 ## iii. Table of contents
 
-- A. Minkowski causal geometry for Green operators
-- B. Causal support of the retarded solution
+- A. Propagation on a product
+- B. Minkowski causal geometry
 
 ## iv. References
 
 None.
 
-## A. Minkowski causal geometry for Green operators
+## A. Propagation on a product
 
-Lemmas: `causallyFollows_iff_displacement`, `causallyFollows_iff_norm`, `norm_space_eq_spatialPart`,
-`precedes_iff_time_space`, `isClosed_causalFuture_zero`, `causalFuture_eq_add`,
-`isClosed_causalFuture`, `causalPast_eq_add_neg`, `isClosed_causalPast`,
-`component_bound_of_causalDiamond` and more.
+`TimeSpace.lightCone` uses the triangle inequality for transitivity. Truncating at an
+observation time bounds propagation from a compact set. Reversing the time coordinate
+gives the past bound. The unit-speed sets `TimeSpace.causalFuture` and `TimeSpace.causalPast`
+are used in the Fourier representation.
 
-## B. Causal support of the retarded solution
+## B. Minkowski causal geometry
 
-- `causalFuture` : The causal future of a set of spacetime points, in units where the speed of light
-  is `1`.
-- `causalPast` : The causal past of a set of spacetime points.
-
-Lemmas: `isClosed_causalFuture`.
+`Minkowski.causalRelation` uses `causallyFollows` directly. The physical splitting transports
+the product bounds to `SpaceTime`. Translation of the origin cone gives separate set formulas
+for Minkowski futures and pasts.
 
 -/
 
@@ -64,6 +56,131 @@ noncomputable section
 
 open scoped Pointwise
 open CausalRelation Lorentz.Vector Topology TopologicalSpace
+
+namespace TimeSpace
+
+section
+variable (c : SpeedOfLight) (T E : Type*) [AddTorsor ℝ T] [PseudoMetricSpace E]
+
+/-- Propagation at speed at most `c`. Only elapsed time and spatial distance enter the order. -/
+def lightCone : CausalRelation (T × E) where
+  Precedes x y := dist y.2 x.2 ≤ (c : ℝ) * (y.1 -ᵥ x.1 : ℝ)
+  refl x := by simp
+  trans {x y z} hxy hyz := by
+    refine (dist_triangle z.2 y.2 x.2).trans ((add_le_add hyz hxy).trans ?_)
+    rw [← mul_add, vsub_add_vsub_cancel]
+end
+
+section
+variable {T E : Type*} [TopologicalSpace T] [AddTorsor ℝ T] [IsTopologicalAddTorsor T]
+    [PseudoMetricSpace E] (c : SpeedOfLight) {K : Set (T × E)}
+
+/-- The causal graph is closed even when closed balls are noncompact. -/
+lemma isClosed_lightCone :
+    IsClosed {w : (T × E) × (T × E) | (lightCone c T E).Precedes w.1 w.2} := by
+  apply isClosed_le <;> fun_prop
+
+/-- In coordinates relative to the observation time, a truncated cone lies in a fixed
+closed thickening of its source. -/
+private lemma isCompact_future_inter_zero [ProperSpace E] {S : Set (ℝ × E)} (hS : IsCompact S) :
+    IsCompact ((lightCone c ℝ E).causalFuture S ∩ {y | y.1 ≤ 0}) := by
+  obtain ⟨a, ha⟩ := (hS.image continuous_fst).bddBelow
+  have hc := (lightCone c ℝ E).isClosed_causalFuture_of_isClosed (isClosed_lightCone c) hS
+  refine (hS.cthickening (r := max (-a) ((c : ℝ) * -a))).of_isClosed_subset
+    (hc.inter (isClosed_le continuous_fst continuous_const)) ?_
+  rintro y ⟨⟨x, hx, hxy⟩, hy⟩
+  have hs : dist y.2 x.2 ≤ (c : ℝ) * (y.1 - x.1) := hxy
+  have ht := nonneg_of_mul_nonneg_right (dist_nonneg.trans hs) c.val_pos
+  have hb : y.1 - x.1 ≤ -a := by
+    simpa only [zero_sub] using sub_le_sub (show y.1 ≤ 0 from hy) (ha ⟨x, hx, rfl⟩)
+  apply Metric.mem_cthickening_of_dist_le y x _ S hx
+  rw [Prod.dist_eq, Real.dist_eq, abs_of_nonneg ht]
+  exact max_le_max hb (hs.trans (mul_le_mul_of_nonneg_left hb c.val_pos.le))
+
+/-- The future of a compact source is compact up to each observation time. -/
+lemma isCompact_future_inter [ProperSpace E] (hK : IsCompact K) (b : T) :
+    IsCompact ((lightCone c T E).causalFuture K ∩ {y | 0 ≤ (b -ᵥ y.1 : ℝ)}) := by
+  let e := (Homeomorph.vaddConst b).symm.prodCongr (Homeomorph.refl E)
+  have he (x y : T × E) :
+      (lightCone c T E).Precedes x y ↔ (lightCone c ℝ E).Precedes (e x) (e y) := by
+    simp [lightCone, e, vsub_sub_vsub_cancel_right]
+  have h := e.isCompact_preimage.mpr (isCompact_future_inter_zero c (hK.image e.continuous))
+  rw [Set.preimage_inter, (lightCone c T E).preimage_causalFuture_image _ e he] at h
+  have ht : {y : T × E | 0 ≤ (b -ᵥ y.1 : ℝ)} = e ⁻¹' {y | y.1 ≤ 0} := by
+    ext y
+    rw [Set.mem_ofPred_eq, ← neg_vsub_eq_vsub_rev, neg_nonneg]
+    rfl
+  rwa [ht]
+
+/-- Reversing the time coordinate gives compactness of the past from any initial time. -/
+lemma isCompact_past_inter [ProperSpace E] (hK : IsCompact K) (b : T) :
+    IsCompact ((lightCone c T E).causalPast K ∩ {y | 0 ≤ (y.1 -ᵥ b : ℝ)}) := by
+  let e := (Homeomorph.constVSub b).prodCongr (Homeomorph.refl E)
+  have he (x y : T × E) :
+      (lightCone c T E).reverse.Precedes x y ↔ (lightCone c ℝ E).Precedes (e x) (e y) := by
+    simp [CausalRelation.reverse, lightCone, e, vsub_sub_vsub_cancel_left, dist_comm]
+  have h := e.isCompact_preimage.mpr (isCompact_future_inter_zero c (hK.image e.continuous))
+  rw [Set.preimage_inter, (lightCone c T E).reverse.preimage_causalFuture_image _ e he] at h
+  have ht : {y : T × E | 0 ≤ (y.1 -ᵥ b : ℝ)} = e ⁻¹' {y | y.1 ≤ 0} := by
+    ext y
+    rw [Set.mem_ofPred_eq, ← neg_vsub_eq_vsub_rev, neg_nonneg]
+    rfl
+  rw [ht]
+  exact h
+
+/-- Compact diamonds are equivalent to properness of the spatial metric. Every spatial
+closed ball occurs on the middle slice of a diamond with two point endpoints. -/
+lemma hasCompactCausalDiamonds_iff :
+    (lightCone c T E).HasCompactCausalDiamonds ↔ ProperSpace E := by
+  obtain ⟨b⟩ := (inferInstance : Nonempty T)
+  constructor
+  · intro h
+    refine ⟨fun x r ↦ ?_⟩
+    let a := r / (c : ℝ)
+    have ha : (c : ℝ) * a = r := mul_div_cancel₀ _ c.val_pos.ne'
+    have hc := h {((-a) +ᵥ b, x)} {(a +ᵥ b, x)} isCompact_singleton isCompact_singleton
+    refine (hc.image continuous_snd).of_isClosed_subset Metric.isClosed_closedBall ?_
+    intro y hy
+    refine ⟨(b, y), ⟨⟨_, rfl, ?_⟩, ⟨_, rfl, ?_⟩⟩, rfl⟩
+    · simpa [lightCone, vsub_vadd_eq_vsub_sub, ha] using (Metric.mem_closedBall.mp hy)
+    · simpa [lightCone, ha, dist_comm] using (Metric.mem_closedBall.mp hy)
+  · intro h K L hK hL
+    obtain ⟨r, hr⟩ := (hL.image (show Continuous (fun x : T × E ↦ (x.1 -ᵥ b : ℝ)) by
+      fun_prop)).bddAbove
+    have hc := (lightCone c T E).reverse.isClosed_causalFuture_of_isClosed
+      ((isClosed_lightCone c).preimage continuous_swap) hL
+    refine (isCompact_future_inter c hK (r +ᵥ b)).of_isClosed_subset
+      (((lightCone c T E).isClosed_causalFuture_of_isClosed (isClosed_lightCone c) hK).inter hc) ?_
+    rintro y ⟨hy, z, hz, hyz⟩
+    have hs : dist z.2 y.2 ≤ (c : ℝ) * (z.1 -ᵥ y.1 : ℝ) := hyz
+    have ht := nonneg_of_mul_nonneg_right (dist_nonneg.trans hs) c.val_pos
+    refine ⟨hy, ?_⟩
+    rw [Set.mem_ofPred_eq, ← vsub_add_vsub_cancel (r +ᵥ b) z.1 y.1]
+    refine add_nonneg ?_ ht
+    rw [vadd_vsub_assoc, ← neg_vsub_eq_vsub_rev, ← sub_eq_add_neg]
+    exact sub_nonneg.mpr (hr ⟨z, hz, rfl⟩)
+end
+
+section
+variable {E : Type*} [PseudoMetricSpace E]
+
+/-- The unit-speed causal future in real time. -/
+abbrev causalFuture (K : Set (ℝ × E)) := (lightCone 1 ℝ E).causalFuture K
+
+/-- The unit-speed causal past in real time. -/
+abbrev causalPast (K : Set (ℝ × E)) := (lightCone 1 ℝ E).causalPast K
+
+lemma precedes_iff {p q : ℝ × E} :
+    (lightCone 1 ℝ E).Precedes p q ↔ dist q.2 p.2 ≤ q.1 - p.1 := by
+  simp [lightCone]
+
+/-- The causal future of a compact source region is closed. -/
+lemma isClosed_causalFuture {K : Set (ℝ × E)} (hK : IsCompact K) :
+    IsClosed (causalFuture K) :=
+  (lightCone 1 ℝ E).isClosed_causalFuture_of_isClosed (isClosed_lightCone 1) hK
+end
+
+end TimeSpace
 
 namespace Minkowski
 
@@ -112,25 +229,27 @@ lemma norm_space_eq_spatialPart (p : SpaceTime d) : ‖p.space‖ = ‖p.spatial
   simp only [SpaceTime.space, ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk,
     Real.norm_eq_abs, sq_abs]
 
-/-- In any speed-of-light units the existing geometric causal relation has the familiar
-elapsed-time and spatial-distance characterization. This is an application representation. -/
+/-- The physical splitting preserves and reflects causal precedence in every system of units. -/
+lemma precedes_iff_toTimeAndSpace (c : SpeedOfLight) (p q : SpaceTime d) :
+    (causalRelation d).Precedes p q ↔
+      (TimeSpace.lightCone c Time (Space d)).Precedes
+        (SpaceTime.toTimeAndSpace c p) (SpaceTime.toTimeAndSpace c q) := by
+  have ht : (c : ℝ) * ((q.time c).val - (p.time c).val) = (q - p).timeComponent := by
+    rw [SpaceTime.time_val_toCoord_symm, SpaceTime.time_val_toCoord_symm,
+      timeComponent, Lorentz.Vector.apply_sub]
+    field_simp
+  suffices causallyFollows p q ↔ dist q.space p.space ≤
+      (c : ℝ) * ((q.time c).val - (p.time c).val) from this
+  rw [causallyFollows_iff_norm, dist_eq_norm, ← map_sub, norm_space_eq_spatialPart, ht]
+
+/-- The spatial bound already forces the order of the physical times. -/
 lemma precedes_iff_time_space (c : SpeedOfLight) (p q : SpaceTime d) :
     (causalRelation d).Precedes p q ↔
       (p.time c).val ≤ (q.time c).val ∧
         ‖q.space - p.space‖ ≤ (c : ℝ) * ((q.time c).val - (p.time c).val) := by
-  have ht : (c : ℝ) * ((q.time c).val - (p.time c).val) = (q - p).timeComponent := by
-    change (c : ℝ) * (q (Sum.inl 0) / c - p (Sum.inl 0) / c) =
-      q (Sum.inl 0) - p (Sum.inl 0)
-    field_simp
-  have htle : (p.time c).val ≤ (q.time c).val ↔ 0 ≤ (q - p).timeComponent := by
-    change p (Sum.inl 0) / c ≤ q (Sum.inl 0) / c ↔
-      0 ≤ q (Sum.inl 0) - p (Sum.inl 0)
-    rw [div_le_div_iff_of_pos_right c.val_pos, sub_nonneg]
-  have hs : ‖q.space - p.space‖ = ‖(q - p).spatialPart‖ := by
-    rw [← map_sub, norm_space_eq_spatialPart]
-  change causallyFollows p q ↔ _
-  rw [causallyFollows_iff_norm, hs, ht, htle]
-  exact ⟨fun h => ⟨(norm_nonneg _).trans h, h⟩, fun h => h.2⟩
+  rw [precedes_iff_toTimeAndSpace c, ← dist_eq_norm]
+  exact ⟨fun h ↦ ⟨sub_nonneg.mp
+    (nonneg_of_mul_nonneg_right (dist_nonneg.trans h) c.val_pos), h⟩, And.right⟩
 
 /-- The future causal cone at the origin is closed. -/
 lemma isClosed_causalFuture_zero : IsClosed ((causalRelation d).causalFuture {0}) := by
@@ -227,26 +346,37 @@ lemma component_bound_of_causalDiamond {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
         _ ≤ |x (Sum.inr i) - k (Sum.inr i)| + |k (Sum.inr i)| := abs_add_le _ _
         _ ≤ 2 * A + B := by linarith [(abs_le.mp hk0).1, (abs_le.mp hl0).2]
 
-/-- Minkowski causal diamonds between compact endpoint sets are compact in every spatial
-dimension. -/
-lemma hasCompactCausalDiamonds (d : ℕ) : (causalRelation d).HasCompactCausalDiamonds := by
-  intro K L hK hL
-  obtain ⟨A, hA, hKA⟩ := hK.isBounded.exists_pos_norm_le
-  obtain ⟨B, hB, hLB⟩ := hL.isBounded.exists_pos_norm_le
-  let R := 2 * A + B
-  have hc : IsCompact ((equivPi d).symm ''
-      Metric.closedBall (0 : Fin 1 ⊕ Fin d → ℝ) R) :=
-    (isCompact_closedBall _ _).image (equivPi d).symm.continuous
-  apply hc.of_isClosed_subset ((isClosed_causalFuture hK).inter (isClosed_causalPast hL))
-  intro x hx
-  obtain ⟨k, hk, hkx⟩ := hx.1
-  obtain ⟨l, hl, hxl⟩ := hx.2
-  refine ⟨equivPi d x, ?_, (equivPi d).symm_apply_apply x⟩
-  rw [Metric.mem_closedBall, dist_zero_right]
-  apply (pi_norm_le_iff_of_nonneg (by dsimp [R]; positivity)).mpr
-  intro i
-  change |x i| ≤ R
-  exact component_bound_of_causalDiamond hA.le hB.le (hKA k hk) (hLB l hl) hkx hxl i
+/-- A physical observation time cuts the future of a compact source down to a compact set. -/
+lemma isCompact_future_inter_time (c : SpeedOfLight) {K : Set (SpaceTime d)}
+    (hK : IsCompact K) (b : Time) :
+    IsCompact ((causalRelation d).causalFuture K ∩ {y | (y.time c).val ≤ b.val}) := by
+  let e := (SpaceTime.toTimeAndSpace (d := d) c).toHomeomorph
+  rw [← (causalRelation d).preimage_causalFuture_image _ e (precedes_iff_toTimeAndSpace c)]
+  have he : {y : SpaceTime d | (y.time c).val ≤ b.val} =
+      e ⁻¹' {y | 0 ≤ (b -ᵥ y.1 : ℝ)} := by
+    ext y
+    exact sub_nonneg.symm
+  rw [he, ← Set.preimage_inter]
+  exact e.isCompact_preimage.mpr (TimeSpace.isCompact_future_inter c (hK.image e.continuous) b)
+
+/-- A physical initial time cuts the past of a compact target down to a compact set. -/
+lemma isCompact_past_inter_time (c : SpeedOfLight) {K : Set (SpaceTime d)}
+    (hK : IsCompact K) (b : Time) :
+    IsCompact ((causalRelation d).causalPast K ∩ {y | b.val ≤ (y.time c).val}) := by
+  let e := (SpaceTime.toTimeAndSpace (d := d) c).toHomeomorph
+  rw [← (causalRelation d).preimage_causalPast_image _ e (precedes_iff_toTimeAndSpace c)]
+  have he : {y : SpaceTime d | b.val ≤ (y.time c).val} =
+      e ⁻¹' {y | 0 ≤ (y.1 -ᵥ b : ℝ)} := by
+    ext y
+    exact sub_nonneg.symm
+  rw [he, ← Set.preimage_inter]
+  exact e.isCompact_preimage.mpr (TimeSpace.isCompact_past_inter c (hK.image e.continuous) b)
+
+/-- Physical space is proper, hence Minkowski diamonds are compact in every dimension. -/
+lemma hasCompactCausalDiamonds (d : ℕ) : (causalRelation d).HasCompactCausalDiamonds :=
+  CausalRelation.HasCompactCausalDiamonds.of_isProperMap (causalRelation d)
+    ((TimeSpace.hasCompactCausalDiamonds_iff (T := Time) (E := Space d) 1).mpr inferInstance)
+    (SpaceTime.toTimeAndSpace 1).toHomeomorph.isProperMap (precedes_iff_toTimeAndSpace 1)
 
 /-- Each event has a compact future observation bound whose causal past is a neighborhood. -/
 lemma local_causalPast_bound (p : SpaceTime d) :
@@ -262,38 +392,3 @@ lemma local_causalFuture_bound (p : SpaceTime d) :
 end
 
 end Minkowski
-
-namespace TimeSpace
-
-section
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    [MeasurableSpace E] [BorelSpace E]
-
-/-- The causal future of a set of spacetime points, in units where the speed of light is `1`. -/
-def causalFuture (K : Set (ℝ × E)) : Set (ℝ × E) :=
-  {p | ∃ q ∈ K, ‖p.2 - q.2‖ ≤ p.1 - q.1}
-
-omit [InnerProductSpace ℝ E] [MeasurableSpace E] [FiniteDimensional ℝ E] [BorelSpace E] in
-/-- The causal future of a compact source region is closed. -/
-lemma isClosed_causalFuture {K : Set (ℝ × E)} (hK : IsCompact K) :
-    IsClosed (causalFuture K) := by
-  let : CompactSpace K := isCompact_iff_compactSpace.mp hK
-  have hc : IsClosed {w : (ℝ × E) × K | ‖w.1.2 - w.2.val.2‖ ≤ w.1.1 - w.2.val.1} := by
-    apply isClosed_le <;> fun_prop
-  have he : causalFuture K = Prod.fst ''
-      {w : (ℝ × E) × K | ‖w.1.2 - w.2.val.2‖ ≤ w.1.1 - w.2.val.1} := by
-    ext p
-    constructor
-    · rintro ⟨q, hq, hqp⟩
-      exact ⟨(p, ⟨q, hq⟩), hqp, rfl⟩
-    · rintro ⟨⟨p', q⟩, hqp, rfl⟩
-      exact ⟨q.val, q.property, hqp⟩
-  rw [he]
-  exact isClosedMap_fst_of_compactSpace _ hc
-
-/-- The causal past of a set of spacetime points. -/
-def causalPast (K : Set (ℝ × E)) : Set (ℝ × E) :=
-  {p | ∃ q ∈ K, ‖p.2 - q.2‖ ≤ q.1 - p.1}
-end
-
-end TimeSpace

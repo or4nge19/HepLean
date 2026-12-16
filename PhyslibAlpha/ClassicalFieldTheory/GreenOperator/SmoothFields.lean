@@ -119,75 +119,15 @@ variable {d : ℕ}
 /-- The part of the causal past of a compact set with nonnegative time is compact. -/
 lemma isCompact_causalPast_inter {K : Set (SpaceTime d)} (hK : IsCompact K) :
     IsCompact ((causalRelation d).causalPast K ∩ {x | 0 ≤ x.timeComponent}) := by
-  obtain ⟨A, hA, hKA⟩ := hK.isBounded.exists_pos_norm_le
-  have hc : IsCompact ((equivPi d).symm ''
-      Metric.closedBall (0 : Fin 1 ⊕ Fin d → ℝ) (2 * A)) :=
-    (isCompact_closedBall _ _).image (equivPi d).symm.continuous
-  apply hc.of_isClosed_subset ((isClosed_causalPast hK).inter
-    (isClosed_le continuous_const (temporalCLM d).continuous))
-  rintro x ⟨⟨l, hl, hxl⟩, hx0⟩
-  refine ⟨equivPi d x, ?_, (equivPi d).symm_apply_apply x⟩
-  rw [Metric.mem_closedBall, dist_zero_right]
-  apply (pi_norm_le_iff_of_nonneg (by positivity)).mpr
-  intro i
-  change |x i| ≤ 2 * A
-  have hright := (causallyFollows_iff_norm x l).mp hxl
-  change ‖(l - x).spatialPart‖ ≤ l (Sum.inl 0) - x (Sum.inl 0) at hright
-  have hx0' : 0 ≤ x (Sum.inl 0) := hx0
-  have hl0 := (abs_component_le_norm l (Sum.inl 0)).trans (hKA l hl)
-  have hthi : x (Sum.inl 0) ≤ l (Sum.inl 0) := by
-    linarith [norm_nonneg (l - x).spatialPart]
-  cases i with
-  | inl i =>
-      have hi : i = 0 := Subsingleton.elim _ _
-      subst i
-      rw [abs_le]
-      constructor <;> linarith [(abs_le.mp hl0).1, (abs_le.mp hl0).2]
-  | inr i =>
-      have hd : |l (Sum.inr i) - x (Sum.inr i)| ≤ ‖(l - x).spatialPart‖ := by
-        simpa only [Real.norm_eq_abs, Lorentz.Vector.apply_sub] using PiLp.norm_apply_le (l -
-          x).spatialPart i
-      have hli := (abs_component_le_norm l (Sum.inr i)).trans (hKA l hl)
-      calc |x (Sum.inr i)| = |l (Sum.inr i) - (l (Sum.inr i) - x (Sum.inr i))| := by ring_nf
-        _ ≤ |l (Sum.inr i)| + |l (Sum.inr i) - x (Sum.inr i)| := abs_sub _ _
-        _ ≤ 2 * A := by linarith [(abs_le.mp hl0).2]
+  simpa only [SpaceTime.time_val_toCoord_symm, SpeedOfLight.val_one, div_one, timeComponent]
+    using isCompact_past_inter_time 1 hK ⟨0⟩
 
 /-- The part of the causal future of a compact set with time at most one is compact. -/
 lemma isCompact_causalFuture_inter {K : Set (SpaceTime d)} (hK : IsCompact K) :
     IsCompact ((causalRelation d).causalFuture K ∩ {x | x.timeComponent ≤ 1}) := by
-  obtain ⟨A, hA, hKA⟩ := hK.isBounded.exists_pos_norm_le
-  have hc : IsCompact ((equivPi d).symm ''
-      Metric.closedBall (0 : Fin 1 ⊕ Fin d → ℝ) (2 * A + 1)) :=
-    (isCompact_closedBall _ _).image (equivPi d).symm.continuous
-  apply hc.of_isClosed_subset ((isClosed_causalFuture hK).inter
-    (isClosed_le (temporalCLM d).continuous continuous_const))
-  rintro x ⟨⟨k, hk, hkx⟩, hx1⟩
-  refine ⟨equivPi d x, ?_, (equivPi d).symm_apply_apply x⟩
-  rw [Metric.mem_closedBall, dist_zero_right]
-  apply (pi_norm_le_iff_of_nonneg (by positivity)).mpr
-  intro i
-  change |x i| ≤ 2 * A + 1
-  have hleft := (causallyFollows_iff_norm k x).mp hkx
-  change ‖(x - k).spatialPart‖ ≤ x (Sum.inl 0) - k (Sum.inl 0) at hleft
-  have hx1' : x (Sum.inl 0) ≤ 1 := hx1
-  have hk0 := (abs_component_le_norm k (Sum.inl 0)).trans (hKA k hk)
-  have htlo : k (Sum.inl 0) ≤ x (Sum.inl 0) := by
-    linarith [norm_nonneg (x - k).spatialPart]
-  cases i with
-  | inl i =>
-      have hi : i = 0 := Subsingleton.elim _ _
-      subst i
-      rw [abs_le]
-      constructor <;> linarith [(abs_le.mp hk0).1, (abs_le.mp hk0).2]
-  | inr i =>
-      have hd : |x (Sum.inr i) - k (Sum.inr i)| ≤ ‖(x - k).spatialPart‖ := by
-        simpa only [Real.norm_eq_abs, Lorentz.Vector.apply_sub] using PiLp.norm_apply_le (x -
-          k).spatialPart i
-      have hki := (abs_component_le_norm k (Sum.inr i)).trans (hKA k hk)
-      calc |x (Sum.inr i)| = |(x (Sum.inr i) - k (Sum.inr i)) + k (Sum.inr i)| := by
-            rw [sub_add_cancel]
-        _ ≤ |x (Sum.inr i) - k (Sum.inr i)| + |k (Sum.inr i)| := abs_add_le _ _
-        _ ≤ 2 * A + 1 := by linarith [(abs_le.mp hk0).1]
+  simpa only [SpaceTime.time_val_toCoord_symm, SpeedOfLight.val_one, div_one, timeComponent]
+    using isCompact_future_inter_time 1 hK ⟨1⟩
+
 end
 
 section

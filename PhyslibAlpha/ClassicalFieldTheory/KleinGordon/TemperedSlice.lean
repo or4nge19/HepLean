@@ -66,22 +66,10 @@ variable {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDi
 /-- The spatial slice of the retarded solution has compact support. -/
 lemma hasCompactSupport_solution_slice {μ : ℝ} (hμ : 0 ≤ μ) (t : ℝ) :
     HasCompactSupport fun x : E => solution F f μ t x := by
-  obtain ⟨R, hR0, hR⟩ := exists_radius F f
-  refine HasCompactSupport.intro (K := Metric.closedBall (0 : E) (2 * R + |t|))
-    (isCompact_closedBall _ _) fun x hx => ?_
+  have hc := TimeSpace.isCompact_future_inter 1 f.hasCompactSupport.isCompact t
+  refine HasCompactSupport.intro (hc.image continuous_snd) fun x hx ↦ ?_
   apply solution_eq_zero_of_not_mem_causalFuture F f hμ
-  rintro ⟨q, hq, hle⟩
-  have h1 := hR q hq
-  have h2 : ‖q.2‖ ≤ R := (norm_snd_le q).trans h1
-  have h3 : |q.1| ≤ R := by simpa using (norm_fst_le q).trans h1
-  have hx' : 2 * R + |t| < ‖x‖ := by simpa using hx
-  have h4 : ‖x‖ ≤ ‖x - q.2‖ + ‖q.2‖ := by
-    calc ‖x‖ = ‖(x - q.2) + q.2‖ := by rw [sub_add_cancel]
-      _ ≤ _ := norm_add_le _ _
-  simp only at hle
-  have h5 := le_abs_self t
-  have h6 := neg_abs_le q.1
-  linarith
+  exact fun hp ↦ hx ⟨(t, x), ⟨hp, by simp⟩, rfl⟩
 
 /-- The spatial slice of the retarded solution as a Schwartz function. -/
 def solutionSlice {μ : ℝ} (hμ : 0 ≤ μ) (t : ℝ) : 𝓢(E, F) :=

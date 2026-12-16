@@ -173,7 +173,7 @@ lemma tsupport_advancedResponse_subset {μ : ℝ} (hμ : 0 ≤ μ)
 lemma retardedResponse_sourceOperator {μ : ℝ} (hμ : 0 ≤ μ)
     (f : 𝓓((⊤ : Opens (SpaceTime d)), F)) (p : SpaceTime d) :
     retardedResponse F μ (sourceOperator F μ f) p = f p := by
-  simp only [retardedResponse, sourceOperator, LinearEquiv.apply_symm_apply]
+  simp only [retardedResponse, sourceOperator, ContinuousLinearEquiv.apply_symm_apply]
   rw [solution_testOperator F (sourceEquiv F f) hμ]
   change f ((coordinates d).symm ((coordinates d) p)) = f p
   simp
@@ -182,7 +182,7 @@ lemma retardedResponse_sourceOperator {μ : ℝ} (hμ : 0 ≤ μ)
 lemma advancedResponse_sourceOperator {μ : ℝ} (hμ : 0 ≤ μ)
     (f : 𝓓((⊤ : Opens (SpaceTime d)), F)) (p : SpaceTime d) :
     advancedResponse F μ (sourceOperator F μ f) p = f p := by
-  simp only [advancedResponse, sourceOperator, LinearEquiv.apply_symm_apply]
+  simp only [advancedResponse, sourceOperator, ContinuousLinearEquiv.apply_symm_apply]
   rw [advancedSolution_testOperator F (sourceEquiv F f) hμ]
   change f ((coordinates d).symm ((coordinates d) p)) = f p
   simp
@@ -238,20 +238,12 @@ def advancedMap (m : ℝ) : TestField d F →ₗ[ℝ] smoothFields d F where
   map_add' f g := by
     apply Subtype.ext
     funext p
-    simp only [advancedResponse, advancedSolution, map_add]
-    have he : reflect F (sourceEquiv F (testFieldEquiv F f) + sourceEquiv F (testFieldEquiv F g)) =
-        reflect F (sourceEquiv F (testFieldEquiv F f)) + reflect F (sourceEquiv F (testFieldEquiv F
-          g)) := by
-      ext q; rfl
-    rw [he]
+    simp only [advancedResponse, advancedSolution, reflect, map_add]
     exact solution_add F _ (sq_nonneg m) _ _ _
   map_smul' c f := by
     apply Subtype.ext
     funext p
-    simp only [advancedResponse, advancedSolution, map_smul]
-    have he : reflect F (c • sourceEquiv F (testFieldEquiv F f)) =
-        c • reflect F (sourceEquiv F (testFieldEquiv F f)) := by ext q; rfl
-    rw [he]
+    simp only [advancedResponse, advancedSolution, reflect, map_smul]
     exact solution_smul F _ (sq_nonneg m) c _ _
 
 lemma retardedMap_solves (m : ℝ) (f : TestField d F) :
@@ -416,13 +408,13 @@ variable {d : ℕ} (F : Type) [NormedAddCommGroup F] [NormedSpace ℂ F] [Comple
 def retardedEvaluation {μ : ℝ} (hμ : 0 ≤ μ) (p : SpaceTime d) :
     𝓓((⊤ : Opens (SpaceTime d)), F) →L[ℝ] F :=
   (solutionEvaluation F hμ (coordinates d p)).comp
-    (precompLinearEquivCLM (coordinates d).symm)
+    (sourceEquiv F).toContinuousLinearMap
 
 /-- Continuous evaluation of the complex Banach-valued advanced Fourier response. -/
 def advancedEvaluation {μ : ℝ} (hμ : 0 ≤ μ) (p : SpaceTime d) :
     𝓓((⊤ : Opens (SpaceTime d)), F) →L[ℝ] F :=
   (advancedSolutionEvaluation F hμ (coordinates d p)).comp
-    (precompLinearEquivCLM (coordinates d).symm)
+    (sourceEquiv F).toContinuousLinearMap
 
 lemma retardedEvaluation_apply {μ : ℝ} (hμ : 0 ≤ μ) (p : SpaceTime d)
     (f : 𝓓((⊤ : Opens (SpaceTime d)), F)) :

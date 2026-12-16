@@ -13,19 +13,19 @@ public import PhyslibAlpha.Relativity.Causality.LightCone
 
 # Coordinates of spacetime
 
-Spacetime is identified with time and space.
-
 ## i. Overview
 
-Spacetime is identified with time and space. The causal relation and the second derivatives are
-transported along the identification.
+The physical splitting `SpaceTime.toTimeAndSpace` at unit speed gives the real time and
+spatial variables of the Fourier solution. Its action on compact sources is continuous
+in both directions and carries causal support exactly. Second derivatives transform by
+applying the same splitting to both arguments of the second differential.
 
 ## ii. Key results
 
 - `coordinates` : Time and space coordinates in units with speed of light equal to one.
-- `sourceEquiv` : Compact smooth sources transported to time-space coordinates.
+- `sourceEquiv` : Continuous transport of compact smooth sources to time-space coordinates.
 - `sourceOperator` : The transported compact Klein–Gordon operator on Minkowski test sources.
-- `operator_of_coordinates` : The neighbour's Klein–Gordon operator has the Fourier coordinate
+- `operator_of_coordinates` : The spacetime Klein–Gordon operator has the Fourier coordinate
   differential expression.
 
 ## iii. Table of contents
@@ -40,14 +40,14 @@ None.
 ## A. The spatial Fourier Green construction on Minkowski spacetime
 
 - `coordinates` : Time and space coordinates in units with speed of light equal to one.
-- `sourceEquiv` : Compact smooth sources transported to time-space coordinates.
+- `sourceEquiv` : Continuous transport of compact smooth sources to time-space coordinates.
 - `sourceOperator` : The transported compact Klein–Gordon operator on Minkowski test sources.
 
 Lemmas: `tsupport_sourceEquiv`.
 
 ## B. Coordinate form of the Minkowski Klein–Gordon operator
 
-Lemmas: `coordinates_time`, `coordinates_space`, `precedes_iff_coordinates`,
+Lemmas: `coordinates_time`, `coordinates_space`, `precedes_coordinates`, `precedes_iff_coordinates`,
 `causalFuture_coordinates`, `causalPast_coordinates`, `coordinates_basis_time`,
 `coordinates_basis_space`, `second_spacetime_deriv`, `second_spacetime_deriv_coordinates`,
 `second_time_slice` and more.
@@ -63,45 +63,27 @@ open CausalRelation Minkowski TimeSpace WaveEquation TopologicalSpace Topology
 
 namespace KleinGordon.Spacetime
 
-section
-variable {d : ℕ} (F : Type) [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
-
 /-- Time and space coordinates in units with speed of light equal to one. -/
 def coordinates (d : ℕ) : SpaceTime d ≃L[ℝ] ℝ × Space d :=
   (SpaceTime.toTimeAndSpace 1).trans
     (Time.toRealCLE.prodCongr (ContinuousLinearEquiv.refl ℝ (Space d)))
 
-/-- Compact smooth sources transported to time-space coordinates. -/
-def sourceEquiv : 𝓓((⊤ : Opens (SpaceTime d)), F) ≃ₗ[ℝ]
-    𝓓((⊤ : Opens (ℝ × Space d)), F) where
-  toFun f := {
-    toFun := f ∘ (coordinates d).symm
-    contDiff' := f.contDiff.comp (coordinates d).symm.contDiff
-    hasCompactSupport' := f.hasCompactSupport.comp_homeomorph (coordinates d).symm.toHomeomorph
-    tsupport_subset' := fun _ _ => trivial }
-  invFun f := {
-    toFun := f ∘ coordinates d
-    contDiff' := f.contDiff.comp (coordinates d).contDiff
-    hasCompactSupport' := f.hasCompactSupport.comp_homeomorph (coordinates d).toHomeomorph
-    tsupport_subset' := fun _ _ => trivial }
-  left_inv f := by
-    ext p
-    change f ((coordinates d).symm ((coordinates d) p)) = f p
-    simp
-  right_inv f := by
-    ext p
-    change f ((coordinates d) ((coordinates d).symm p)) = f p
-    simp
-  map_add' f g := by ext p; rfl
-  map_smul' c f := by ext p; rfl
+section
+variable {d : ℕ} (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-omit [CompleteSpace F] in
+/-- Compact smooth sources in time-space coordinates, with continuous inverse. -/
+def sourceEquiv : 𝓓((⊤ : Opens (SpaceTime d)), F) ≃L[ℝ] 𝓓((⊤ : Opens (ℝ × Space d)), F) :=
+  TestFunction.precompLinearEquivCLE (coordinates d).symm
+
 /-- Coordinate transport carries the source support to its coordinate image. -/
 lemma tsupport_sourceEquiv (f : 𝓓((⊤ : Opens (SpaceTime d)), F)) :
-    tsupport (sourceEquiv F f) = coordinates d '' tsupport f := by
-  change tsupport (f ∘ (coordinates d).symm.toHomeomorph) = _
-  rw [tsupport_comp_eq_preimage f (coordinates d).symm.toHomeomorph]
-  exact ((coordinates d).toHomeomorph.image_eq_preimage_symm _).symm
+    tsupport (sourceEquiv F f) = coordinates d '' tsupport f :=
+  (TestFunction.tsupport_precompLinearEquivCLM (coordinates d).symm f).trans
+    ((coordinates d).toHomeomorph.image_eq_preimage_symm _).symm
+end
+
+section
+variable {d : ℕ} (F : Type) [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
 
 /-- The transported compact Klein–Gordon operator on Minkowski test sources. -/
 def sourceOperator (μ : ℝ) (f : 𝓓((⊤ : Opens (SpaceTime d)), F)) :
@@ -116,32 +98,25 @@ lemma coordinates_time (p : SpaceTime d) : (coordinates d p).1 = (p.time 1).val 
 
 lemma coordinates_space (p : SpaceTime d) : (coordinates d p).2 = p.space := rfl
 
+/-- The Fourier coordinates preserve the physical causal order at unit speed. -/
+lemma precedes_coordinates (p q : SpaceTime d) :
+    (causalRelation d).Precedes p q ↔
+      (lightCone 1 ℝ (Space d)).Precedes (coordinates d p) (coordinates d q) :=
+  precedes_iff_toTimeAndSpace 1 p q
+
 /-- Minkowski causal precedence is exactly the coordinate light-cone inequality. -/
 lemma precedes_iff_coordinates (p q : SpaceTime d) :
     (causalRelation d).Precedes p q ↔
       ‖(coordinates d q).2 - (coordinates d p).2‖ ≤ (coordinates d q).1 - (coordinates d p).1 := by
-  rw [precedes_iff_time_space 1]
-  simp only [SpeedOfLight.val_one, one_mul, coordinates_time, coordinates_space]
-  exact ⟨And.right, fun h => ⟨by linarith [norm_nonneg (q.space - p.space)], h⟩⟩
+  rw [precedes_coordinates, TimeSpace.precedes_iff, dist_eq_norm]
 
 lemma causalFuture_coordinates (K : Set (SpaceTime d)) :
-    (coordinates d) ⁻¹' causalFuture (coordinates d '' K) = (causalRelation d).causalFuture K := by
-  ext p
-  constructor
-  · rintro ⟨q, ⟨r, hr, rfl⟩, hqp⟩
-    exact ⟨r, hr, (precedes_iff_coordinates r p).mpr hqp⟩
-  · rintro ⟨q, hq, hqp⟩
-    exact ⟨coordinates d q, ⟨q, hq, rfl⟩, (precedes_iff_coordinates q p).mp hqp⟩
+    (coordinates d) ⁻¹' causalFuture (coordinates d '' K) = (causalRelation d).causalFuture K :=
+  (causalRelation d).preimage_causalFuture_image _ _ precedes_coordinates K
 
 lemma causalPast_coordinates (K : Set (SpaceTime d)) :
-    (coordinates d) ⁻¹' causalPast (coordinates d '' K) = (causalRelation d).causalPast K := by
-  ext p
-  constructor
-  · rintro ⟨q, ⟨r, hr, rfl⟩, hqp⟩
-    exact ⟨r, hr, (precedes_iff_coordinates p r).mpr (by simpa [norm_sub_rev] using hqp)⟩
-  · rintro ⟨q, hq, hpq⟩
-    refine ⟨coordinates d q, ⟨q, hq, rfl⟩, ?_⟩
-    simpa [norm_sub_rev] using (precedes_iff_coordinates p q).mp hpq
+    (coordinates d) ⁻¹' causalPast (coordinates d '' K) = (causalRelation d).causalPast K :=
+  (causalRelation d).preimage_causalPast_image _ _ precedes_coordinates K
 
 lemma coordinates_basis_time :
     coordinates d (Lorentz.Vector.basis (Sum.inl 0)) = (1, (0 : Space d)) := by
@@ -233,7 +208,7 @@ lemma waveTrace_coordinates (g : ℝ × Space d → F) (hg : ContDiff ℝ ∞ g)
   simp only [Prod.mk.eta, sub_eq_add_neg]
 
 omit [CompleteSpace F] in
-/-- The neighbour's Klein–Gordon operator has the Fourier coordinate differential expression. -/
+/-- The spacetime Klein–Gordon operator has the Fourier coordinate differential expression. -/
 lemma operator_of_coordinates (m : ℝ) (g : ℝ × Space d → F) (hg : ContDiff ℝ ∞ g)
     (p : SpaceTime d) :
     (operator m

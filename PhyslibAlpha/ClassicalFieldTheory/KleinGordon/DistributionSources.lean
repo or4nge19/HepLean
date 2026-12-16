@@ -217,20 +217,20 @@ lemma retardedPointSource_apply (m : ℝ) (p : SpaceTime d)
 def realRetardedCutoff (m : ℝ) (χ : 𝓓((⊤ : Opens (SpaceTime d)), ℝ)) :
     𝓓((⊤ : Opens (SpaceTime d)), ℝ) →L[ℝ] 𝓓((⊤ : Opens (SpaceTime d)), ℝ) :=
   (TestFunction.postcompCLM Complex.reCLM).comp
-    ((precompLinearEquivCLM (coordinates d)).comp
+    ((sourceEquiv ℂ (d := d)).symm.toContinuousLinearMap.comp
       ((cutoffSolution ℂ (sq_nonneg m)
-          (precompLinearEquivCLM (coordinates d).symm χ)).comp
-        ((precompLinearEquivCLM (coordinates d).symm).comp
+          (sourceEquiv ℝ χ)).comp
+        ((sourceEquiv ℂ).toContinuousLinearMap.comp
           (TestFunction.postcompCLM Complex.ofRealCLM))))
 
 /-- The continuous cut off real advanced response on native smooth tests. -/
 def realAdvancedCutoff (m : ℝ) (χ : 𝓓((⊤ : Opens (SpaceTime d)), ℝ)) :
     𝓓((⊤ : Opens (SpaceTime d)), ℝ) →L[ℝ] 𝓓((⊤ : Opens (SpaceTime d)), ℝ) :=
   (TestFunction.postcompCLM Complex.reCLM).comp
-    ((precompLinearEquivCLM (coordinates d)).comp
+    ((sourceEquiv ℂ (d := d)).symm.toContinuousLinearMap.comp
       ((cutoffAdvancedSolution ℂ (sq_nonneg m)
-          (precompLinearEquivCLM (coordinates d).symm χ)).comp
-        ((precompLinearEquivCLM (coordinates d).symm).comp
+          (sourceEquiv ℝ χ)).comp
+        ((sourceEquiv ℂ).toContinuousLinearMap.comp
           (TestFunction.postcompCLM Complex.ofRealCLM))))
 
 lemma realRetardedCutoff_apply (m : ℝ) (χ : 𝓓((⊤ : Opens (SpaceTime d)), ℝ))
@@ -251,8 +251,8 @@ lemma realAdvancedCutoff_apply (m : ℝ) (χ : 𝓓((⊤ : Opens (SpaceTime d)),
       (χ ((coordinates d).symm (coordinates d p)) • advancedResponse ℂ (m ^ 2)
         (TestFunction.postcompCLM Complex.ofRealCLM (testFieldEquiv ℝ f)) p).re := by
     change (cutoffAdvancedSolution ℂ (sq_nonneg m)
-      (precompLinearEquivCLM (coordinates d).symm χ)
-      (precompLinearEquivCLM (coordinates d).symm
+      (sourceEquiv ℝ χ)
+      (sourceEquiv ℂ
         (TestFunction.postcompCLM Complex.ofRealCLM (testFieldEquiv ℝ f))) (coordinates d p)).re = _
     rw [cutoffAdvancedSolution_apply]
     rfl
