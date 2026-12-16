@@ -46,7 +46,9 @@ None.
 - `precompLinearEquivCLM` : Pullback by an invertible continuous linear coordinate change is
   continuous on smooth tests.
 
-Lemmas: `precompLinearEquivCLM_apply`.
+- `precompLinearEquivCLE` bundles pullback with its continuous inverse.
+
+Lemmas: `precompLinearEquivCLM_apply`, `tsupport_precompLinearEquivCLM`.
 
 ## B. Weighted test functions in the uniform norm
 
@@ -123,6 +125,19 @@ def precompLinearEquivCLM (e : A ≃L[ℝ] B) :
 @[simp]
 lemma precompLinearEquivCLM_apply (e : A ≃L[ℝ] B) (f : 𝓓((⊤ : Opens B), F)) (x : A) :
     precompLinearEquivCLM e f x = f (e x) := rfl
+
+/-- Coordinate pullback is a continuous linear equivalence of the test spaces.
+The inverse is pullback along the inverse coordinate map. -/
+def precompLinearEquivCLE (e : A ≃L[ℝ] B) :
+    𝓓((⊤ : Opens B), F) ≃L[ℝ] 𝓓((⊤ : Opens A), F) :=
+  ContinuousLinearEquiv.equivOfInverse (precompLinearEquivCLM e) (precompLinearEquivCLM e.symm)
+    (fun f ↦ by ext x; simp) (fun f ↦ by ext x; simp)
+
+/-- The topological support pulls back exactly, including at the boundary of the support. -/
+lemma tsupport_precompLinearEquivCLM (e : A ≃L[ℝ] B) (f : 𝓓((⊤ : Opens B), F)) :
+    tsupport (precompLinearEquivCLM e f) = e ⁻¹' tsupport f :=
+  tsupport_comp_eq_preimage f e.toHomeomorph
+
 end
 
 section

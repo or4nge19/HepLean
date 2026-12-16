@@ -33,11 +33,9 @@ space derivatives and the time reflection commute with slicing.
 ## iii. Table of contents
 
 - A. Time slices of test functions
-- B. Causal support of the retarded solution
-- C. The time dependence of the Fourier transformed slices
-- D. Continuous seminorm bounds for Fourier sources
-- E. Continuous compactly cut off advanced response
-- F. The two-sided Klein–Gordon inverse on compact test fields
+- B. Time reflection and linearity of slices
+- C. Time differentiation
+- D. Spatial differentiation and reflection
 
 ## iv. References
 
@@ -51,32 +49,25 @@ Lemmas: `isClosedEmbedding_prodMk`, `hasCompactSupport_slice`, `contDiff_slice`,
 `norm_iteratedFDeriv_slice_le`, `exists_bound_iteratedFDeriv`, `exists_radius`,
 `exists_seminorm_slice_le`, `exists_fourier_bound`, `exists_fourier_decay_pow` and more.
 
-## B. Causal support of the retarded solution
+## B. Time reflection and linearity of slices
 
 - `timeReflect` : Reflection in time.
 - `reflect` : The time-reflected test function.
 
-Lemmas: `timeReflect_apply`, `reflect_apply`, `tsupport_reflect`, `slice_add`, `slice_smul`.
+`timeReflectionCLE` realizes the same reflection on real normed spaces. Pullback by this
+map gives `reflectSourceCLM`, so continuity and the support identity hold for real
+normed targets without completeness.
 
-## C. The time dependence of the Fourier transformed slices
+Lemmas: `timeReflect_apply`, `timeReflectionCLE_apply`, `reflectSourceCLM_eq`, `reflect_apply`,
+`reflect_reflect`, `tsupport_reflect`, `slice_add`, `slice_smul`.
+
+## C. Time differentiation
 
 - `dt` : The time derivative of a spacetime test function.
 
 Lemmas: `dt_apply`, `hasDerivAt_time`.
 
-## D. Continuous seminorm bounds for Fourier sources
-
-- `reflectSourceCLM` : Time reflection acts continuously on the native compact source space.
-
-Lemmas: `reflectSourceCLM_eq`.
-
-## E. Continuous compactly cut off advanced response
-
-- `timeReflectionCLE` : Time reflection on time-space coordinates.
-
-Lemmas: `timeReflectionCLE_apply`.
-
-## F. The two-sided Klein–Gordon inverse on compact test fields
+## D. Spatial differentiation and reflection
 
 - `dx` : Spatial differentiation of a spacetime test field in the direction `m`.
 - `spatialLaplacian` : The spatial Laplacian on compact spacetime test fields.
@@ -92,7 +83,6 @@ noncomputable section
 
 open scoped SchwartzMap FourierTransform Distributions ContDiff Laplacian NNReal
 open TestFunction TopologicalSpace Topology MeasureTheory LineDeriv
-universe u
 
 namespace TimeSlice
 
@@ -290,37 +280,53 @@ lemma isCompact_timeSupport : IsCompact (Prod.fst '' tsupport f) :=
 end
 
 section
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    [MeasurableSpace E] [BorelSpace E] (F : Type*) [NormedAddCommGroup F] [NormedSpace ℂ F]
-    [CompleteSpace F] (f : 𝓓((⊤ : Opens (ℝ × E)), F))
+variable {E : Type*} [TopologicalSpace E]
 
-/-- Reflection in time. -/
+/-- Reflection of the time coordinate of a product with any topological space. -/
 def timeReflect : ℝ × E ≃ₜ ℝ × E :=
   Homeomorph.prodCongr (Homeomorph.neg ℝ) (Homeomorph.refl E)
 
-omit [InnerProductSpace ℝ E] [MeasurableSpace E] [FiniteDimensional ℝ E] [BorelSpace E] in
 @[simp] lemma timeReflect_apply (p : ℝ × E) : timeReflect p = (-p.1, p.2) := rfl
+end
+
+section
+
+/-- Linear time reflection in the product coordinates used for Fourier analysis. -/
+def timeReflectionCLE (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :
+    (ℝ × E) ≃L[ℝ] (ℝ × E) :=
+  (ContinuousLinearEquiv.neg ℝ).prodCongr (ContinuousLinearEquiv.refl ℝ E)
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (f : 𝓓((⊤ : Opens (ℝ × E)), F))
+
+@[simp] lemma timeReflectionCLE_apply (p : ℝ × E) : timeReflectionCLE E p = (-p.1, p.2) := rfl
+
+/-- Time reflection acts continuously on compact sources by pullback. -/
+def reflectSourceCLM :
+    𝓓((⊤ : Opens (ℝ × E)), F) →L[ℝ] 𝓓((⊤ : Opens (ℝ × E)), F) :=
+  precompLinearEquivCLM (timeReflectionCLE E)
 
 /-- The time-reflected test function. -/
-def reflect : 𝓓((⊤ : Opens (ℝ × E)), F) where
-  toFun p := f (-p.1, p.2)
-  contDiff' := f.contDiff.comp ((contDiff_fst.neg).prodMk contDiff_snd)
-  hasCompactSupport' := f.hasCompactSupport.comp_homeomorph timeReflect
-  tsupport_subset' := fun _ _ => trivial
+def reflect : 𝓓((⊤ : Opens (ℝ × E)), F) := reflectSourceCLM F f
 
-omit [MeasurableSpace E] [FiniteDimensional ℝ E] [BorelSpace E] [CompleteSpace F] in
+lemma reflectSourceCLM_eq : reflectSourceCLM F f = reflect F f := rfl
+
 @[simp] lemma reflect_apply (p : ℝ × E) : reflect F f p = f (-p.1, p.2) := rfl
 
-omit [MeasurableSpace E] [FiniteDimensional ℝ E] [BorelSpace E] [CompleteSpace F] in
 /-- Time reflection is an involution. -/
 lemma reflect_reflect : reflect F (reflect F f) = f := by
   ext p
   simp
 
-omit [MeasurableSpace E] [FiniteDimensional ℝ E] [BorelSpace E] [CompleteSpace F] in
-lemma tsupport_reflect : tsupport (reflect F f) = timeReflect ⁻¹' tsupport f := by
-  have : (⇑(reflect F f)) = (⇑f) ∘ timeReflect := rfl
-  rw [this, tsupport, tsupport, Function.support_comp_eq_preimage, ← Homeomorph.preimage_closure]
+lemma tsupport_reflect : tsupport (reflect F f) = timeReflect ⁻¹' tsupport f :=
+  tsupport_precompLinearEquivCLM (timeReflectionCLE E) f
+end
+
+section
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [BorelSpace E] (F : Type*) [NormedAddCommGroup F] [NormedSpace ℂ F]
+    [CompleteSpace F] (f : 𝓓((⊤ : Opens (ℝ × E)), F))
 
 omit [MeasurableSpace E] [FiniteDimensional ℝ E] [BorelSpace E] [CompleteSpace F] in
 lemma slice_add (g : 𝓓((⊤ : Opens (ℝ × E)), F)) (s : ℝ) :
@@ -350,32 +356,6 @@ lemma hasDerivAt_time (s : ℝ) (y : E) : HasDerivAt (fun r : ℝ => f (r, y)) (
   have := h.comp_hasDerivAt s h2
   rw [(h.differentiableAt).lineDeriv_eq_fderiv]
   exact this
-end
-
-section
-variable {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    [MeasurableSpace E] [BorelSpace E] (F : Type u) [NormedAddCommGroup F] [NormedSpace ℂ F]
-    [CompleteSpace F]
-
-/-- Time reflection acts continuously on the native compact source space. -/
-def reflectSourceCLM :
-    𝓓((⊤ : Opens (ℝ × E)), F) →L[ℝ] 𝓓((⊤ : Opens (ℝ × E)), F) :=
-  precompLinearEquivCLM
-    ((ContinuousLinearEquiv.neg ℝ (M := ℝ)).prodCongr (ContinuousLinearEquiv.refl ℝ E))
-
-omit [MeasurableSpace E] [FiniteDimensional ℝ E] [BorelSpace E] [CompleteSpace F] in
-lemma reflectSourceCLM_eq (f : 𝓓((⊤ : Opens (ℝ × E)), F)) :
-    reflectSourceCLM F f = reflect F f := by
-  ext p
-  rfl
-
-/-- Time reflection on time-space coordinates. -/
-def timeReflectionCLE (E : Type u) [NormedAddCommGroup E] [NormedSpace ℝ E] :
-    (ℝ × E) ≃L[ℝ] (ℝ × E) :=
-  (ContinuousLinearEquiv.neg ℝ).prodCongr (ContinuousLinearEquiv.refl ℝ E)
-
-omit [MeasurableSpace E] [FiniteDimensional ℝ E] [BorelSpace E] in
-@[simp] lemma timeReflectionCLE_apply (p : ℝ × E) : timeReflectionCLE E p = (-p.1, p.2) := rfl
 end
 
 section
