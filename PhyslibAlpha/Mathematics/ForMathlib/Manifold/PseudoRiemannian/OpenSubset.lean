@@ -280,14 +280,24 @@ lemma tangentSpaceCastModel_sharpL [FiniteDimensional ℝ V] (x : U)
     ← pseudoInner_sharpL_left (E := TangentSpace 𝓘(ℝ, V) x), hg x,
     ContinuousLinearEquiv.apply_symm_apply]
 
+omit hg in
+/-- On an open subset the metric in any one chart reads the tangent metric everywhere. -/
+lemma inner_metricInChart (x₀ x : U) (v w : TangentSpace 𝓘(ℝ, V) x) :
+    pseudoInner ℝ v w = metricInChart 𝓘(ℝ, V) x₀ x (tangentSpaceCastModel 𝓘(ℝ, V) x v)
+      (tangentSpaceCastModel 𝓘(ℝ, V) x w) := by
+  rw [metricInChart_apply_of_mem_target (U.mem_extChartAt_target x₀ x.2),
+    U.extChartAt_symm_apply x₀ x.2, U.symmL_trivializationAt, U.symmL_trivializationAt,
+    ContinuousLinearEquiv.symm_apply_apply, ContinuousLinearEquiv.symm_apply_apply]
+
 /-- The metric of `U` in its charts: every chart of `U` restricts the identity of `V`, so on
 `U` the metric components in the chart at any `x₀ : U` are the field of forms reading the metric. -/
 lemma metricInChart_eq_of_inner_eq (x₀ : U) {y : V} (hy : y ∈ U) :
     metricInChart 𝓘(ℝ, V) x₀ y = g y := by
   ext v w
-  rw [metricInChart_apply_of_mem_target (U.mem_extChartAt_target x₀ hy),
-    U.extChartAt_symm_apply x₀ hy, U.symmL_trivializationAt, U.symmL_trivializationAt,
-    hg ⟨y, hy⟩, ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply]
+  have h := inner_metricInChart x₀ ⟨y, hy⟩ ((tangentSpaceCastModel 𝓘(ℝ, V) _).symm v)
+    ((tangentSpaceCastModel 𝓘(ℝ, V) _).symm w)
+  rw [hg, ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply] at h
+  exact h.symm
 
 /-- Near every point of `U`, the metric components in the chart at any `x₀ : U` are `g`. -/
 lemma metricInChart_eventuallyEq (x₀ x : U) :
@@ -584,13 +594,19 @@ namespace PseudoRiemannian
 
 public section
 
-/-- On `U`, the coefficient `f` of `-f(r) dt² + dr² / f(r)` vanishes nowhere: at a zero of `f`, the
-form would vanish identically. -/
-lemma ne_zero_of_static_opens (p : U) : f p.1.2 ≠ 0 := by
+omit hgs in
+/-- Nondegeneracy excludes a zero coefficient in the reciprocal diagonal form at a point. -/
+lemma ne_zero_of_reciprocal (p : U) {a : ℝ}
+    (ha : ∀ u v : ℝ × ℝ, g p u v = -(a * (u.1 * v.1)) + u.2 * v.2 / a) : a ≠ 0 := by
   intro h0
   have h : ((1, 0) : ℝ × ℝ) = 0 :=
-    (Opens.isInvertible_of_inner_eq hg p).injective (ext fun w ↦ by simp [hgs p p.2, h0])
+    (Opens.isInvertible_of_inner_eq hg p).injective (ext fun w ↦ by simp [ha, h0])
   simp at h
+
+/-- On `U`, the coefficient `f` of `-f(r) dt² + dr² / f(r)` vanishes nowhere: at a zero of `f`, the
+form would vanish identically. -/
+lemma ne_zero_of_static_opens (p : U) : f p.1.2 ≠ 0 :=
+  ne_zero_of_reciprocal hg p (hgs p p.2)
 
 end
 

@@ -6,7 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.OpenSubset
-public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.Einstein
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.Mass
 
 /-!
 # Static vacua: Schwarzschild, Kottler, Tangherlini and topological black holes
@@ -22,9 +22,11 @@ solves the vacuum equation `G + Λ g = 0` when `f` is the Tangherlini lapse
 `f(r) = k - 2m / rⁿ - 2Λ r² / ((n + 1)(n + 2))`. In dimension four (`n = 1`) this is the Kottler
 lapse `f(r) = k - 2m / r - Λ r² / 3`: Schwarzschild–de Sitter for `Λ > 0`, Schwarzschild for
 `Λ = 0` and Schwarzschild–anti-de Sitter for `Λ < 0`, with spherical, planar or hyperbolic
-horizon for `k = 1, 0, -1`; for `n = 0` it is the static BTZ black hole. The metric is a
-hypothesis of these theorems, which construct no spacetime; their conclusion is Einstein's vacuum
-equation of the metric (`PseudoRiemannian.SatisfiesEinstein`).
+fibre for `k = 1, 0, -1`. For `n = 0`, a circular spacelike fibre and `Λ < 0` give the
+nonrotating BTZ form. Conversely, on a connected base in reciprocal diagonal gauge,
+the vacuum equation forces the Einstein condition of the fibre and the displayed profile,
+even when the coefficient initially depends on time.
+We assume the gauge and do not construct coordinates.
 
 **Implementation notes**
 
@@ -43,6 +45,8 @@ where the radial coordinate is concircular and `scal = -f''`
 * `PseudoRiemannian.IsWarpedProduct.satisfiesEinstein_of_tangherlini`: the static black hole with
   an Einstein horizon solves the vacuum equation with cosmological constant `Λ`, in every
   dimension `n + 3 ≥ 3`.
+* `PseudoRiemannian.IsWarpedProduct.satisfiesEinstein_iff_existsUnique_tangherlini` classifies
+  vacuum metrics in reciprocal diagonal gauge using the intrinsic mass first integral.
 * `PseudoRiemannian.IsWarpedProduct.satisfiesEinstein_of_kottler`: the four-dimensional case.
 * `PseudoRiemannian.exists_kottler_ne_zero_iff`: the Kottler lapse vanishes identically on
   `r > 0` only for `k = m = Λ = 0`.
@@ -87,26 +91,33 @@ namespace PseudoRiemannian
 
 public section
 
+omit hgs in
+/-- Reading the radial gradient uses only the reciprocal diagonal form at one point.
+The coefficient may depend on both coordinates. -/
+lemma gradient_snd_of_reciprocal (p : U) {a : ℝ}
+    (ha : ∀ u v : ℝ × ℝ, g p u v = -(a * (u.1 * v.1)) + u.2 * v.2 / a) :
+    gradient 𝓘(ℝ, ℝ × ℝ) (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p =
+      (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p).symm (0, a) := by
+  have h0 := ne_zero_of_reciprocal hg p ha
+  rw [gradient_eq_iff]
+  intro w
+  rw [hg, mvfderiv_comp_val, ContinuousLinearEquiv.apply_symm_apply, ha, fderiv_snd]
+  simp only [mul_zero, zero_mul, neg_zero, zero_add, coe_snd']
+  field_simp
+
 /-- The gradient of the radial coordinate of `-f(r) dt² + dr² / f(r)` is `f ∂_r`. -/
 lemma gradient_snd_of_static_opens (p : U) :
     gradient 𝓘(ℝ, ℝ × ℝ) (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p =
-      (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p).symm (0, f p.1.2) := by
-  have h0 := ne_zero_of_static_opens hg hgs p
-  rw [gradient_eq_iff]
-  intro w
-  rw [hg, mvfderiv_comp_val, ContinuousLinearEquiv.apply_symm_apply, hgs p p.2, fderiv_snd]
-  simp only [mul_zero, zero_mul, neg_zero, zero_add, coe_snd']
-  field_simp
+      (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p).symm (0, f p.1.2) :=
+  gradient_snd_of_reciprocal hg p (hgs p p.2)
 
 /-- The radial coordinate has gradient square `f`: `⟪grad r, grad r⟫ = f(r)`. -/
 lemma inner_gradient_snd_of_static_opens (p : U) :
     pseudoInner ℝ (gradient 𝓘(ℝ, ℝ × ℝ) (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p)
         (gradient 𝓘(ℝ, ℝ × ℝ) (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p) = f p.1.2 := by
-  have h0 := ne_zero_of_static_opens hg hgs p
-  rw [gradient_snd_of_static_opens hg hgs p, hg, ContinuousLinearEquiv.apply_symm_apply,
-    hgs p p.2]
-  simp only [mul_zero, neg_zero, zero_add]
-  field_simp
+  rw [inner_gradient_left, gradient_snd_of_static_opens hg hgs, mvfderiv_comp_val,
+    ContinuousLinearEquiv.apply_symm_apply, fderiv_snd]
+  rfl
 
 end
 
@@ -227,13 +238,11 @@ every spacetime dimension `n + 3 ≥ 3`: every warped product, warped by `r`, of
 `U ⊆ {r > 0}` carrying the static metric `-f(r) dt² + dr² / f(r)` with an Einstein manifold `F`
 of dimension `n + 1`, `Ric^F = n k g_F`, where `f(r) = k - 2m / rⁿ - 2Λ r² / ((n + 1)(n + 2))`,
 solves Einstein's vacuum equation `G + Λ g = 0` (`PseudoRiemannian.SatisfiesEinstein`). For the
-unit sphere (`k = 1`) this is the
-Schwarzschild–Tangherlini black hole with cosmological constant; any Einstein horizon is
-allowed, flat and hyperbolic ones included. For `n = 0` the fibre is a line or a circle, its
-Ricci curvature vanishes for every `k`, and the lapse `f(r) = (k - 2m) - Λ r²` is the static BTZ
-black hole for `Λ < 0`. The hypotheses force `f ≠ 0` on `U` (`ne_zero_of_static_opens`): where
-`f ≡ 0` (`k = m = Λ = 0`; for `n = 0` also `k = 2m`, `Λ = 0`) only `U = ∅` qualifies, and the
-statement is vacuous. -/
+unit sphere (`k = 1`) this gives the Schwarzschild–Tangherlini metric with cosmological constant.
+Flat and hyperbolic Einstein fibres are allowed. For `n = 0` the fibre is one-dimensional and
+Ricci-flat for every `k`. The lapse `f(r) = (k - 2m) - Λ r²` gives the nonrotating BTZ form for
+`Λ < 0` and a circular spacelike fibre. The hypotheses force `f ≠ 0` on `U`
+(`ne_zero_of_static_opens`), so an identically zero lapse requires `U = ∅`. -/
 lemma satisfiesEinstein_of_tangherlini {n : ℕ} {m k Λ : ℝ}
     (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), pseudoInner ℝ u v =
       g p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v))
@@ -251,50 +260,31 @@ lemma satisfiesEinstein_of_tangherlini {n : ℕ} {m k Λ : ℝ}
   have hcovF :=
     CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := F) IF
   have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
-  have hn2 : (n : ℝ) + 2 ≠ 0 := by positivity
-  set L : ℝ → ℝ := fun r ↦ k - 2 * m / r ^ n - 2 * Λ * r ^ 2 / ((n + 1) * (n + 2)) with hL
+  let L : ℝ → ℝ := fun r ↦ k - 2 * m / r ^ n - 2 * Λ * r ^ 2 / ((n + 1) * (n + 2))
   have hgs' : ∀ p ∈ U, ∀ u v : ℝ × ℝ, g p u v = -(L p.2 * (u.1 * v.1)) + u.2 * v.2 / L p.2 :=
     hgs
   have hpos (q : ℝ × ℝ) (hq : q ∈ U) : 0 < q.2 := hW.pos ⟨q, hq⟩
-  have hL1 (r : ℝ) (hr : r ≠ 0) :
-      HasDerivAt L (2 * m * n / r ^ (n + 1) - 4 * Λ * r / ((n + 1) * (n + 2))) r := by
-    have hnr : (n : ℝ) * r ^ (n - 1) = n * r ^ n / r := by
-      rcases n with _ | j
-      · simp
-      · simp only [Nat.add_sub_cancel, pow_succ]
-        field_simp
-    have h := ((hasDerivAt_const r k).sub
-      (((hasDerivAt_pow n r).inv (pow_ne_zero n hr)).const_mul (2 * m))).sub
-      ((hasDerivAt_pow 2 r).const_mul (2 * Λ / ((n + 1) * (n + 2))))
-    convert h using 1
-    · funext s
-      simp only [hL, div_eq_mul_inv, Pi.sub_apply, Pi.inv_apply]
-      ring
-    · rw [hnr]
-      field_simp
-      ring
-  have hL2 (r : ℝ) (hr : r ≠ 0) :
-      deriv (deriv L) r = -2 * m * n * (n + 1) / r ^ (n + 2) - 4 * Λ / ((n + 1) * (n + 2)) := by
-    have hev : deriv L =ᶠ[𝓝 r]
-        fun s ↦ 2 * m * n / s ^ (n + 1) - 4 * Λ * s / ((n + 1) * (n + 2)) := by
-      filter_upwards [isOpen_ne.mem_nhds hr] with s hs using (hL1 s hs).deriv
-    rw [hev.deriv_eq]
-    have h := (((hasDerivAt_pow (n + 1) r).inv (pow_ne_zero _ hr)).const_mul (2 * m * n)).sub
-      ((hasDerivAt_id r).const_mul (4 * Λ / ((n + 1) * (n + 2))))
-    convert h.deriv using 1
-    · congr 1
-      funext s
-      simp only [div_eq_mul_inv, id, Pi.sub_apply, Pi.inv_apply]
-      ring
-    · simp only [Nat.add_sub_cancel]
-      push_cast
-      field_simp
-      ring
-  have hLC (q : ℝ × ℝ) (hq : q ∈ U) : ContDiffAt ℝ 2 L q.2 := by
-    have hq0 := (hpos q hq).ne'
-    have hp (j : ℕ) : ContDiffAt ℝ 2 (fun r : ℝ ↦ r ^ j) q.2 := contDiffAt_id.pow j
-    exact (contDiffAt_const.sub (contDiffAt_const.div (hp n) (pow_ne_zero n hq0))).sub
+  have hc (r : ℝ) (hr : r ≠ 0) : ContDiffAt ℝ 2 L r := by
+    have hp (j : ℕ) : ContDiffAt ℝ 2 (fun r : ℝ ↦ r ^ j) r := contDiffAt_id.pow j
+    exact (contDiffAt_const.sub (contDiffAt_const.div (hp n) (pow_ne_zero n hr))).sub
       ((contDiffAt_const.mul (hp 2)).div_const _)
+  have he (r : ℝ) (hr : r ≠ 0) :
+      r * deriv L r + n * L r = n * k - 2 * Λ / (n + 1) * r ^ 2 := by
+    have hm : (fun s ↦ tangherliniMass n k Λ s (L s)) =ᶠ[𝓝 r] fun _ ↦ m := by
+      filter_upwards [isOpen_ne.mem_nhds hr] with s hs
+      exact (tangherliniMass_eq_iff hs).mpr rfl
+    exact (radial_eq_iff_deriv_tangherliniMass hr ((hc r hr).differentiableAt two_ne_zero)
+      n k Λ).mpr (hm.deriv_eq.trans (deriv_const r m))
+  have hL1 (r : ℝ) (hr : r ≠ 0) :
+      deriv L r = (n * k - 2 * Λ / (n + 1) * r ^ 2 - n * L r) / r :=
+    (eq_div_iff hr).mpr (by linarith only [he r hr])
+  have hL2 (r : ℝ) (hr : r ≠ 0) :
+      deriv (deriv L) r = (-(2 * (2 * Λ / (n + 1)) * r) - (n + 1) * deriv L r) / r := by
+    have hd := angular_eq_of_radial ((hc r hr).differentiableAt two_ne_zero)
+      ((hc r hr).derivWithin (m := 1) (by norm_num)).differentiableAt_one
+      (Filter.eventually_of_mem (isOpen_ne.mem_nhds hr) he)
+    exact (eq_div_iff hr).mpr (by linarith only [hd])
+  have hLC (q : ℝ × ℝ) (hq : q ∈ U) : ContDiffAt ℝ 2 L q.2 := hc _ (hpos q hq).ne'
   have h0 (q : ℝ × ℝ) (hq : q ∈ U) : L q.2 ≠ 0 := ne_zero_of_static_opens hg hgs' ⟨q, hq⟩
   have : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) 2 (ℝ × ℝ)
       (TangentSpace 𝓘(ℝ, ℝ × ℝ) : U → Type _) :=
@@ -311,8 +301,54 @@ lemma satisfiesEinstein_of_tangherlini {n : ℕ} {m k Λ : ℝ}
     ← hcovB.divergence_gradient_eq_laplacian hr.mdifferentiableAt_gradient,
     hcovB.divergence_gradient_snd_of_static_opens hg hgs' hLC x.1,
     inner_gradient_snd_of_static_opens hg hgs' x.1,
-    hcovB.scalarCurvature_of_static_opens hg hgs' hLC x.1, (hL1 _ hx0).deriv, hL2 _ hx0, hd]
-  refine ⟨rfl, ?_, ?_⟩ <;> · simp only [Function.comp_apply, hL]; push_cast; field_simp; ring
+    hcovB.scalarCurvature_of_static_opens hg hgs' hLC x.1, hL2 _ hx0, hL1 _ hx0, hd]
+  refine ⟨rfl, ?_, ?_⟩ <;> simp only [Function.comp_apply] <;> push_cast <;> field_simp <;> ring
+
+/-- Classification in reciprocal diagonal gauge. The coefficient `a` is an arbitrary function
+of the point of the base. The vacuum equation forces the fibre to be Einstein and `a` to
+be a single Tangherlini lapse, in particular independent of time. The fibre scalar curvature
+fixes the normalization, with `k = 0` for one-dimensional fibres. -/
+lemma satisfiesEinstein_iff_existsUnique_tangherlini [ConnectedSpace U]
+    [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) 2 (ℝ × ℝ)
+      (TangentSpace 𝓘(ℝ, ℝ × ℝ) : U → Type _)]
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection IF F) 1]
+    {n : ℕ} {Λ : ℝ} {a : U → ℝ}
+    (ha : ∀ (p : U) (u v : ℝ × ℝ),
+      pseudoInner ℝ ((tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p).symm u)
+        ((tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p).symm v) =
+          -(a p * (u.1 * v.1)) + u.2 * v.2 / a p)
+    (hW : IsWarpedProduct 𝓘(ℝ, ℝ × ℝ) IF F (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)))
+    (hd : finrank ℝ EF = n + 1) (q : F) :
+    let k := (pseudoLeviCivitaConnection IF F).scalarCurvature q / (n * (n + 1) : ℝ)
+    SatisfiesEinstein (𝓘(ℝ, ℝ × ℝ).prod IF) (U × F) Λ κ 0 ↔
+      IsEinstein IF F (n * k) ∧ ∃! m : ℝ, ∀ p : U,
+        a p = k - 2 * m / p.1.2 ^ n - 2 * Λ * p.1.2 ^ 2 / ((n + 1) * (n + 2)) := by
+  obtain ⟨z⟩ := (inferInstance : Nonempty U)
+  have hg := Opens.inner_metricInChart z
+  have hga (p : U) (u v : ℝ × ℝ) :
+      metricInChart 𝓘(ℝ, ℝ × ℝ) z p u v = -(a p * (u.1 * v.1)) + u.2 * v.2 / a p := by
+    have e := ha p u v
+    rw [hg, ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply] at e
+    exact e
+  constructor
+  · intro h
+    let r := Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)
+    have hr : ContMDiff 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ) 2 r := fun _ ↦
+      contMDiffAt_subtype_iff.mpr (contMDiffAt_iff_contDiffAt.mpr contDiffAt_snd)
+    have hsq (p : U) : pseudoInner ℝ (gradient 𝓘(ℝ, ℝ × ℝ) r p)
+        (gradient 𝓘(ℝ, ℝ × ℝ) r p) = a p := by
+      unfold r
+      rw [inner_gradient_left, gradient_snd_of_reciprocal hg p (hga p), mvfderiv_comp_val,
+        ContinuousLinearEquiv.apply_symm_apply, fderiv_snd]
+      rfl
+    have ht := hW.isEinstein_and_existsUnique_tangherlini_of_vacuum
+      (by simp [Module.finrank_prod]) hd hr q h
+    rw [← funext hsq]
+    exact ht
+  · rintro ⟨hF, m, hm, _⟩
+    refine satisfiesEinstein_of_tangherlini (m := m) hg ?_ hW hd hF
+    intro p hp u v
+    rw [hga ⟨p, hp⟩, hm]
 
 /-- The Kottler spacetime is a vacuum with cosmological constant `Λ`: every warped product,
 warped by `r`, of an open `U ⊆ {r > 0}` carrying the static metric `-f(r) dt² + dr² / f(r)` with

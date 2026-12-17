@@ -48,6 +48,7 @@ O'Neill derives the Friedmann equations for `d = 3`, a fibre of constant curvatu
 ## ii. Key results
 
 In `PseudoRiemannian.IsWarpedProduct`:
+* `isEinstein_fiber` recovers the fibre Einstein constant from any one base point.
 * `einsteinTensor_inlT_inlT`, `einsteinTensor_inlT_inrT`, `einsteinTensor_inrT_inlT`,
   `einsteinTensor_inrT_inrT`: the Einstein tensor of a warped product;
   `einsteinTensor_inrT_inrT_of_ricci_eq` for an Einstein fibre.
@@ -263,6 +264,30 @@ lemma einsteinTensor_inrT_inrT_of_ricci_eq (hf : CMDiffAt 2 f x.1) {lam : ℝ}
   simp only [smul_apply, smul_eq_mul, hi]
   field_simp
   ring
+
+omit hcov hcovB hcovF [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB] in
+/-- The vertical Ricci equation of an Einstein warped product forces its fibre to be
+Einstein. Evaluating at any one base point fixes the Einstein constant on the entire fibre. -/
+lemma isEinstein_fiber
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection (IB.prod IF) (B × F)) 1]
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection IF F) 1]
+    {b : B} (hf : CMDiffAt 2 f b) {c : ℝ} (h : IsEinstein (IB.prod IF) (B × F) c) :
+    IsEinstein IF F (c * f b ^ 2 + f b * laplacian IB f b + (finrank ℝ EF - 1) *
+      pseudoInner ℝ (gradient IB f b) (gradient IB f b)) := by
+  intro q
+  ext v w
+  have he := h.ricci_apply (b, q) (inrT IB IF (b, q) v) (inrT IB IF (b, q) w)
+  rw [hW.ricci_inrT_inrT
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hf, hW.inner_inrT_inrT] at he
+  have hi : (PseudoInnerProductSpace.pseudoInnerSL :
+      TangentSpace IF q →L[ℝ] TangentSpace IF q →L[ℝ] ℝ) v w = pseudoInner ℝ v w :=
+    PseudoInnerProductSpace.pseudoInnerSL_apply v w
+  simp only [smul_apply, smul_eq_mul, hi]
+  have h0 := hW.ne_zero b
+  field_simp at he
+  linear_combination he
 
 /-!
 ## C. One-dimensional bases
