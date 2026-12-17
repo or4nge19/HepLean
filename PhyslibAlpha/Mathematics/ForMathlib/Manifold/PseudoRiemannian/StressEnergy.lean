@@ -5,6 +5,8 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.MFDeriv.LocallyConstant
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.MFDeriv.Scalar
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Einstein
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Hessian
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Hessian.Function
@@ -55,10 +57,11 @@ of a Lorentzian metric.
 
 **Implementation notes**
 
-Only differentiability at the point is asked of `ρ`, `p`, `U` and of `V` at `φ x`, and `C²` of
-`φ` at the point. Einstein's equation does not imply the Klein–Gordon equation where `dφ = 0`
-(`EinsteinScalarTest.satisfiesEinstein_scalarFieldStress_and_not_kleinGordon`), so the coupled
-system `PseudoRiemannian.IsEinsteinScalarSolution` states it separately.
+The pointwise formulas use differentiability of `ρ`, `p`, `U` and of `V` at `φ x`, and two
+derivatives of `φ` at the point. At a critical point the scalar conservation law vanishes
+identically. For a continuous metric connection with vanishing torsion contraction,
+conservation recovers the field equation throughout every nonconstant component.
+For any continuous metric connection the balance law includes the torsion term.
 
 ## ii. Key results
 
@@ -74,6 +77,10 @@ system `PseudoRiemannian.IsEinsteinScalarSolution` states it separately.
   `divergenceBilin_scalarFieldStress_eq_zero`, `divergenceBilin_scalarFieldStress_eq_zero_iff`:
   `div T = (div grad φ - V'(φ)) dφ` when `dφ(Torsion(∇φ, ·))` vanishes. The exact correction
   for every metric connection is in `divergenceBilin_scalarFieldStress_sub_torsion`.
+* `IsPseudoMetricCompatible.kleinGordon_iff_divergenceBilin_scalarFieldStress` gives
+  the balance law with torsion. When the contraction vanishes,
+  `kleinGordon_iff_divergenceBilin_scalarFieldStress_eq_zero` recovers the field equation
+  from conservation and a test of `V'` on each constant component.
 * `PseudoRiemannian.SatisfiesEinstein.energy_and_euler_of_perfectFluid`,
   `continuity_and_geodesic_of_dust`, `cov_self_eq_zero_of_dust`,
   `kleinGordon_of_scalarFieldStress`: the equations of motion of Einstein's equation.
@@ -428,8 +435,8 @@ lemma IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero
 
 /-- At each point where the torsion contraction vanishes, stress conservation
 is equivalent to the Klein–Gordon equation or criticality of the scalar field.
-At a critical point the equation can fail even in flat space
-(`EinsteinScalarTest.satisfiesEinstein_scalarFieldStress_and_not_kleinGordon`). -/
+For the zero field and the identity potential the stress tensor vanishes
+while the two sides of the field equation are zero and one. -/
 lemma IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero_iff
     (hcov : cov.IsPseudoMetricCompatible)
     (ht : ∀ v, mvfderiv I φ x (cov.torsion x (gradient I φ x) v) = 0)
@@ -438,6 +445,94 @@ lemma IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero_iff
     cov.divergenceBilin (scalarFieldStress I φ V) x = 0 ↔
       cov.divergence (gradient I φ) x = deriv V (φ x) ∨ mvfderiv I φ x = 0 := by
   rw [hcov.divergenceBilin_scalarFieldStress ht hφ hV, smul_eq_zero, sub_eq_zero]
+
+omit [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] [IsManifold I 2 M] in
+private lemma divergence_gradient_eq_zero_of_eventuallyEq_const {c : ℝ}
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    (h : φ =ᶠ[𝓝 x] fun _ ↦ c) : cov.divergence (gradient I φ) x = 0 := by
+  apply cov.divergence_eq_zero_of_eventuallyEq_zero
+  filter_upwards [h.eventuallyEq_nhds] with z hz
+  exact gradient_eq_zero_iff.mpr (hz.mvfderiv_eq.trans (mvfderiv_const _))
+
+/-- If the field equation fails under the stress balance law, the field is constant on
+the entire connected component. The level set of `(φ, div grad φ)` through a failure
+is closed by continuity and open by the scalar path estimate. -/
+lemma IsPseudoMetricCompatible.eqOn_connectedComponent_of_not_kleinGordon
+    (hcov : cov.IsPseudoMetricCompatible)
+    (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hV : ∀ y, DifferentiableAt ℝ V (φ y))
+    (hc : Continuous (cov.divergence (gradient I φ)))
+    (hT : ∀ y, cov.divergenceBilin (scalarFieldStress I φ V) y =
+      -(mvfderiv I φ y).comp (cov.torsion y (gradient I φ y)))
+    (hx : cov.divergence (gradient I φ) x ≠ deriv V (φ x)) :
+    Set.EqOn φ (fun _ ↦ φ x) (connectedComponent x) := by
+  let L := cov.divergence (gradient I φ)
+  have hd (y : M) (hy : L y ≠ deriv V (φ y)) : mfderiv I 𝓘(ℝ) φ y = 0 := by
+    have he := hT y
+    rw [hcov.divergenceBilin_scalarFieldStress_sub_torsion (hφ y) (hV y), sub_eq_neg_self,
+      smul_eq_zero, sub_eq_zero] at he
+    exact mvfderiv_eq_zero_iff.mp (he.resolve_left hy)
+  have hloc (y : M) (hy : L y ≠ deriv V (φ y)) : φ =ᶠ[𝓝 y] fun _ ↦ φ y :=
+    eventuallyEq_of_mfderiv_eq_zero_of_deriv_ne
+      (.of_forall (hφ.mdifferentiable two_ne_zero)) (.of_forall hV)
+      hc.continuousAt (.of_forall hd) hy
+  have hz : L x = 0 := divergence_gradient_eq_zero_of_eventuallyEq_const cov (hloc x hx)
+  have hcl : IsClopen {y | L y = 0 ∧ φ y = φ x} := by
+    refine ⟨(isClosed_eq hc continuous_const).inter
+      (isClosed_eq hφ.continuous continuous_const), isOpen_iff_mem_nhds.mpr ?_⟩
+    rintro y ⟨hy, hval⟩
+    have he := hloc y (by rw [hy, hval, ← hz]; exact hx)
+    filter_upwards [he.eventuallyEq_nhds] with z hzy
+    exact ⟨divergence_gradient_eq_zero_of_eventuallyEq_const cov hzy,
+      hzy.self_of_nhds.trans hval⟩
+  have hs := isPreconnected_connectedComponent.subset_isClopen hcl
+    ⟨x, mem_connectedComponent, hz, rfl⟩
+  exact fun _ hy ↦ (hs hy).2
+
+/-- For any continuous metric connection the scalar equation is equivalent to stress
+balance with the torsion term and criticality of the potential on constant components.
+Differentiability of the potential at attained values suffices. -/
+lemma IsPseudoMetricCompatible.kleinGordon_iff_divergenceBilin_scalarFieldStress
+    [ContMDiffCovariantDerivative cov 0] (hcov : cov.IsPseudoMetricCompatible)
+    (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hV : ∀ y, DifferentiableAt ℝ V (φ y)) :
+    (∀ y, cov.divergence (gradient I φ) y = deriv V (φ y)) ↔
+      (∀ y, cov.divergenceBilin (scalarFieldStress I φ V) y =
+        -(mvfderiv I φ y).comp (cov.torsion y (gradient I φ y))) ∧
+        ∀ y, Set.EqOn φ (fun _ ↦ φ y) (connectedComponent y) → HasDerivAt V 0 (φ y) := by
+  have := I.locallyPathConnectedSpace
+  have := ChartedSpace.locallyConnectedSpace H M
+  have hzero (y : M) (hy : Set.EqOn φ (fun _ ↦ φ y) (connectedComponent y)) :
+      cov.divergence (gradient I φ) y = 0 := by
+    apply divergence_gradient_eq_zero_of_eventuallyEq_const (c := φ y)
+    filter_upwards [isOpen_connectedComponent.mem_nhds (mem_connectedComponent (x := y))]
+      with z hz using hy hz
+  constructor
+  · intro h
+    refine ⟨fun y ↦ ?_, fun y hy ↦
+      (hV y).hasDerivAt.congr_deriv ((h y).symm.trans (hzero y hy))⟩
+    rw [hcov.divergenceBilin_scalarFieldStress_sub_torsion (hφ y) (hV y), h y,
+      sub_self, zero_smul, zero_sub]
+  · rintro ⟨hT, hcrit⟩ y
+    have : IsContMDiffPseudoRiemannianBundle I (0 + 1) E (TangentSpace I : M → Type _) := by
+      rw [zero_add]; infer_instance
+    have hc := contMDiff_zero_iff.mp (cov.contMDiff_divergence_gradient (n := 0) hφ)
+    by_contra hn
+    have hy := hcov.eqOn_connectedComponent_of_not_kleinGordon hφ hV hc hT hn
+    exact hn ((hzero y hy).trans (hcrit y hy).deriv.symm)
+
+/-- With vanishing torsion contraction only constant components require a separate
+test beyond stress conservation. In particular this applies to Levi-Civita connections. -/
+lemma IsPseudoMetricCompatible.kleinGordon_iff_divergenceBilin_scalarFieldStress_eq_zero
+    [ContMDiffCovariantDerivative cov 0] (hcov : cov.IsPseudoMetricCompatible)
+    (ht : ∀ y v, mvfderiv I φ y (cov.torsion y (gradient I φ y) v) = 0)
+    (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hV : ∀ y, DifferentiableAt ℝ V (φ y)) :
+    (∀ y, cov.divergence (gradient I φ) y = deriv V (φ y)) ↔
+      (∀ y, cov.divergenceBilin (scalarFieldStress I φ V) y = 0) ∧
+        ∀ y, Set.EqOn φ (fun _ ↦ φ y) (connectedComponent y) → HasDerivAt V 0 (φ y) := by
+  have hz (y : M) : (mvfderiv I φ y).comp (cov.torsion y (gradient I φ y)) = 0 := by
+    ext v
+    exact ht y v
+  simpa only [hz, neg_zero] using hcov.kleinGordon_iff_divergenceBilin_scalarFieldStress hφ hV
 
 end ScalarField
 
@@ -494,9 +589,9 @@ lemma SatisfiesEinstein.cov_self_eq_zero_of_dust {ρ : M → ℝ} {U : Π x : M,
     (h.divergenceBilin_eq_zero hκ x) hρ0
 
 /-- At nonzero coupling, Einstein's equation implies `□φ = V'(φ)` wherever `dφ ≠ 0`.
-On flat space with identity potential the zero field tests noncriticality
-(`EinsteinScalarTest.satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon`).
-Nonzero linear fields test the coupling hypothesis (`EinsteinScalarTest.zero_coupling_linear`). -/
+On flat space with the identity potential the zero field tests noncriticality.
+At zero coupling a nonzero linear field has zero Laplacian and the same potential
+has unit derivative. -/
 lemma SatisfiesEinstein.kleinGordon_of_scalarFieldStress {φ : M → ℝ} {V : ℝ → ℝ}
     (h : SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V)) (hκ : κ ≠ 0)
     (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x))

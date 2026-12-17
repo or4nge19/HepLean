@@ -24,9 +24,10 @@ We prove that its first variation in the metric is
 stress tensor `PseudoRiemannian.scalarFieldStress`. So stationarity in the metric of
 `S_rel + 2κ S_φ`, with `S_rel(G)` the relative Einstein–Hilbert integral, is Einstein's equation
 with the scalar source. The coupled system `IsEinsteinScalarSolution` adds the Klein–Gordon equation
-`□φ = V'(φ)`, which Einstein's equation with `κ ≠ 0` implies where `dφ ≠ 0`, hence everywhere if
-`dφ ≠ 0` on a dense set. A constant field `φ ≡ c` is a solution exactly at a critical point of
-`V`, where `V(c)` acts as a cosmological constant.
+`□φ = V'(φ)`. For nonzero coupling and a potential differentiable at the attained values,
+Einstein's equation implies this on every component where the field is nonconstant.
+On a constant component the potential shifts the cosmological constant, and the field
+equation requires the constant value to be a critical point of the potential.
 
 * `PseudoRiemannian.IsEinsteinScalarSolution I M Λ κ φ V`: the Einstein–scalar system,
   `G + Λ g = κ T_φ` for the metric, `φ` of class `C²`, and `V` with derivative `□φ` at `φ`.
@@ -36,24 +37,28 @@ with the scalar source. The coupled system `IsEinsteinScalarSolution` adds the K
 The first variation of `S_φ` is the case `α = dφ`, `c = V(φ)` of
 `PseudoRiemannian.hasDerivAt_densityIntegral_sub_inverse_flatEquiv_add_smul_mul_volumeDensity`;
 it moves no derivative of `h`, so it needs no boundarylessness. The Klein–Gordon equation is a
-conjunct of its own because Einstein's equation does not imply it where `dφ = 0`: the flat metric
-with `φ ≡ 0` and `V(φ) = φ` solves Einstein's equation at every coupling while `□φ ≠ V'(φ)`
-(`EinsteinScalarTest.satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon`).
+separate condition because the flat metric with `Λ = 0`, `φ ≡ 0` and `V = id` solves
+Einstein's equation at every coupling while `□φ ≠ V'(φ)`. Under conservation the scalar
+path estimate forces the field to be locally constant wherever the equation fails,
+even for a discontinuous potential derivative. The level set of the field and its
+Laplacian there is both open and closed.
 
 ## ii. Key results
 
 * `PseudoRiemannian.hasDerivAt_scalarFieldAction`: the first variation of `S_φ` is
   `½ ∫ ⟨h, T_φ⟩ dvol_g`, for a `C¹` field with `V(φ)` continuous and a continuous metric, on
   manifolds with corners.
-* `PseudoRiemannian.contMDiff_scalarFieldStress`: the stress tensor of a `C¹` field is continuous.
+* `PseudoRiemannian.contMDiff_scalarFieldStress` gives continuity of the stress tensor
+  for a `C¹` field with continuous `V ∘ φ`.
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.action_stationary_scalarField_iff`: the action
   principle in the metric, `δ (S_rel + 2κ S_φ) = 0 ↔ G + Λ g = κ T_φ`.
-* `PseudoRiemannian.SatisfiesEinstein.kleinGordon_of_scalarFieldStress`: Einstein's
-  equation gives Klein–Gordon where `dφ ≠ 0`; `isEinsteinScalarSolution_iff_of_dense`: if
-  `dφ ≠ 0` on a dense set, the Einstein–scalar system is Einstein's equation.
+* `PseudoRiemannian.isEinsteinScalarSolution_iff_of_ne_zero` reduces the scalar equation to
+  the test on constant components. On a connected spacetime
+  `isEinsteinScalarSolution_iff_of_nonconstant` needs only two distinct field values.
 * `PseudoRiemannian.satisfiesEinstein_scalarFieldStress_const_iff`,
   `isEinsteinScalarSolution_const`, `isEinsteinScalarSolution_const_iff`: a constant field is
-  vacuum energy `V(c)`, and solves the system exactly at a critical point of `V`.
+  vacuum energy `V(c)`. On a nonempty manifold it solves the system exactly when
+  `V'(c) = 0` and the metric solves vacuum with cosmological constant `Λ + κ V(c)`.
 
 ## iii. Table of contents
 
@@ -241,14 +246,10 @@ variable (I M) in
 `G + Λ g = κ T` with the stress tensor `T = dφ ⊗ dφ - (½ ⟪∇φ, ∇φ⟫ + V(φ)) g` of the field `φ`, the
 field is `C²` at every point, and `V` has derivative `□φ` at `φ` there: the Klein–Gordon
 equation `□φ = V'(φ)` for the metric's Levi-Civita connection, with `V'(φ)` a true derivative
-(the convention of `JT.IsSolutionOn`). Junk derivatives do not count: the step field
-`1_{x > 0}` and the kink of `|·|` satisfy the equations read with `mvfderiv` and `deriv`, which
-are `0` where they are not differentiable (`EinsteinScalarTest.step_not_isEinsteinScalarSolution`,
-`EinsteinScalarTest.abs_not_isEinsteinScalarSolution`). The field equation is a conjunct of its
-own: Einstein's equation implies it only where `dφ ≠ 0`
-(`SatisfiesEinstein.kleinGordon_of_scalarFieldStress`), and the flat metric with
-`φ ≡ 0`, `V(φ) = φ` solves Einstein's equation at every coupling while `□φ = 0 ≠ 1 = V'(φ)`
-(`EinsteinScalarTest.satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon`). -/
+at that value. This excludes the step field at its jump and the potential
+`V = |·|` at its kink. The scalar equation is independent on constant components.
+The zero field in flat space with `Λ = 0` and `V = id` solves Einstein's equation at every
+coupling while `□φ = 0 ≠ 1 = V'(φ)`. -/
 @[expose] def IsEinsteinScalarSolution (Λ κ : ℝ) (φ : M → ℝ) (V : ℝ → ℝ) : Prop :=
   PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V) ∧
     ∀ x, ContMDiffAt I 𝓘(ℝ) 2 φ x ∧ HasDerivAt V
@@ -309,30 +310,53 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 2]
   {Λ κ : ℝ} {φ : M → ℝ} {V : ℝ → ℝ}
 
-/-- Where `dφ ≠ 0` on a dense set, the Einstein–scalar system is Einstein's equation: for a
-`C²` field and a `C¹` potential with `κ ≠ 0`, Klein–Gordon holds on the dense set
-(`SatisfiesEinstein.kleinGordon_of_scalarFieldStress`) and both sides are continuous, so
-it holds everywhere. -/
-lemma isEinsteinScalarSolution_iff_of_dense (hκ : κ ≠ 0) (hφ : ContMDiff I 𝓘(ℝ) 2 φ)
-    (hV : ContDiff ℝ 1 V) (hd : Dense {x | mvfderiv I φ x ≠ 0}) :
+/-- For nonzero coupling the only scalar equations left after Einstein's equation
+are `V'(c) = 0` on components where the field is identically `c`. In particular a
+constant open region inside a nonconstant component needs no extra test. -/
+lemma isEinsteinScalarSolution_iff_of_ne_zero (hκ : κ ≠ 0) (hφ : ContMDiff I 𝓘(ℝ) 2 φ)
+    (hV : ∀ x, DifferentiableAt ℝ V (φ x)) :
     IsEinsteinScalarSolution I M Λ κ φ V ↔
-      PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V) := by
-  have : IsContMDiffPseudoRiemannianBundle I (0 + 1) E (TangentSpace I : M → Type _) := by
-    rw [zero_add]; infer_instance
+      SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V) ∧
+        ∀ x, EqOn φ (fun _ ↦ φ x) (connectedComponent x) → HasDerivAt V 0 (φ x) := by
   have : IsManifold I (2 + 1) M := by norm_num; infer_instance
   have : ContMDiffVectorBundle (2 + 1) E (TangentSpace I : M → Type _) I := by
     norm_num; infer_instance
   have : ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 0 :=
     ContMDiffCovariantDerivative.of_le _ (n := 2) (by norm_num) (by norm_num)
-  refine ⟨And.left, fun h ↦ ⟨h, fun x ↦ ⟨hφ x, ?_⟩⟩⟩
-  have hL : ContMDiff I 𝓘(ℝ) 0 (laplacian I φ) :=
-    (pseudoLeviCivitaConnection I M).contMDiff_divergence_gradient (n := 0)
-      (hφ.of_le (by norm_num))
-  rw [congrFun (Continuous.ext_on hd (contMDiff_zero_iff.1 hL)
-    ((hV.continuous_deriv le_rfl).comp hφ.continuous) fun x hx ↦
-      h.kleinGordon_of_scalarFieldStress hκ (hφ x) ((hV.differentiable one_ne_zero) (φ x)) hx) x,
-    Function.comp_apply]
-  exact ((hV.differentiable one_ne_zero) (φ x)).hasDerivAt
+  have hm := isPseudoMetricCompatible_pseudoLeviCivitaConnection (M := M) I
+  have he := hm.kleinGordon_iff_divergenceBilin_scalarFieldStress_eq_zero
+      (fun x v ↦ by simp [torsion_pseudoLeviCivitaConnection_eq_zero]) hφ hV
+  refine and_congr_right fun h ↦ ⟨fun hk ↦ (he.mp fun x ↦ (hk x).2.deriv.symm).2,
+    fun hc x ↦ ⟨hφ x, ?_⟩⟩
+  exact (hV x).hasDerivAt.congr_deriv (he.mpr ⟨h.divergenceBilin_eq_zero hκ, hc⟩ x).symm
+
+/-- Two distinct field values suffice on a connected spacetime, even if the
+differential vanishes on an open set. -/
+lemma isEinsteinScalarSolution_iff_of_nonconstant [PreconnectedSpace M]
+    (hκ : κ ≠ 0) (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hV : ∀ z, DifferentiableAt ℝ V (φ z))
+    {x y : M} (hne : φ x ≠ φ y) :
+    IsEinsteinScalarSolution I M Λ κ φ V ↔
+      SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V) := by
+  rw [isEinsteinScalarSolution_iff_of_ne_zero hκ hφ hV]
+  refine and_iff_left_of_imp fun _ z hz ↦ ?_
+  rw [PreconnectedSpace.connectedComponent_eq_univ] at hz
+  exact (hne ((hz (mem_univ x)).trans (hz (mem_univ y)).symm)).elim
+
+/-- A dense set of regular points meets every component, ruling out constant ones. -/
+lemma isEinsteinScalarSolution_iff_of_dense (hκ : κ ≠ 0) (hφ : ContMDiff I 𝓘(ℝ) 2 φ)
+    (hV : ContDiff ℝ 1 V) (hd : Dense {x | mvfderiv I φ x ≠ 0}) :
+    IsEinsteinScalarSolution I M Λ κ φ V ↔
+      PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V) := by
+  rw [isEinsteinScalarSolution_iff_of_ne_zero hκ hφ
+    (fun z ↦ hV.differentiable one_ne_zero (φ z))]
+  have := I.locallyPathConnectedSpace
+  have := ChartedSpace.locallyConnectedSpace H M
+  refine and_iff_left_of_imp fun _ x hx ↦ ?_
+  obtain ⟨y, hy, hyx⟩ := hd.exists_mem_open isOpen_connectedComponent
+    ⟨x, mem_connectedComponent⟩
+  have he : φ =ᶠ[𝓝 y] fun _ ↦ φ x := by
+    filter_upwards [isOpen_connectedComponent.mem_nhds hyx] with z hz using hx hz
+  exact (hy (he.mvfderiv_eq.trans (mvfderiv_const _))).elim
 
 end KleinGordon
 

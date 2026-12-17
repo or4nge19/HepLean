@@ -28,13 +28,10 @@ solutions of the Einstein–scalar system.
 
 **Implementation notes**
 
-The weak form moves no derivative onto `ψ`, so it needs no boundarylessness; Green's identity
-(`IsPseudoLeviCivitaConnection.densityIntegral_mul_laplacian_sub_mul_volumeDensity`) then needs the
-compact support of `ψ` (`EinsteinScalarTest.green_deleted_false`). The coupling must be nonzero,
-and the test fields of class at most `C^∞`: at `κ = 0` the action does not see the field, and every
-compactly supported analytic test field on `ℝ` vanishes
-(`EinsteinScalarTest.action_stationary_einsteinScalar_zero_coupling`,
-`EinsteinScalarTest.kleinGordon_readout_omega_false`).
+The weak form works with a boundary. To pass to the field equation, Green's identity
+uses compact support of the test field. The line already exhibits both limitations
+of the coupled variational principle. At zero coupling the action is independent of
+the field. Compactly supported analytic tests all vanish on the line.
 
 ## ii. Key results
 
@@ -47,6 +44,8 @@ compactly supported analytic test field on `ℝ` vanishes
   `d/ds S_φ[g; φ + s ψ] = ∫ ψ (□φ - V'(φ)) dvol_g`.
 * `IsPseudoLeviCivitaConnection.forall_hasDerivAt_scalarFieldAction_add_smul_iff`: stationarity in
   the field is the Klein–Gordon equation `□φ = V'(φ)`.
+* `IsPseudoLeviCivitaConnection.stationary_scalarField_iff_divergenceBilin_eq_zero` gives
+  the equivalent conservation law and the extra condition on constant components.
 * `IsPseudoLeviCivitaConnection.action_stationary_einsteinScalar_iff`: the action principle of the
   Einstein–scalar system: the relative Einstein–Hilbert integral plus `2κ` times the scalar-field
   action is stationary in the metric and in the field exactly at the solutions of
@@ -404,6 +403,29 @@ lemma forall_hasDerivAt_scalarFieldAction_add_smul_iff (hcov : cov.IsPseudoLeviC
         rw [hKG x, sub_self, mul_zero]
         exact zero_smul ℝ (dvol x)
     rw [h0, Manifold.densityIntegral_zero]
+
+/-- The first variation in the field vanishes for all compactly supported tests
+exactly when the stress tensor is conserved and every constant component of the
+field is at a critical point of the potential. No additional boundary test is
+needed for a constant region inside a nonconstant component. -/
+lemma stationary_scalarField_iff_divergenceBilin_eq_zero
+    (hcov : cov.IsPseudoLeviCivitaConnection)
+    {r : ℕ∞ω} (hr₁ : 1 ≤ r) (hr : r ≤ ∞) [IsManifold I r M] {φ : M → ℝ}
+    (hφ : ContMDiff I 𝓘(ℝ) 2 φ) {V : ℝ → ℝ} (hV : ContDiff ℝ 1 V) :
+    (∀ (ψ : M → ℝ) (K : Set M), ContMDiff I 𝓘(ℝ) r ψ → IsCompact K → (∀ x ∉ K, ψ x = 0) →
+      HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral I (fun x ↦
+        (2⁻¹ * pseudoInner ℝ (gradient I (φ + s • ψ) x) (gradient I (φ + s • ψ) x) +
+            V ((φ + s • ψ) x)) • dvol x -
+          (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) • dvol x)) 0 0) ↔
+      (∀ x, cov.divergenceBilin (scalarFieldStress I φ V) x = 0) ∧
+        ∀ x, Set.EqOn φ (fun _ ↦ φ x) (connectedComponent x) → HasDerivAt V 0 (φ x) := by
+  have : IsManifold I (0 + 2) M := by rw [zero_add]; infer_instance
+  have : IsContMDiffPseudoRiemannianBundle I (0 + 1) E (TangentSpace I : M → Type _) := by
+    rw [zero_add]; infer_instance
+  have : ContMDiffCovariantDerivative cov 0 := hcov.contMDiffCovariantDerivative
+  exact (hcov.forall_hasDerivAt_scalarFieldAction_add_smul_iff (k := k) hr₁ hr hφ hV).trans
+    (hcov.isPseudoMetricCompatible.kleinGordon_iff_divergenceBilin_scalarFieldStress_eq_zero
+      (fun x v ↦ by simp [hcov.torsion]) hφ (fun x ↦ hV.differentiable one_ne_zero (φ x)))
 
 end FieldEquation
 
