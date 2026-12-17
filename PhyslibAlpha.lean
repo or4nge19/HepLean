@@ -1589,6 +1589,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.KretschmannValu
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.ReissnerNordstrom
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.RiemannCurv
+public import PhyslibAlpha.Relativity.General.Metrics.Spheroidal.Vacuum
 public import PhyslibAlpha.Relativity.General.PpWave
 public import PhyslibAlpha.Relativity.General.PpWave.EinsteinScalar
 public import PhyslibAlpha.Relativity.General.PpWave.Primitive

@@ -13,27 +13,18 @@ import Mathlib.Tactic.Ring
 
 /-!
 
-# The Reissner–Nordström profile in the static spheroidal chart
-
-The profile `f(r) = 1 - 2M/r + Q²/r²` as a member of the chart, with the derivatives that the
-curvature lemmas ask for and the vanishing of its off-diagonal components.
+# The Reissner–Nordström profile in the spheroidal family
 
 ## i. Overview
 
-The Reissner–Nordström spacetime describes a charged mass: the radial coordinate `ξ` and the
-angular coordinate `η` carry the profile `f(r) = 1 - 2M/r + Q²/r²`, where `M` is the mass and `Q`
-the electric charge in geometric units, and the chart metric is `ds² = -f(ξ) dt² + f(ξ)⁻¹ dξ² +
-a²(sinh²ξ + sin²η) dη² + a² sinh²ξ sin²η dφ²`. Setting `Q = 0` leaves the Schwarzschild profile,
-so the term `Q²/r²` is the only difference in the curvature, and the charts of this family share
-the profile while differing in their spatial scales.
+Here the radial function `f(ξ) = 1 - 2M/ξ + Q²/ξ²` is inserted in the spheroidal
+metric family with angular coefficients `a²(sinh²ξ + sin²η)` and `a² sinh²ξ sin²η`.
+The name refers to the profile alone. The angular coefficients affect curvature
+even when both parameters vanish, as the null contraction in `Spheroidal.Vacuum` shows.
 
-Section B records the derivative `f' = 2M/r² - 2Q²/r³` and the differentiability of `f` and of `f'`
-away from the horizon, so that the curvature lemmas of the chart apply without a caller identifying
-`deriv` itself. Section C applies the off-diagonal vanishing of `ricciComp_eq_zero_of_ne` and
-`einsteinComp_eq_zero_of_ne`.
-
-The horizons are the roots of `r² - 2Mr + Q² = 0`, which the chart excludes automatically through
-`f(r) ≠ 0`.
+The derivatives of the profile exist away from `ξ = 0`. The regular chart also
+excludes the zeros of `ξ² - 2Mξ + Q²`. The off-diagonal Ricci and Einstein components
+vanish except possibly for the two orders of the radial-polar pair.
 
 ## ii. Key results
 
@@ -113,7 +104,7 @@ nothing beyond the differentiability of Section B.
 
 -/
 
-/-- The off-diagonal Ricci components of the Reissner–Nordström metric vanish off the pair
+/-- The off-diagonal Ricci components for the Reissner–Nordström profile vanish off the pair
 `(ξ, η)`. -/
 lemma reissnerNordstrom_ricciComp_eq_zero (a M Q : ℝ) (x : SpaceTime 3)
     (hx : x ∈ (reissnerNordstrom a M Q).regular) (hr : radialCoord x ≠ 0)
@@ -126,7 +117,7 @@ lemma reissnerNordstrom_ricciComp_eq_zero (a M Q : ℝ) (x : SpaceTime 3)
     (reissnerNordstromFn_differentiableAt M Q hr)
     (reissnerNordstromFn_deriv_differentiableAt M Q hr) hσν hξη hηξ
 
-/-- The off-diagonal Einstein components of the Reissner–Nordström metric vanish off the pair
+/-- The off-diagonal Einstein components for the Reissner–Nordström profile vanish off the pair
 `(ξ, η)`. -/
 lemma reissnerNordstrom_einsteinComp_eq_zero (a M Q : ℝ) (x : SpaceTime 3)
     (hx : x ∈ (reissnerNordstrom a M Q).regular) (hr : radialCoord x ≠ 0)

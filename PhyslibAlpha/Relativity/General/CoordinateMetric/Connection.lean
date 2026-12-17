@@ -181,6 +181,20 @@ lemma curvatureTensor_eq_sum_riemannComp_mul (hcov : cov.IsPseudoLeviCivitaConne
     ContinuousLinearMap.coe_coe, hr] at h
   simpa only [R, ContinuousLinearMap.comp_apply, e.symmL_continuousLinearMapAt ht] using h
 
+/-- The Ricci tensor of the connection in an arbitrary chart, in the slot
+order of the coordinate contraction. -/
+lemma ricciComp_eq_ricci (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hy : y ∈ (chartAt H p).source) (hdom : C.domain ∈ 𝓝 (extChartAt I p y))
+    (hG : C.metricForm =ᶠ[𝓝 (extChartAt I p y)] metricInChart I p) (σ ν : Fin 1 ⊕ Fin d) :
+    C.ricciComp (extChartAt I p y) σ ν =
+      cov.ricci y ((trivializationAt (SpaceTime d) (TangentSpace I) p).symmL ℝ y (basis ν))
+        ((trivializationAt (SpaceTime d) (TangentSpace I) p).symmL ℝ y (basis σ)) := by
+  have hx := (extChartAt I p).map_source (x := y) (by simpa using hy)
+  have hg := C.eventually_differentiableAt_metricForm hx hG
+  have hΓ := C.differentiableAt_christoffelMap_of_chart hcov hx hdom hG
+  rw [C.ricciComp_eq_ricciInChart hdom hg hΓ, ricci_symmL_eq_ricciInChart hcov hy,
+    ricciInChart_apply, ricciInChart_apply, riemannInChartLM_congr hG]
+
 /-- The Einstein components are the values of the intrinsic Einstein tensor on the chart frame.
 Regularity of the connection supplies the derivatives of the Christoffel symbols. -/
 lemma einsteinComp_eq_einsteinTensor (hcov : cov.IsPseudoLeviCivitaConnection)
@@ -192,12 +206,10 @@ lemma einsteinComp_eq_einsteinTensor (hcov : cov.IsPseudoLeviCivitaConnection)
   have hx := (extChartAt I p).map_source (x := y) (by simpa using hy)
   have hg := C.eventually_differentiableAt_metricForm hx hG
   have hΓ := C.differentiableAt_christoffelMap_of_chart hcov hx hdom hG
-  rw [einsteinComp_def, C.ricciComp_eq_ricciInChart hdom hg hΓ,
+  rw [einsteinComp_def, C.ricciComp_eq_ricci hcov hy hdom hG,
     C.ricciScalar_eq_scalarCurvatureInChart hdom hg hΓ, scalarCurvatureInChart_congr hG,
     C.gComp_symm _ σ ν, ← C.metricForm_basis, hG.eq_of_nhds, metricInChart_apply hy,
-    einsteinTensor_apply, ricci_symmL_eq_ricciInChart hcov hy,
-    scalarCurvature_eq_scalarCurvatureInChart hcov hy, ricciInChart_apply, ricciInChart_apply,
-    riemannInChartLM_congr hG]
+    einsteinTensor_apply, scalarCurvature_eq_scalarCurvatureInChart hcov hy]
   ring
 
 /-- Einstein's equation at a point can be checked in any one coordinate frame. The stress
@@ -252,6 +264,31 @@ lemma satisfiesEinstein_iff_ofChart [ContMDiffCovariantDerivative
     (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I) hy ho he Λ κ (T y)
 
 end Manifold
+
+/-- Coordinate Ricci components on a regular open patch of spacetime. -/
+lemma ricciComp_eq_ricci_on_patch {U : TopologicalSpace.Opens (SpaceTime d)}
+    (hU : (U : Set (SpaceTime d)) ⊆ C.domain)
+    (hg : ∀ i j, ContDiffOn ℝ 2 (fun z ↦ C.gComp z i j) U)
+    (y : U) (σ ν : Fin 1 ⊕ Fin d) :
+    letI := C.tangentPseudoInner hU
+    letI := (C.isContMDiffPseudoRiemannianBundle_iff hU).mpr hg
+    C.ricciComp y σ ν = (pseudoLeviCivitaConnection 𝓘(ℝ, SpaceTime d) U).ricci y
+      (basis ν) (basis σ) := by
+  let _ := C.tangentPseudoInner hU
+  let _ := (C.isContMDiffPseudoRiemannianBundle_iff hU).mpr hg
+  have hdom : C.domain ∈ 𝓝 (extChartAt 𝓘(ℝ, SpaceTime d) y y) := by
+    rw [U.extChartAt_eq_coe]
+    exact mem_of_superset (U.isOpen.mem_nhds y.2) hU
+  have he : C.metricForm =ᶠ[𝓝 (extChartAt 𝓘(ℝ, SpaceTime d) y y)]
+      metricInChart 𝓘(ℝ, SpaceTime d) y := by
+    rw [U.extChartAt_eq_coe]
+    exact (TopologicalSpace.Opens.metricInChart_eventuallyEq
+      (g := C.metricForm) (fun _ _ _ ↦ rfl) y y).symm
+  have h := C.ricciComp_eq_ricci
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, SpaceTime d))
+    (U.mem_chartAt_source y y) hdom he σ ν
+  simp only [U.extChartAt_eq_coe, U.symmL_trivializationAt] at h
+  exact h
 
 /-- On an open regular patch the coordinate equations for a twice continuously differentiable
 metric are equivalent to the intrinsic equation for its tangent-space pairing. -/

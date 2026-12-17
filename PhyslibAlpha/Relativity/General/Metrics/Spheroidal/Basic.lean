@@ -29,11 +29,13 @@ Schwarzschild metric reciprocates `g_tt` in its radial slot, gives the family
 `ds² = -f(ξ) dt² + f(ξ)⁻¹ dξ² + a²(sinh²ξ + sin²η) dη² + a² sinh²ξ sin²η dφ²`
 
 of this module. It is the spheroidal analogue of `StaticSphericalMetric`: one profile `f` and a
-geometry fixed by the chart, reducing to flat space on the spheroidal chart at `f = 1`.
+geometry fixed by the chart. Even for `f = 1`, the coefficient of `dξ²` is then 1,
+where the Euclidean line element has `a²(sinh²ξ + sin²η)`. The radial null
+contraction in `Spheroidal.Vacuum` rules out flatness for this family.
 
 The metric is nondegenerate away from `f(ξ) = 0`, from the polar axis `sin η = 0`, and from the
 focus `sinh ξ = 0` where the axial scale vanishes; the focal parameter `a` must be nonzero for the
-chart to be nondegenerate. That open chart is `S.regular`.
+chart to be nondegenerate. The set `S.regular` of such points is open for continuous profiles.
 
 ## ii. Key results
 
