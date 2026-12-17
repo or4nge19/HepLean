@@ -267,6 +267,16 @@ lemma Manifold.isOrientationOn_of_eventually_eq
       hξ.symm).trans (ξ.frameSign_ite_comp
         (Manifold.det_tangentCoordChange_ne_zero I ⟨hc, mem_extChartAt_source x⟩) e)
 
+/-- The tangent bundle admits an orientation on the source of each extended chart.
+Transport the model orientation by the sign of the coordinate change. -/
+lemma Manifold.exists_isOrientationOn_extChartAt (p : M) :
+    ∃ o : M → Orientation ℝ E (Fin n), Manifold.IsOrientationOn I o (extChartAt I p).source := by
+  let e := finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)
+  refine ⟨fun y ↦ if 0 < (tangentCoordChange I p y y).det then e.orientation else -e.orientation,
+    Manifold.isOrientationOn_of_eventually_eq I fun _ hy ↦ ?_⟩
+  exact (Manifold.eventually_ite_det_tangentCoordChange I hy e.orientation).filter_mono
+    nhdsWithin_le_nhds
+
 /-- An orientation on an open submanifold transports any ambient pointwise representative
 locally by the sign of the transition. No value outside the open set is prescribed. -/
 lemma VectorBundleOrientation.eventually_eq_of_mem {U : TopologicalSpace.Opens M}

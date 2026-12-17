@@ -673,6 +673,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Leng
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.LeviCivitaVariation
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.LieDerivative
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.LocalIsometry
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.LocalPotential
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.LorentzianLength
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.MaximalCausalCurve
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.MaximizingCorner
@@ -686,6 +687,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Norm
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.NormalMaximizer
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.NullCongruence
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.NullConvergence
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.NullCoordinates
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.NullCutArea
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.NullCutAreaExpansion
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.NullEinstein

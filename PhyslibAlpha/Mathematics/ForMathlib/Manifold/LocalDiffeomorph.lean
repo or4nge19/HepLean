@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
+public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 public import PhyslibAlpha.Mathematics.ForMathlib.Analysis.Calculus.ContDiff.RCLike
@@ -189,5 +190,32 @@ lemma Manifold.image_mem_nhds_of_isInvertible_mfderiv [IsRCLikeNormedField 𝕜]
     (hx : I.IsInteriorPoint x) (hd : (mfderiv I I' φ x).IsInvertible) :
     φ '' U ∈ 𝓝 (φ x) :=
   (hφ.contMDiffAt hU).map_nhds_eq_of_isInvertible_mfderiv (by simp) hx hd ▸ image_mem_map hU
+
+/-- The second coordinate of a local diffeomorphism to a product is a submersion. -/
+lemma IsLocalDiffeomorphAt.surjective_mvfderiv_snd
+    {n : ℕ∞ω} {F G : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    [NormedAddCommGroup G] [NormedSpace 𝕜 G] {f : M → F × G} {x : M}
+    (h : IsLocalDiffeomorphAt I 𝓘(𝕜, F × G) n f x) (hn : n ≠ 0) :
+    Function.Surjective (mvfderiv I (Prod.snd ∘ f) x) := by
+  have hs : Function.Surjective (mvfderiv I f x) :=
+    (h.isInvertible_mfderiv hn).surjective
+  intro w
+  obtain ⟨u, hu⟩ := hs (0, w)
+  refine ⟨u, ?_⟩
+  rw [mvfderiv_comp_apply x differentiableAt_snd.mdifferentiableAt
+    (h.mdifferentiableAt hn), mvfderiv_eq_fderiv, fderiv_snd]
+  exact congrArg Prod.snd hu
+
+/-- A coordinate of a local diffeomorphism to a nontrivial factor cannot be critical. -/
+lemma IsLocalDiffeomorphAt.mvfderiv_snd_ne_zero
+    {n : ℕ∞ω} {F G : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    [NormedAddCommGroup G] [NormedSpace 𝕜 G] [Nontrivial G] {f : M → F × G} {x : M}
+    (h : IsLocalDiffeomorphAt I 𝓘(𝕜, F × G) n f x) (hn : n ≠ 0) :
+    mvfderiv I (Prod.snd ∘ f) x ≠ 0 := by
+  intro he
+  obtain ⟨w, hw⟩ := exists_ne (0 : G)
+  obtain ⟨u, hu⟩ := h.surjective_mvfderiv_snd hn w
+  rw [he] at hu
+  exact hw hu.symm
 
 end

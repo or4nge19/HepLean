@@ -209,13 +209,7 @@ lemma exists_local_killing_of_vacuum (p : B × F)
       pseudoInner ℝ (liftB IB IF K y) (liftB IB IF K y) =
         (-1 : ℝ) ^ PseudoInnerProductSpace.index (TangentSpace IB y.1) *
           pseudoInner ℝ (gradient IB f y.1) (gradient IB f y.1) := by
-  let e := finBasisOfFinrankEq ℝ EB (Fact.out : finrank ℝ EB = 2)
-  let o := fun b : B ↦ if 0 < (tangentCoordChange IB p.1 b b).det then
-    e.orientation else -e.orientation
-  have ho : Manifold.IsOrientationOn IB o (extChartAt IB p.1).source :=
-    Manifold.isOrientationOn_of_eventually_eq IB fun _ hb ↦
-      (Manifold.eventually_ite_det_tangentCoordChange IB hb e.orientation).filter_mono
-        nhdsWithin_le_nhds
+  obtain ⟨o, ho⟩ := Manifold.exists_isOrientationOn_extChartAt IB (n := 2) p.1
   let K := fun b ↦ areaDual (o b) (gradient IB f b)
   refine ⟨K, ?_⟩
   filter_upwards [continuousAt_fst.eventually (extChartAt_source_mem_nhds (I := IB) p.1),

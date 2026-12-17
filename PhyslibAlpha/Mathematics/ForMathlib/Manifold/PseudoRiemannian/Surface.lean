@@ -84,14 +84,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "μ" => Manifold.volumeDensity (n := 2) I (fun x : M ↦
   (pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ))
 
-/-- The area of a frame changes at the trace rate. The frame need not be orthogonal
-and either vector may be null. -/
-lemma CovariantDerivative.IsPseudoMetricCompatible.mvfderiv_area
-    (hc : cov.IsPseudoMetricCompatible) (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x)
-    (hi : LinearIndependent ℝ ![X x, Y x]) (u : TangentSpace I x) {a b c d : ℝ}
-    (h₁ : cov X x u = a • X x + b • Y x) (h₂ : cov Y x u = c • X x + d • Y x) :
-    MDiffAt (fun y ↦ μ y ![X y, Y y]) x ∧
-      mvfderiv I (fun y ↦ μ y ![X y, Y y]) x u = (a + d) * μ x ![X x, Y x] := by
+omit [IsManifold I 1 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I] in
+private lemma area_eq_sqrt_abs (hi : LinearIndependent ℝ ![X x, Y x]) :
+    let D := fun y ↦ pseudoInner ℝ (X y) (X y) * pseudoInner ℝ (Y y) (Y y) -
+      pseudoInner ℝ (X y) (Y y) * pseudoInner ℝ (X y) (Y y)
+    (fun y ↦ μ y ![X y, Y y]) = (fun y ↦ √|D y|) ∧ D x ≠ 0 := by
   let D := fun y ↦ pseudoInner ℝ (X y) (X y) * pseudoInner ℝ (Y y) (Y y) -
     pseudoInner ℝ (X y) (Y y) * pseudoInner ℝ (X y) (Y y)
   have hμ : (fun y ↦ μ y ![X y, Y y]) = fun y ↦ √|D y| := by
@@ -109,6 +107,19 @@ lemma CovariantDerivative.IsPseudoMetricCompatible.mvfderiv_area
     rw [congrFun hμ x] at hm
     intro hz
     simp [hz] at hm
+  exact ⟨hμ, hn⟩
+
+/-- The area of a frame changes at the trace rate. The frame need not be orthogonal
+and either vector may be null. -/
+lemma CovariantDerivative.IsPseudoMetricCompatible.mvfderiv_area
+    (hc : cov.IsPseudoMetricCompatible) (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x)
+    (hi : LinearIndependent ℝ ![X x, Y x]) (u : TangentSpace I x) {a b c d : ℝ}
+    (h₁ : cov X x u = a • X x + b • Y x) (h₂ : cov Y x u = c • X x + d • Y x) :
+    MDiffAt (fun y ↦ μ y ![X y, Y y]) x ∧
+      mvfderiv I (fun y ↦ μ y ![X y, Y y]) x u = (a + d) * μ x ![X x, Y x] := by
+  let D := fun y ↦ pseudoInner ℝ (X y) (X y) * pseudoInner ℝ (Y y) (Y y) -
+    pseudoInner ℝ (X y) (Y y) * pseudoInner ℝ (X y) (Y y)
+  obtain ⟨hμ, hn⟩ := area_eq_sqrt_abs hi
   have hxx := hX.pseudoInner_bundle hX
   have hyy := hY.pseudoInner_bundle hY
   have hxy := hX.pseudoInner_bundle hY
@@ -354,12 +365,12 @@ omit [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I] in
 private lemma chartFrame (ho : Manifold.IsOrientationOn I o U) (hU : IsOpen U) (hx : x ∈ U) :
     ∃ (X Y : Π y : M, TangentSpace I y) (s : ℝ),
-      MDiffAt (T% X) x ∧ MDiffAt (T% Y) x ∧ LinearIndependent ℝ ![X x, Y x] ∧
+      CMDiffAt 1 (T% X) x ∧ CMDiffAt 1 (T% Y) x ∧ LinearIndependent ℝ ![X x, Y x] ∧
         ∀ᶠ y in 𝓝 x, (o y).frameSign ![X y, Y y] = s := by
   let b : Fin 2 → Π y : M, TangentSpace I y := fun i y ↦ tangentCoordChange I x y y (𝐞 i)
-  have hd (i : Fin 2) : MDiffAt (T% (b i)) x := by
-    rw [mdifferentiableAt_section]
-    refine (mdifferentiableAt_const (c := 𝐞 i)).congr_of_eventuallyEq ?_
+  have hd (i : Fin 2) : CMDiffAt 1 (T% (b i)) x := by
+    rw [contMDiffAt_section_iff]
+    refine (contMDiffAt_const (c := 𝐞 i)).congr_of_eventuallyEq ?_
     filter_upwards [extChartAt_source_mem_nhds (I := I) x] with y hy
     exact (tangentCoordChange_comp (I := I) (w := x) (x := y) (y := x) (z := y) (v := 𝐞 i)
       ⟨⟨hy, mem_extChartAt_source y⟩, hy⟩).trans (tangentCoordChange_self hy)
@@ -377,6 +388,32 @@ private lemma chartFrame (ho : Manifold.IsOrientationOn I o U) (hU : IsOpen U) (
     rw [← h]
     exact Orientation.frameSign_ite_comp _
       (Manifold.det_tangentCoordChange_ne_zero I ⟨hy, mem_extChartAt_source y⟩) _
+
+omit [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I] in
+/-- The area dual preserves C¹ regularity, including at the zeros of the field. -/
+lemma _root_.ContMDiffAt.areaDual (hZ : CMDiffAt 1 (T% Z) x)
+    (ho : Manifold.IsOrientationOn I o U) (hU : IsOpen U) (hx : x ∈ U) :
+    CMDiffAt 1 (T% (fun y ↦ areaDual (o y) (Z y))) x := by
+  obtain ⟨X, Y, s, hX, hY, hi, hs⟩ := chartFrame ho hU hx
+  let r := fun y ↦ μ y ![X y, Y y]
+  have hr : r x ≠ 0 := (area_ne_zero_iff _ _).mpr hi
+  have hd : CMDiffAt 1 r x := by
+    obtain ⟨he, hn⟩ := area_eq_sqrt_abs hi
+    have hxy := hX.pseudoInner_bundle hY
+    have hD := ((hX.pseudoInner_bundle hX).mul (hY.pseudoInner_bundle hY)).sub (hxy.mul hxy)
+    unfold r
+    rw [he]
+    have hs := (Real.contDiffAt_sqrt (n := 1) (abs_ne_zero.mpr hn)).comp _ (contDiffAt_abs hn)
+    have h := hs.contMDiffAt.comp x hD
+    exact h
+  have hW := ((hZ.pseudoInner_bundle hX).smul_section hY).add_section
+    ((hZ.pseudoInner_bundle hY).neg.smul_section hX)
+  have hc := (contMDiffAt_const (c := s)).smul_section hW
+  refine ((hd.inv₀ hr).smul_section hc).congr_of_eventuallyEq ?_
+  filter_upwards [hs, hd.continuousAt.eventually_ne hr] with y hy hy'
+  apply congrArg (TotalSpace.mk' E y)
+  exact (inv_smul_smul₀ hy' _).symm.trans (congrArg ((r y)⁻¹ • ·)
+    ((volumeDensity_smul_areaDual (o y) (Z y) (X y) (Y y)).trans (by rw [hy]; rfl)))
 
 omit [Fact (finrank ℝ E = 2)] in
 private lemma cov_contraction (hc : cov.IsPseudoMetricCompatible)
@@ -408,7 +445,9 @@ lemma cov_areaDual (hc : cov.IsPseudoMetricCompatible) (ho : Manifold.IsOrientat
     (hU : IsOpen U) (hx : x ∈ U) (hZ : MDiffAt (T% Z) x) :
     let K := fun y ↦ areaDual (o y) (Z y)
     MDiffAt (T% K) x ∧ ∀ u : TangentSpace I x, cov K x u = areaDual (o x) (cov Z x u) := by
-  obtain ⟨X, Y, s, hX, hY, hi, hs⟩ := chartFrame ho hU hx
+  obtain ⟨X, Y, s, hX', hY', hi, hs⟩ := chartFrame ho hU hx
+  have hX := hX'.mdifferentiableAt one_ne_zero
+  have hY := hY'.mdifferentiableAt one_ne_zero
   let r := fun y ↦ μ y ![X y, Y y]
   let K := fun y ↦ areaDual (o y) (Z y)
   let W := (fun y ↦ pseudoInner ℝ (Z y) (X y)) • Y + (fun y ↦ -pseudoInner ℝ (Z y) (Y y)) • X
