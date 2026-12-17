@@ -208,28 +208,27 @@ regular chart. The two scales this rests on are `C²` in `Spheroidal/Coordinates
 
 -/
 
+open scoped ContDiff in
+/-- The metric has precisely the regularity of its radial profile wherever
+the latter is nonzero. -/
+lemma contDiffAt_gComp_iff {n : ℕ∞ω} (S : SpheroidalMetric) (x : SpaceTime 3)
+    (hx : S.metricFn (radialCoord x) ≠ 0) :
+    (∀ i j, ContDiffAt ℝ n (fun y ↦ S.gComp y i j) x) ↔
+      ContDiffAt ℝ n S.metricFn (radialCoord x) := by
+  have hr : ContDiffAt ℝ n radialCoord x :=
+    (Lorentz.Vector.coordCLM (Sum.inr 0 : Fin 1 ⊕ Fin 3)).contDiff.contDiffAt
+  have hp : ContDiffAt ℝ n polarAngle x :=
+    (Lorentz.Vector.coordCLM (Sum.inr 1 : Fin 1 ⊕ Fin 3)).contDiff.contDiffAt
+  refine S.components.contDiffAt_gComp_iff_of_radial x S.metricFn hx
+    (fun y ↦ S.gComp_tt y 0) S.gComp_xixi ?_ ?_
+  · exact contDiffAt_const.mul ((hr.sinh.pow 2).add (hp.sin.pow 2))
+  · exact contDiffAt_const.mul ((hr.sinh.pow 2).mul (hp.sin.pow 2))
+
 /-- The covariant metric components are `C²` at a regular point whose profile is. -/
 lemma contDiffAt_two_gComp (S : SpheroidalMetric) (x : SpaceTime 3) (hx : x ∈ S.regular)
     (hc2 : ContDiffAt ℝ 2 S.metricFn (radialCoord x)) :
-    ∀ i j, ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.gComp y i j) x := by
-  have hf : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radialCoord y)) x := by
-    simpa only [radialCoord] using contDiffAt_two_comp_coord S.metricFn x (Sum.inr 0) hc2
-  have hscale : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.scale y) x :=
-    contDiffAt_two_scale S x
-  have haxial : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.axialScale y) x :=
-    contDiffAt_two_axialScale S x
-  intro i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [gComp, StaticDiagonal.gComp, components, spatialDiag, Sum.elim_inl, Sum.elim_inr,
-      reduceIte, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq, Sum.inr.injEq, Sum.inl_ne_inr,
-      Sum.inr_ne_inl,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] <;>
-    first
-      | exact contDiffAt_const
-      | exact hf.neg
-      | exact hf.inv hx.1
-      | exact hscale
-      | exact haxial
+    ∀ i j, ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.gComp y i j) x :=
+  (S.contDiffAt_gComp_iff x hx.1).mpr hc2
 
 end SpheroidalMetric
 

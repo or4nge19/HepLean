@@ -53,8 +53,7 @@ namespace GeneralRelativity.Metrics.Spherical
 -/
 
 lemma isOpenMap_radius : IsOpenMap radius :=
-  (Lorentz.Vector.coordCLM (Sum.inr 0 : Fin 1 ⊕ Fin 3)).isOpenMap
-    (fun r ↦ ⟨pointAt r 0, radius_pointAt r 0⟩)
+  SpaceTime.isOpenMap_coord (Sum.inr 0)
 
 variable {S : StaticSphericalMetric} {U : Opens (SpaceTime 3)}
 

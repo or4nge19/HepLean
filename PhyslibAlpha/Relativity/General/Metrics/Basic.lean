@@ -196,7 +196,7 @@ lemma deriv_sin_sq_coord (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
 lemma contDiffAt_two_comp_coord (f : ℝ → ℝ) (x : SpaceTime 3) (ν : Fin 1 ⊕ Fin 3)
     (hc2 : ContDiffAt ℝ 2 f (x ν)) :
     ContDiffAt ℝ 2 (fun y : SpaceTime 3 => f (y ν)) x :=
-  hc2.comp x (SpaceTime.contDiffAt_coord ν 2 x)
+  (SpaceTime.contDiffAt_comp_coord_iff ν x f).mpr hc2
 
 /-!
 
@@ -250,6 +250,36 @@ lemma ginvComp_diag (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) : C.ginvComp x μ �
 @[simp]
 lemma gComp_off (x : SpaceTime 3) {μ ν : Fin 1 ⊕ Fin 3} (h : μ ≠ ν) : C.gComp x μ ν = 0 := by
   simp [gComp, h]
+
+open scoped ContDiff in
+/-- In a static diagonal chart with reciprocal time and radial coefficients,
+regularity of the metric is equivalent to that of its profile wherever the two
+angular coefficients are regular. -/
+lemma contDiffAt_gComp_iff_of_radial {n : ℕ∞ω} (x : SpaceTime 3) (f : ℝ → ℝ)
+    (hx : f (x (Sum.inr 0)) ≠ 0)
+    (ht : ∀ y, C.gComp y (Sum.inl 0) (Sum.inl 0) = -f (y (Sum.inr 0)))
+    (hr : ∀ y, C.gComp y (Sum.inr 0) (Sum.inr 0) = (f (y (Sum.inr 0)))⁻¹)
+    (h₁ : ContDiffAt ℝ n (fun y ↦ C.gComp y (Sum.inr 1) (Sum.inr 1)) x)
+    (h₂ : ContDiffAt ℝ n (fun y ↦ C.gComp y (Sum.inr 2) (Sum.inr 2)) x) :
+    (∀ i j, ContDiffAt ℝ n (fun y ↦ C.gComp y i j) x) ↔ ContDiffAt ℝ n f (x (Sum.inr 0)) := by
+  rw [← SpaceTime.contDiffAt_comp_coord_iff (Sum.inr 0) x f]
+  constructor
+  · intro h
+    simpa only [ht, neg_neg] using (h (Sum.inl 0) (Sum.inl 0)).neg
+  · intro hf i j
+    by_cases hij : i = j
+    · subst j
+      rcases i with t | i
+      · rw [Subsingleton.elim t 0]
+        simp_rw [ht]
+        exact hf.neg
+      · rcases show i = 0 ∨ i = 1 ∨ i = 2 from by fin_cases i <;> simp with rfl | rfl | rfl
+        · simp_rw [hr]
+          exact hf.inv hx
+        · exact h₁
+        · exact h₂
+    · simp_rw [C.gComp_off _ hij]
+      exact contDiffAt_const
 
 /-- Off-diagonal inverse metric components vanish, so the inverse metric is diagonal. -/
 @[simp]

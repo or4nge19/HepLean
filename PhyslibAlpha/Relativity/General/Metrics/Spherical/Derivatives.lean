@@ -287,36 +287,14 @@ lemma contDiffAt_gComp_iff {n : ℕ∞ω} (S : StaticSphericalMetric) (x : Space
     (hx : S.metricFn (radius x) ≠ 0) :
     (∀ i j, ContDiffAt ℝ n (fun y ↦ gComp S y i j) x) ↔
       ContDiffAt ℝ n S.metricFn (radius x) := by
-  constructor
-  · intro h
-    let l := fun r : ℝ ↦ x + (r - radius x) • Lorentz.Vector.basis (Sum.inr 0)
-    have hl : ContDiffAt ℝ n l (radius x) :=
-      contDiffAt_const.add ((contDiffAt_id.sub contDiffAt_const).smul contDiffAt_const)
-    have hlx : l (radius x) = x := by simp [l]
-    have hr (r : ℝ) : radius (l r) = r := by
-      simp [l, radius, Lorentz.Vector.basis_apply]
-    have ht := h (Sum.inl 0) (Sum.inl 0)
-    rw [← hlx] at ht
-    simpa only [Function.comp_def, gComp_tt, hr, neg_neg] using (ht.comp _ hl).neg
-  · intro hf i j
-    by_cases hij : i = j
-    · subst j
-      have hr : ContDiffAt ℝ n radius x :=
-        (Lorentz.Vector.coordCLM (Sum.inr 0 : Fin 1 ⊕ Fin 3)).contDiff.contDiffAt
-      have hp : ContDiffAt ℝ n polar x :=
-        (Lorentz.Vector.coordCLM (Sum.inr 1 : Fin 1 ⊕ Fin 3)).contDiff.contDiffAt
-      rcases i with i | i
-      · simp_rw [gComp_tt]
-        exact (hf.comp x hr).neg
-      · rcases show i = 0 ∨ i = 1 ∨ i = 2 from by fin_cases i <;> simp with rfl | rfl | rfl
-        · simp_rw [gComp_rr]
-          exact (hf.comp x hr).inv hx
-        · simp_rw [gComp_thetatheta]
-          exact hr.pow 2
-        · simp_rw [gComp_phiphi]
-          exact (hr.pow 2).mul (hp.sin.pow 2)
-    · simp_rw [gComp_off _ _ hij]
-      exact contDiffAt_const
+  have hr : ContDiffAt ℝ n radius x :=
+    (Lorentz.Vector.coordCLM (Sum.inr 0 : Fin 1 ⊕ Fin 3)).contDiff.contDiffAt
+  have hp : ContDiffAt ℝ n polar x :=
+    (Lorentz.Vector.coordCLM (Sum.inr 1 : Fin 1 ⊕ Fin 3)).contDiff.contDiffAt
+  refine (components S).contDiffAt_gComp_iff_of_radial x S.metricFn hx
+    (fun y ↦ gComp_tt S y 0) (gComp_rr S) ?_ ?_
+  · exact hr.pow 2
+  · exact (hr.pow 2).mul (hp.sin.pow 2)
 
 /-- The covariant metric components are `C²` at a regular point whose radial profile is. -/
 lemma contDiffAt_two_gComp (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)

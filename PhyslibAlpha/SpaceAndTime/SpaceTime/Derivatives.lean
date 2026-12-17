@@ -7,6 +7,7 @@ module
 
 public import Physlib.SpaceAndTime.SpaceTime.Derivatives
 import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.Tactic.Ring
 
 /-!
@@ -328,5 +329,28 @@ lemma contDiff_coord {d : ℕ} (ν : Fin 1 ⊕ Fin d) (n : ℕ) :
 lemma contDiffAt_coord {d : ℕ} (ν : Fin 1 ⊕ Fin d) (n : ℕ) (x : SpaceTime d) :
     ContDiffAt ℝ n (fun y : SpaceTime d => y ν) x :=
   (contDiff_coord ν n).contDiffAt
+
+/-- A spacetime coordinate maps open patches to open intervals or unions of them. -/
+lemma isOpenMap_coord {d : ℕ} (ν : Fin 1 ⊕ Fin d) :
+    IsOpenMap (fun x : SpaceTime d ↦ x ν) := by
+  apply (Lorentz.Vector.coordCLM ν).isOpenMap
+  intro t
+  exact ⟨t • Lorentz.Vector.basis ν, by
+    simp [Lorentz.Vector.coordCLM_apply, Lorentz.Vector.basis_apply]⟩
+
+open scoped ContDiff in
+/-- A profile read through any spacetime coordinate has precisely the regularity of
+the original profile. The affine line through the event gives a smooth local section. -/
+lemma contDiffAt_comp_coord_iff {d : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {n : ℕ∞ω} (ν : Fin 1 ⊕ Fin d) (x : SpaceTime d) (f : ℝ → F) :
+    ContDiffAt ℝ n (fun y : SpaceTime d ↦ f (y ν)) x ↔ ContDiffAt ℝ n f (x ν) := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h.comp x (Lorentz.Vector.coordCLM ν).contDiff.contDiffAt⟩
+  let l := fun t : ℝ ↦ x + (t - x ν) • Lorentz.Vector.basis ν
+  have hl : ContDiffAt ℝ n l (x ν) :=
+    contDiffAt_const.add ((contDiffAt_id.sub contDiffAt_const).smul contDiffAt_const)
+  have hlx : l (x ν) = x := by simp [l]
+  have hr (t : ℝ) : l t ν = t := by simp [l, Lorentz.Vector.basis_apply]
+  rw [← hlx] at h
+  simpa only [Function.comp_def, hr] using h.comp _ hl
 
 end SpaceTime
