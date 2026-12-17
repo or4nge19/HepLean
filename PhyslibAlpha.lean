@@ -734,6 +734,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Vari
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.VectorSpace
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Velocity
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.Basic
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.Birkhoff
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.CauchySlice
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.Causal
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.CausalCut
