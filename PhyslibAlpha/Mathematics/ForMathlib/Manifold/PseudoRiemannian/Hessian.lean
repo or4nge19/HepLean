@@ -26,6 +26,8 @@ torsion assumption is made, and the identities hold in every signature.
 * `CovariantDerivative.IsPseudoMetricCompatible.cov_gradient`: `∇ grad f = (H^f)♯`.
 * `CovariantDerivative.IsPseudoMetricCompatible.hessian_eq_inner_cov_gradient`:
   `H^f(u, v) = ⟪∇_u grad f, v⟫`.
+* `CovariantDerivative.IsPseudoMetricCompatible.mvfderiv_gradient_sq` differentiates the squared
+  length of a gradient without a causality assumption.
 * `CovariantDerivative.IsPseudoMetricCompatible.divergence_gradient_eq_trace_hessian`:
   `Δf = tr (H^f)♯`.
 
@@ -74,6 +76,17 @@ lemma hessian_eq_inner_cov_gradient (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
     cov.hessian (trivial I M ℝ) f x u v = pseudoInner ℝ (cov (gradient I f) x u) v := by
   simp only [hcov.cov_gradient hf, ContinuousLinearMap.comp_apply,
     PseudoInnerProductSpace.pseudoInner_sharpL_left]
+
+/-- The squared length of the gradient differentiates to twice the Hessian paired with
+the gradient, including for null and zero gradients. -/
+lemma mvfderiv_gradient_sq (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) (v : TangentSpace I x) :
+    mvfderiv I (fun y ↦ pseudoInner ℝ (gradient I f y) (gradient I f y)) x v =
+      2 * cov.hessian (trivial I M ℝ) f x v (gradient I f x) := by
+  have hd := hf.mdifferentiableAt_gradient
+  have he := hcov.mvfderiv_inner_eq (fun _ ↦ v) hd hd
+  beta_reduce at he
+  rw [he, hcov.hessian_eq_inner_cov_gradient hf, two_mul,
+    real_pseudoInner_comm (cov (gradient I f) x v) (gradient I f x)]
 
 /-- The Laplacian is the metric trace of the Hessian (O'Neill, after Definition 3.50:
 `Δf = C₁₂(H^f)`), the inverse-metric trace of the covariant Hessian. -/

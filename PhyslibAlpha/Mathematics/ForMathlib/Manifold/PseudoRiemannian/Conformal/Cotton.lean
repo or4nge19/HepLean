@@ -190,11 +190,8 @@ lemma IsPseudoMetricCompatible.mvfderiv_half_gradient_sq
     mvfderiv I (fun y ↦ pseudoInner ℝ (gradient I φ y) (gradient I φ y) * (2 : ℝ)⁻¹) x u =
       cov.hessian (trivial I M ℝ) φ x u (gradient I φ x) := by
   have hU := hφ.mdifferentiableAt_gradient
-  have h := hc.mvfderiv_inner_eq (extend E u) hU hU
-  simp only [extend_apply_self] at h
-  rw [real_pseudoInner_comm (cov (gradient I φ) x u) (gradient I φ x)] at h
   rw [mvfderiv_fun_mul (hU.pseudoInner_bundle hU) mdifferentiableAt_const, mvfderiv_const,
-    add_apply, smul_apply, smul_apply, h, hc.hessian_eq_inner_cov_gradient hφ]
+    add_apply, smul_apply, smul_apply, hc.mvfderiv_gradient_sq hφ]
   simp only [zero_apply, smul_eq_mul]
   ring
 
