@@ -6,7 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.NullCoordinates
-public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.Mass
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.WarpedProduct.Critical
 
 /-!
 # The local metric of a vacuum warped product
@@ -100,34 +100,22 @@ lemma horizontal_vacuum_iff_exists_areal_coordinates (hp : IB.IsInteriorPoint b)
   let mass := fun y ↦ tangherliniMass n k Λ (f y) (A y)
   have hc := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := B) IB
   have hf' := (contMDiffAt_iff_contMDiffAt_nhds (by norm_num)).mp hf
-  have : Nontrivial EF := Module.nontrivial_of_finrank_eq_succ hd
-  have hF := (DF).scalarCurvature_eq_normalized hd q
-  have he (y : B) (hy : ContMDiffAt IB 𝓘(ℝ) 2 f y) :=
-    hW.einsteinTensor_inlT_add_smul_eq_zero_iff_of_finrank_eq_two
-      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (IB.prod IF))
-      hc (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection IF)
-      Fact.out (x := (y, q)) hF hy Λ
+  have hiff := hW.horizontal_vacuum_iff_hessian (Λ := Λ) (q := q) hd hf
+  dsimp only at hiff
+  rw [hiff]
   have ha : ∀ᶠ y in 𝓝 b, MDiffAt A y := hf'.mono fun _ hy ↦
     hy.mdifferentiableAt_gradient.pseudoInner_bundle hy.mdifferentiableAt_gradient
   have hmiff := eventuallyEq_tangherliniMass_iff n k Λ (hW.ne_zero b)
     (hf'.mono fun _ hy ↦ hy.mdifferentiableAt two_ne_zero) ha
   constructor
   · rintro ⟨hne, h⟩
-    have hr := (hf'.and h).mono fun y hy ↦ (he y hy.1).mp hy.2
-    have hm : mass =ᶠ[𝓝 b] fun _ ↦ mass b := by
-      apply hmiff.mpr
-      filter_upwards [hf', hr] with y hy hry
-      intro u
-      rw [hd] at hry
-      unfold A
-      rw [hc.isPseudoMetricCompatible.mvfderiv_gradient_sq_of_hessian hy hry.1, hry.2]
-      push_cast
-      ring
+    have hm := eventuallyEq_tangherliniMass_of_hessian hc.isPseudoMetricCompatible hf
+      (hW.ne_zero b) (n := n) (k := k) (Λ := Λ) rfl h
     have hs : ∀ᶠ y in 𝓝 b, ∃ t : ℝ, ∀ u w : TangentSpace IB y,
         ((DB).hessian (trivial IB B ℝ) f y u w : ℝ) = t * pseudoInner ℝ u w := by
-      filter_upwards [hr] with y hy
-      refine ⟨laplacian IB f y / 2, fun u w ↦ ?_⟩
-      rw [hy.1]
+      filter_upwards [h] with y hy
+      refine ⟨n * mass b / f y ^ (n + 1) - 2 * Λ * f y / ((n + 1) * (n + 2)), fun u w ↦ ?_⟩
+      rw [hy]
       rfl
     obtain ⟨v, hv, hg⟩ := (exists_null_coordinates_iff_of_hessian hc hp hi hf hs).mp hne
     refine ⟨v, hv, ?_⟩
@@ -161,13 +149,7 @@ lemma horizontal_vacuum_iff_exists_areal_coordinates (hp : IB.IsInteriorPoint b)
       hp'.eventually_nhds] with y hy hy' ha' hpair
     have hh := hessian_eq_smul_of_null_gradient hc hy' hy
       (hpair.mono fun _ hz ↦ ⟨hz.1, hz.2.1⟩) ha'
-    have hl := hc.laplacian_eq_of_hessian_eq_smul hy hh
-    rw [show finrank ℝ EB = 2 from Fact.out, Nat.cast_ofNat, mul_div_cancel₀ _ two_ne_zero] at hl
-    apply (he y hy).mpr
-    refine ⟨by rw [hl]; exact hh, ?_⟩
-    rw [hl, hd]
-    unfold k A
-    push_cast
-    ring
+    have hm' : tangherliniMass n k Λ (f y) (A y) = mass b := hpair.self_of_nhds.2.2
+    rw [hh, radial_trace_div_two_eq (hW.ne_zero y), hm']
 
 end PseudoRiemannian.IsWarpedProduct

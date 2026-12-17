@@ -68,6 +68,14 @@ lemma tangherliniMass_eq_iff {n : ℕ} {k Λ r a m : ℝ} (hr : r ≠ 0) :
     field_simp
     ring
 
+/-- Half the radial trace term expressed in terms of the mass. -/
+lemma radial_trace_div_two_eq {r : ℝ} (hr : r ≠ 0) (n : ℕ) (k Λ a : ℝ) :
+    (n * (k - a) / r - 2 * Λ * r / (n + 1)) / 2 =
+      n * tangherliniMass n k Λ r a / r ^ (n + 1) - 2 * Λ * r / ((n + 1) * (n + 2)) := by
+  simp only [tangherliniMass, pow_add, pow_one]
+  field_simp
+  ring
+
 section
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

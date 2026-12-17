@@ -263,8 +263,7 @@ lemma IsReducedEinsteinAt.cov_areaDual_gradient {n : ℕ} {k Λ : ℝ} {f : M �
   rw [cov_areaDual_gradient_of_hessian hc ho hU hx hf h.hessian_eq]
   congr 1
   rw [h.laplacian_eq, Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
-  simp only [tangherliniMass, pow_add, pow_one]
-  field_simp
+  rw [← radial_trace_div_two_eq hr]
   ring
 
 end PseudoRiemannian
