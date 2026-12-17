@@ -266,6 +266,43 @@ lemma einsteinTensor_inrT_inrT_of_ricci_eq (hf : CMDiffAt 2 f x.1) {lam : ℝ}
   ring
 
 omit hcov hcovB hcovF [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB] in
+/-- The vertical block at a single point determines the Ricci tensor of the fibre there. -/
+lemma ricci_inrT_eq_smul_iff
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection (IB.prod IF) (B × F)) 1]
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection IF F) 1]
+    {b : B} {q : F} (hf : CMDiffAt 2 f b) (c : ℝ) :
+    (∀ v w : TangentSpace IF q,
+      (pseudoLeviCivitaConnection (IB.prod IF) (B × F)).ricci (b, q)
+        (inrT IB IF (b, q) v) (inrT IB IF (b, q) w) =
+        c * pseudoInner ℝ (inrT IB IF (b, q) v) (inrT IB IF (b, q) w)) ↔
+    (pseudoLeviCivitaConnection IF F).ricci q =
+      (c * f b ^ 2 + f b * laplacian IB f b + (finrank ℝ EF - 1) *
+        pseudoInner ℝ (gradient IB f b) (gradient IB f b)) •
+      PseudoInnerProductSpace.pseudoInnerSL := by
+  have h0 := hW.ne_zero b
+  have he (v w : TangentSpace IF q) :
+      (pseudoLeviCivitaConnection (IB.prod IF) (B × F)).ricci (b, q)
+        (inrT IB IF (b, q) v) (inrT IB IF (b, q) w) =
+        c * pseudoInner ℝ (inrT IB IF (b, q) v) (inrT IB IF (b, q) w) ↔
+      (pseudoLeviCivitaConnection IF F).ricci q v w =
+        (c * f b ^ 2 + f b * laplacian IB f b + (finrank ℝ EF - 1) *
+          pseudoInner ℝ (gradient IB f b) (gradient IB f b)) * pseudoInner ℝ v w := by
+    rw [hW.ricci_inrT_inrT
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hf, hW.inner_inrT_inrT]
+    field_simp
+    constructor <;> intro h <;> linear_combination h
+  constructor
+  · intro h
+    ext v w
+    exact (he v w).mp (h v w)
+  · intro h v w
+    apply (he v w).mpr
+    rw [h]
+    rfl
+
+omit hcov hcovB hcovF [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB] in
 /-- The vertical Ricci equation of an Einstein warped product forces its fibre to be
 Einstein. Evaluating at any one base point fixes the Einstein constant on the entire fibre. -/
 lemma isEinstein_fiber
@@ -274,20 +311,51 @@ lemma isEinstein_fiber
     {b : B} (hf : CMDiffAt 2 f b) {c : ℝ} (h : IsEinstein (IB.prod IF) (B × F) c) :
     IsEinstein IF F (c * f b ^ 2 + f b * laplacian IB f b + (finrank ℝ EF - 1) *
       pseudoInner ℝ (gradient IB f b) (gradient IB f b)) := by
-  intro q
-  ext v w
-  have he := h.ricci_apply (b, q) (inrT IB IF (b, q) v) (inrT IB IF (b, q) w)
-  rw [hW.ricci_inrT_inrT
-    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
-    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
-    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hf, hW.inner_inrT_inrT] at he
-  have hi : (PseudoInnerProductSpace.pseudoInnerSL :
-      TangentSpace IF q →L[ℝ] TangentSpace IF q →L[ℝ] ℝ) v w = pseudoInner ℝ v w :=
-    PseudoInnerProductSpace.pseudoInnerSL_apply v w
-  simp only [smul_apply, smul_eq_mul, hi]
-  have h0 := hW.ne_zero b
-  field_simp at he
-  linear_combination he
+  exact fun q ↦ (hW.ricci_inrT_eq_smul_iff hf c).mp fun v w ↦ h.ricci_apply (b, q) _ _
+
+omit hW hcov hcovB hcovF in
+/-- A constant warp gives an Einstein metric exactly when the two factors are
+Einstein with the scale dictated by the warp. The dimensions are unrestricted. -/
+lemma isEinstein_const_iff [Nonempty B] [Nonempty F]
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection (IB.prod IF) (B × F)) 1]
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection IB B) 1]
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection IF F) 1]
+    {r : ℝ} (hW : IsWarpedProduct IB IF F (fun _ : B ↦ r)) (c : ℝ) :
+    IsEinstein (IB.prod IF) (B × F) c ↔ IsEinstein IB B c ∧ IsEinstein IF F (c * r ^ 2) := by
+  have hc := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := B × F) (IB.prod IF)
+  have hB := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := B) IB
+  have hF := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := F) IF
+  have hf (x : B) : ContMDiffAt IB 𝓘(ℝ) 2 (fun _ ↦ r) x := contMDiffAt_const
+  have hh (x : B × F) (u w : TangentSpace IB x.1) :
+      (pseudoLeviCivitaConnection (IB.prod IF) (B × F)).ricci x (inlT IB IF x u) (inlT IB IF x w) =
+        (pseudoLeviCivitaConnection IB B).ricci x.1 u w := by
+    rw [hW.ricci_inlT_inlT hc hB hF (hf _),
+      hB.isPseudoMetricCompatible.hessian_eq_inner_cov_gradient (hf _)]
+    simp [gradient_const]
+  constructor
+  · intro h
+    obtain ⟨b⟩ := (inferInstance : Nonempty B)
+    obtain ⟨q⟩ := (inferInstance : Nonempty F)
+    refine ⟨fun y ↦ ?_, ?_⟩
+    · ext u w
+      have he := h.ricci_apply (y, q) (inlT IB IF (y, q) u) (inlT IB IF (y, q) w)
+      rw [hh, hW.inner_inlT_inlT] at he
+      exact he
+    · simpa only [laplacian_const, gradient_const, Pi.zero_apply,
+        pseudoInner_zero_left, mul_zero, add_zero] using
+        hW.isEinstein_fiber (hf b) h
+  · rintro ⟨h, h'⟩ x
+    refine ext_inlT_inrT (fun u w ↦ ?_) (fun u w ↦ ?_) (fun u w ↦ ?_) (fun u w ↦ ?_)
+    · rw [hh, h.ricci_apply, smul_apply, smul_apply, smul_eq_mul,
+        PseudoInnerProductSpace.pseudoInnerSL_apply, hW.inner_inlT_inlT]
+    · rw [hW.ricci_inlT_inrT hc hB hF (hf _), smul_apply, smul_apply, smul_eq_mul,
+        PseudoInnerProductSpace.pseudoInnerSL_apply, hW.inner_inlT_inrT, mul_zero]
+    · rw [hW.ricci_inrT_inlT hc hB hF (hf _), smul_apply, smul_apply, smul_eq_mul,
+        PseudoInnerProductSpace.pseudoInnerSL_apply, hW.inner_inrT_inlT, mul_zero]
+    · have hq := (hW.ricci_inrT_eq_smul_iff (q := x.2) (hf x.1) c).mpr
+        (by simpa only [laplacian_const, gradient_const, Pi.zero_apply,
+          pseudoInner_zero_left, mul_zero, add_zero] using h' x.2)
+      exact hq u w
 
 /-!
 ## C. One-dimensional bases
@@ -505,7 +573,71 @@ section FinrankTwo
 variable [IsContMDiffPseudoRiemannianBundle IB 2 EB (TangentSpace IB : B → Type _)]
   [Nontrivial EF] (hB : finrank ℝ EB = 2) {lam : ℝ}
   (hRicF : covF.ricci x.2 = lam • PseudoInnerProductSpace.pseudoInnerSL)
-include hB hRicF
+include hB
+
+/-- On a two-dimensional base the horizontal vacuum equation splits into the scalar
+Hessian condition and a trace equation. The fibre enters only through its scalar
+curvature at the chosen point. No equation is assumed for the vertical block. -/
+lemma einsteinTensor_inlT_add_smul_eq_zero_iff_of_finrank_eq_two
+    (hs : covF.scalarCurvature x.2 = lam * (finrank ℝ EF : ℝ))
+    (hf : CMDiffAt 2 f x.1) (Λ : ℝ) :
+    (∀ a b : TangentSpace IB x.1,
+      cov.einsteinTensor x (inlT IB IF x a) (inlT IB IF x b) +
+        Λ * pseudoInner ℝ (inlT IB IF x a) (inlT IB IF x b) = 0) ↔
+      (covB.hessian (trivial IB B ℝ) f x.1 :
+        TangentSpace IB x.1 →L[ℝ] TangentSpace IB x.1 →L[ℝ] ℝ) =
+          (laplacian IB f x.1 / 2) • PseudoInnerProductSpace.pseudoInnerSL ∧
+      laplacian IB f x.1 = (lam - (finrank ℝ EF - 1) *
+        pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1)) / f x.1 -
+          2 * Λ * f x.1 / finrank ℝ EF := by
+  have hf0 := hW.ne_zero x.1
+  have hd : (finrank ℝ EF : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Module.finrank_pos.ne'
+  have hRicB := hcovB.isPseudoMetricCompatible.ricci_eq_smul_of_finrank_eq_two hB x.1
+  have hscal := hW.scalarCurvature_eq hcov hcovB hcovF hf
+  rw [hs] at hscal
+  have hiB : ∀ a b : TangentSpace IB x.1, (PseudoInnerProductSpace.pseudoInnerSL :
+      TangentSpace IB x.1 →L[ℝ] TangentSpace IB x.1 →L[ℝ] ℝ) a b = pseudoInner ℝ a b :=
+    fun a b ↦ PseudoInnerProductSpace.pseudoInnerSL_apply a b
+  have hGhh : ∀ a b : TangentSpace IB x.1,
+      cov.einsteinTensor x (inlT IB IF x a) (inlT IB IF x b) +
+          Λ * pseudoInner ℝ (inlT IB IF x a) (inlT IB IF x b) =
+        (covB.scalarCurvature x.1 / 2 - cov.scalarCurvature x / 2 + Λ) * pseudoInner ℝ a b -
+          finrank ℝ EF / f x.1 * (covB.hessian (trivial IB B ℝ) f x.1 a b : ℝ) := by
+    intro a b
+    rw [hW.einsteinTensor_inlT_inlT hcov hcovB hcovF hf, hRicB, hW.inner_inlT_inlT]
+    simp only [smul_apply, smul_eq_mul, hiB]
+    ring
+  constructor
+  · intro hh
+    set k := f x.1 / finrank ℝ EF *
+      (covB.scalarCurvature x.1 / 2 - cov.scalarCurvature x / 2 + Λ) with hk
+    have hHk : (covB.hessian (trivial IB B ℝ) f x.1 :
+        TangentSpace IB x.1 →L[ℝ] TangentSpace IB x.1 →L[ℝ] ℝ) =
+          k • PseudoInnerProductSpace.pseudoInnerSL := by
+      ext a b
+      have hab := hh a b
+      rw [hGhh] at hab
+      simp only [smul_apply, smul_eq_mul, hiB, hk]
+      field_simp at hab ⊢
+      linear_combination -hab
+    have hbox := hcovB.laplacian_eq_of_hessian_eq_smul hf hHk
+    rw [hB, Nat.cast_ofNat] at hbox
+    refine ⟨by rw [hHk, hbox]; congr 1; ring, ?_⟩
+    · have e : 2 * k = 2 * laplacian IB f x.1 - ((lam - (finrank ℝ EF - 1) *
+          pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1)) / f x.1 -
+            2 * Λ * f x.1 / finrank ℝ EF) := by
+        rw [hk, hscal]
+        field_simp
+        ring
+      linarith
+  · rintro ⟨h1, h2⟩ a b
+    rw [hGhh, h1]
+    simp only [smul_apply, smul_eq_mul, hiB]
+    rw [hscal, h2]
+    field_simp
+    ring
+
+include hRicF
 
 /-- Vacuum warped products over a surface: for a two-dimensional base and an Einstein fibre
 `Ric^F = λ g_F` of dimension `d ≥ 1`, the vacuum equation `G + Λ g = 0` holds at `x` iff the
@@ -520,43 +652,13 @@ lemma einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two (hf : CMDiffAt 2 f x
       IsReducedEinsteinAt covB (finrank ℝ EF) lam Λ f x.1 := by
   unfold IsReducedEinsteinAt
   have hf0 := hW.ne_zero x.1
-  have hd : (finrank ℝ EF : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Module.finrank_pos.ne'
-  have hRicB := hcovB.isPseudoMetricCompatible.ricci_eq_smul_of_finrank_eq_two hB x.1
   have hscal := hW.scalarCurvature_eq hcov hcovB hcovF hf
   rw [covF.scalarCurvature_eq_mul_finrank hRicF] at hscal
-  have hiB : ∀ a b : TangentSpace IB x.1, (PseudoInnerProductSpace.pseudoInnerSL :
-      TangentSpace IB x.1 →L[ℝ] TangentSpace IB x.1 →L[ℝ] ℝ) a b = pseudoInner ℝ a b :=
-    fun a b ↦ PseudoInnerProductSpace.pseudoInnerSL_apply a b
+  have hhiff := hW.einsteinTensor_inlT_add_smul_eq_zero_iff_of_finrank_eq_two
+    hcov hcovB hcovF hB (x := x) (covF.scalarCurvature_eq_mul_finrank hRicF) hf Λ
   have hi : ∀ u w : TangentSpace (IB.prod IF) x, (PseudoInnerProductSpace.pseudoInnerSL :
       TangentSpace (IB.prod IF) x →L[ℝ] TangentSpace (IB.prod IF) x →L[ℝ] ℝ) u w =
         pseudoInner ℝ u w := fun u w ↦ PseudoInnerProductSpace.pseudoInnerSL_apply u w
-  have hiF : ∀ v w : TangentSpace IF x.2, (PseudoInnerProductSpace.pseudoInnerSL :
-      TangentSpace IF x.2 →L[ℝ] TangentSpace IF x.2 →L[ℝ] ℝ) v w = pseudoInner ℝ v w :=
-    fun v w ↦ PseudoInnerProductSpace.pseudoInnerSL_apply v w
-  -- the trace of a multiple of the metric on the two-dimensional base
-  have htr : ∀ k : ℝ, (covB.hessian (trivial IB B ℝ) f x.1 :
-      TangentSpace IB x.1 →L[ℝ] TangentSpace IB x.1 →L[ℝ] ℝ) =
-        k • PseudoInnerProductSpace.pseudoInnerSL → laplacian IB f x.1 = 2 * k := by
-    intro k hk
-    rw [← hcovB.divergence_gradient_eq_laplacian hf.mdifferentiableAt_gradient,
-      hcovB.isPseudoMetricCompatible.divergence_gradient_eq_trace_hessian hf]
-    change PseudoInnerProductSpace.metricTrace (covB.hessian (trivial IB B ℝ) f x.1 :
-      TangentSpace IB x.1 →L[ℝ] TangentSpace IB x.1 →L[ℝ] ℝ) = _
-    rw [hk, PseudoInnerProductSpace.metricTrace_smul,
-      PseudoInnerProductSpace.metricTrace_pseudoInnerSL,
-      show finrank ℝ (TangentSpace IB x.1) = 2 from hB]
-    push_cast
-    ring
-  -- block values
-  have hGhh : ∀ a b : TangentSpace IB x.1,
-      cov.einsteinTensor x (inlT IB IF x a) (inlT IB IF x b) +
-          Λ * pseudoInner ℝ (inlT IB IF x a) (inlT IB IF x b) =
-        (covB.scalarCurvature x.1 / 2 - cov.scalarCurvature x / 2 + Λ) * pseudoInner ℝ a b -
-          finrank ℝ EF / f x.1 * (covB.hessian (trivial IB B ℝ) f x.1 a b : ℝ) := by
-    intro a b
-    rw [hW.einsteinTensor_inlT_inlT hcov hcovB hcovF hf, hRicB, hW.inner_inlT_inlT]
-    simp only [smul_apply, smul_eq_mul, hiB]
-    ring
   have hGvv : ∀ v w : TangentSpace IF x.2,
       cov.einsteinTensor x (inrT IB IF x v) (inrT IB IF x w) +
           Λ * pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x w) =
@@ -578,26 +680,8 @@ lemma einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two (hf : CMDiffAt 2 f x
       have := congrArg (fun φ : TangentSpace (IB.prod IF) x →L[ℝ]
         TangentSpace (IB.prod IF) x →L[ℝ] ℝ ↦ φ (inlT IB IF x a) (inlT IB IF x b)) h
       simpa only [add_apply, smul_apply, smul_eq_mul, hi, zero_apply] using this
-    set k := f x.1 / finrank ℝ EF *
-      (covB.scalarCurvature x.1 / 2 - cov.scalarCurvature x / 2 + Λ) with hk
-    have hHk : (covB.hessian (trivial IB B ℝ) f x.1 :
-        TangentSpace IB x.1 →L[ℝ] TangentSpace IB x.1 →L[ℝ] ℝ) =
-          k • PseudoInnerProductSpace.pseudoInnerSL := by
-      ext a b
-      have hab := hh a b
-      rw [hGhh] at hab
-      simp only [smul_apply, smul_eq_mul, hiB, hk]
-      field_simp at hab ⊢
-      linear_combination -hab
-    have hbox := htr k hHk
-    refine ⟨by rw [hHk, hbox]; congr 1; ring, ?_, ?_⟩
-    · have e : 2 * k = 2 * laplacian IB f x.1 - ((lam - (finrank ℝ EF - 1) *
-          pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1)) / f x.1 -
-            2 * Λ * f x.1 / finrank ℝ EF) := by
-        rw [hk, hscal]
-        field_simp
-        ring
-      linarith
+    obtain ⟨h₁, h₂⟩ := hhiff.mp hh
+    refine ⟨h₁, h₂, ?_⟩
     · have : Nontrivial (TangentSpace IF x.2) := inferInstanceAs (Nontrivial EF)
       obtain ⟨v, hv⟩ :=
         PseudoInnerProductSpace.exists_inner_self_ne_zero (E := TangentSpace IF x.2)
@@ -611,13 +695,8 @@ lemma einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two (hf : CMDiffAt 2 f x
       exact (mul_eq_zero.mp e).resolve_right hN
   · rintro ⟨h1, h2, h3⟩
     refine ext_inlT_inrT (fun a b ↦ ?_) (fun a v ↦ ?_) (fun v a ↦ ?_) (fun v w ↦ ?_)
-    · have := hGhh a b
-      simp only [add_apply, smul_apply, smul_eq_mul, hi, zero_apply] at this ⊢
-      rw [this, h1]
-      simp only [smul_apply, smul_eq_mul, hiB]
-      rw [hscal, h2]
-      field_simp
-      ring
+    · simp only [add_apply, smul_apply, smul_eq_mul, hi, zero_apply]
+      exact hhiff.mpr ⟨h1, h2⟩ a b
     · simp only [add_apply, smul_apply, smul_eq_mul, hi, zero_apply,
         hW.einsteinTensor_inlT_inrT hcov hcovB hcovF hf, hW.inner_inlT_inrT]
       ring

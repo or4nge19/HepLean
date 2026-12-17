@@ -40,7 +40,7 @@ The normalization is the one used in `IsWarpedProduct.satisfiesEinstein_of_tangh
 
 public section
 
-open Bundle Module NormedSpace CovariantDerivative ContinuousLinearMap
+open Bundle Module NormedSpace Filter CovariantDerivative ContinuousLinearMap
 open scoped Manifold ContDiff Topology
 
 namespace PseudoRiemannian
@@ -114,6 +114,31 @@ lemma mvfderiv_tangherliniMass (n : ℕ) (k Λ : ℝ) (h0 : r x ≠ 0)
   field_simp
   ring
 
+/-- The first integral requires differentiability only on a neighbourhood. -/
+lemma eventuallyEq_tangherliniMass_iff [IsManifold I 1 M] (n : ℕ) (k Λ : ℝ)
+    (h0 : r x ≠ 0) (hr : ∀ᶠ y in 𝓝 x, MDiffAt r y) (ha : ∀ᶠ y in 𝓝 x, MDiffAt a y) :
+    ((fun y ↦ tangherliniMass n k Λ (r y) (a y)) =ᶠ[𝓝 x]
+      fun _ ↦ tangherliniMass n k Λ (r x) (a x)) ↔
+      ∀ᶠ y in 𝓝 x, ∀ v, mvfderiv I a y v =
+        (n * (k - a y) / r y - 2 * Λ * r y / (n + 1)) * mvfderiv I r y v := by
+  have hn := hr.self_of_nhds.continuousAt.eventually_ne h0
+  constructor
+  · intro h
+    filter_upwards [hr, ha, hn, h.eventually_nhds] with y hy hy' hy₀ hh
+    intro v
+    have hc : (fun z ↦ tangherliniMass n k Λ (r z) (a z)) =ᶠ[𝓝 y]
+        fun _ ↦ tangherliniMass n k Λ (r x) (a x) := hh
+    have he := mvfderiv_tangherliniMass n k Λ hy₀ hy hy' v
+    rw [hc.mvfderiv_eq, mvfderiv_const, zero_apply] at he
+    exact (sub_eq_zero.mp ((mul_eq_zero.mp he.symm).resolve_left
+      (div_ne_zero (pow_ne_zero _ hy₀) two_ne_zero))).symm
+  · intro h
+    refine eventuallyEq_of_mfderiv_eq_zero (I := I) ((hr.and ha).mono fun _ hy ↦
+      mdifferentiableAt_tangherliniMass n k Λ hy.1 hy.2) ?_
+    filter_upwards [hr, ha, hn, h] with y hy hy' hy₀ hh
+    refine mvfderiv_eq_zero_iff.mp (ContinuousLinearMap.ext fun v ↦ ?_)
+    rw [mvfderiv_tangherliniMass n k Λ hy₀ hy hy', hh v, sub_self, mul_zero, zero_apply]
+
 /-- Local conservation is equivalent to the differential equation for `a` along `r`.
 Neither a metric nor a choice of radial coordinate is required. In particular `dr` may vanish. -/
 lemma isLocallyConstant_tangherliniMass_iff [IsManifold I 1 M] (n : ℕ) (k Λ : ℝ)
@@ -121,21 +146,11 @@ lemma isLocallyConstant_tangherliniMass_iff [IsManifold I 1 M] (n : ℕ) (k Λ :
     IsLocallyConstant (fun x ↦ tangherliniMass n k Λ (r x) (a x)) ↔
       ∀ (x : M) (v : TangentSpace I x), mvfderiv I a x v =
         (n * (k - a x) / r x - 2 * Λ * r x / (n + 1)) * mvfderiv I r x v := by
-  constructor
-  · intro h x v
-    have hc : (fun y ↦ tangherliniMass n k Λ (r y) (a y)) =ᶠ[𝓝 x]
-        fun _ ↦ tangherliniMass n k Λ (r x) (a x) :=
-      (IsLocallyConstant.iff_eventually_eq _).mp h x
-    have he := mvfderiv_tangherliniMass n k Λ (h0 x) (hr x) (ha x) v
-    rw [hc.mvfderiv_eq, mvfderiv_const, zero_apply] at he
-    exact (sub_eq_zero.mp ((mul_eq_zero.mp he.symm).resolve_left
-      (div_ne_zero (pow_ne_zero _ (h0 x)) two_ne_zero))).symm
-  · intro h
-    refine isLocallyConstant_of_mfderiv_eq_zero
-      (fun x ↦ mdifferentiableAt_tangherliniMass n k Λ (hr x) (ha x)) fun x ↦
-        mvfderiv_eq_zero_iff.mp (ContinuousLinearMap.ext fun v ↦ ?_)
-    rw [mvfderiv_tangherliniMass n k Λ (h0 x) (hr x) (ha x), h x v, sub_self, mul_zero,
-      zero_apply]
+  rw [IsLocallyConstant.iff_eventually_eq]
+  have he (y : M) := eventuallyEq_tangherliniMass_iff n k Λ (h0 y)
+    (Eventually.of_forall hr) (Eventually.of_forall ha)
+  exact ⟨fun h y ↦ ((he y).mp (h y)).self_of_nhds,
+    fun h y ↦ (he y).mpr (Eventually.of_forall h)⟩
 
 end
 
@@ -228,6 +243,21 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
   (hcovF : covF.IsPseudoLeviCivitaConnection)
 
+variable (covF) in
+omit [IsContMDiffPseudoRiemannianBundle IF 1 EF (TangentSpace IF : F → Type _)] in
+/-- Scalar curvature admits the sectional curvature normalization in every positive
+dimension. In dimension one the scalar curvature vanishes. -/
+lemma _root_.CovariantDerivative.scalarCurvature_eq_normalized {n : ℕ}
+    (hd : finrank ℝ EF = n + 1) (q : F) :
+    covF.scalarCurvature q =
+      n * (covF.scalarCurvature q / (n * (n + 1))) * (finrank ℝ EF : ℝ) := by
+  by_cases hn : n = 0
+  · subst n
+    rw [scalarCurvature_eq_zero_of_finrank_eq_one hd, Nat.cast_zero, zero_mul, zero_mul]
+  rw [hd]
+  push_cast
+  field_simp
+
 include hW hcov hcovB hcovF
 
 /-- It suffices to test the vacuum equation above one fibre point with the prescribed
@@ -254,11 +284,10 @@ lemma existsUnique_tangherlini_of_vacuum
   intro x v
   have he := (hW.einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two
     hcov hcovB hcovF hB (x := (x, q)) hF (hf x) Λ).mp (h x)
-  have hp : (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) v) (gradient IB f x) =
-      mvfderiv IB f x v := inner_gradient_right f x v
-  rw [hcovB.isPseudoMetricCompatible.mvfderiv_gradient_sq (hf x),
-    he.hessian_eq, he.laplacian_eq, hd]
-  simp only [smul_apply, smul_eq_mul, hp, Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
+  rw [hd] at he
+  rw [hcovB.isPseudoMetricCompatible.mvfderiv_gradient_sq_of_hessian (hf x) he.hessian_eq,
+    he.laplacian_eq]
+  push_cast
   ring
 
 omit hcov hcovB hcovF in
@@ -283,20 +312,10 @@ lemma isEinstein_and_existsUnique_tangherlini_of_vacuum
     obtain ⟨z⟩ := (inferInstance : Nonempty B)
     have hdim : finrank ℝ (EB × EF) ≠ 2 := by rw [finrank_prod, hB, hd]; omega
     have he := hW.isEinstein_fiber (hf z) ((satisfiesEinstein_zero_iff_isEinstein hdim).mp h)
-    by_cases hn : n = 0
-    · subst n
-      intro x
-      rw [ricci_eq_zero_of_finrank_eq_one hd, Nat.cast_zero, zero_mul]
-      ext v w
-      rw [smul_apply, smul_apply, smul_eq_mul, zero_mul]
-      rfl
-    · have hscale (c : ℝ) : n * (c * (finrank ℝ EF : ℝ) / (n * (n + 1))) = c := by
-        rw [hd]
-        push_cast
-        field_simp
-      unfold k
-      rw [he.scalarCurvature_eq, hscale]
-      exact he
+    have hd' : (finrank ℝ EF : ℝ) ≠ 0 := by rw [hd]; positivity
+    have hc := mul_right_cancel₀ hd' ((he.scalarCurvature_eq q).symm.trans
+      ((pseudoLeviCivitaConnection IF F).scalarCurvature_eq_normalized hd q))
+    exact hc ▸ he
   refine ⟨hF, hW.existsUnique_tangherlini_of_vacuum
     (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
     (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)

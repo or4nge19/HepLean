@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Laplacian
+import PhyslibAlpha.Mathematics.ForMathlib.PseudoInnerProductSpace.MetricTrace
 public import PhyslibAlpha.Mathematics.ForMathlib.VectorBundle.CovariantDerivative.Hessian
 
 /-!
@@ -17,9 +18,9 @@ lowers that index again: `H^f(u, v) = ⟪∇_u grad f, v⟫` (O'Neill, Lemma 3.4
 
 ## i. Overview
 
-Taking the trace,
-the Laplacian is the metric contraction of the Hessian (O'Neill, after Definition 3.50). No
-torsion assumption is made, and the identities hold in every signature.
+For every metric connection the trace gives the divergence of the gradient. For
+the Levi-Civita connection this is the metric Laplacian (O'Neill, after Definition
+3.50). The identities hold in every signature.
 
 ## ii. Key results
 
@@ -29,7 +30,9 @@ torsion assumption is made, and the identities hold in every signature.
 * `CovariantDerivative.IsPseudoMetricCompatible.mvfderiv_gradient_sq` differentiates the squared
   length of a gradient without a causality assumption.
 * `CovariantDerivative.IsPseudoMetricCompatible.divergence_gradient_eq_trace_hessian`:
-  `Δf = tr (H^f)♯`.
+  `div_∇ grad f = tr (H^f)♯`.
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.laplacian_eq_of_hessian_eq_smul`
+  gives `Δf = dim M · t` whenever `H^f = t g`.
 
 ## iii. Table of contents
 
@@ -47,7 +50,7 @@ torsion assumption is made, and the identities hold in every signature.
 
 public section
 
-open Bundle NormedSpace PseudoRiemannian
+open Bundle Module NormedSpace PseudoRiemannian
 open scoped Manifold ContDiff
 
 namespace CovariantDerivative.IsPseudoMetricCompatible
@@ -88,12 +91,38 @@ lemma mvfderiv_gradient_sq (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) (v : TangentSpac
   rw [he, hcov.hessian_eq_inner_cov_gradient hf, two_mul,
     real_pseudoInner_comm (cov (gradient I f) x v) (gradient I f x)]
 
-/-- The Laplacian is the metric trace of the Hessian (O'Neill, after Definition 3.50:
-`Δf = C₁₂(H^f)`), the inverse-metric trace of the covariant Hessian. -/
+/-- A scalar Hessian makes the differential of the squared gradient proportional to
+the differential of the function, in any signature. -/
+lemma mvfderiv_gradient_sq_of_hessian (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) {t : ℝ}
+    (hh : (cov.hessian (trivial I M ℝ) f x :
+      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = t • PseudoInnerProductSpace.pseudoInnerSL)
+    (u : TangentSpace I x) :
+    mvfderiv I (fun y ↦ pseudoInner ℝ (gradient I f y) (gradient I f y)) x u =
+      2 * t * mvfderiv I f x u := by
+  rw [hcov.mvfderiv_gradient_sq hf, hh, ← inner_gradient_right, mul_assoc]
+  rfl
+
+/-- The connection divergence of the gradient is the metric trace of the Hessian. -/
 lemma divergence_gradient_eq_trace_hessian (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) :
     cov.divergence (gradient I f) x = LinearMap.trace ℝ (TangentSpace I x)
       ((PseudoInnerProductSpace.sharpL (TangentSpace I x)).comp
         (cov.hessian (trivial I M ℝ) f x)).toLinearMap := by
   rw [divergence_apply, hcov.cov_gradient hf]
+
+omit hcov in
+/-- The trace of a scalar Hessian gives the Laplacian in every dimension. -/
+lemma _root_.CovariantDerivative.IsPseudoLeviCivitaConnection.laplacian_eq_of_hessian_eq_smul
+    [IsManifold I 2 M] (hc : cov.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
+    {t : ℝ} (hh : (cov.hessian (trivial I M ℝ) f x :
+      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) =
+        t • PseudoInnerProductSpace.pseudoInnerSL) :
+    laplacian I f x = finrank ℝ E * t := by
+  rw [← hc.divergence_gradient_eq_laplacian hf.mdifferentiableAt_gradient,
+    hc.isPseudoMetricCompatible.divergence_gradient_eq_trace_hessian hf]
+  show PseudoInnerProductSpace.metricTrace (cov.hessian (trivial I M ℝ) f x :
+    TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = _
+  rw [hh, PseudoInnerProductSpace.metricTrace_smul,
+    PseudoInnerProductSpace.metricTrace_pseudoInnerSL, mul_comm]
+  rfl
 
 end CovariantDerivative.IsPseudoMetricCompatible
