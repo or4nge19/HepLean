@@ -36,8 +36,9 @@ vanishes: if `h = 𝓛_X g` and `div h = 0`, the field `(h(X, ·))♯` has diver
 
 The metric is `C¹`, and `C²` with a `C¹` connection for the double divergence, so that the field
 `(div h)♯` is `C¹` (`CovariantDerivative.IsPseudoMetricCompatible.contMDiffOn_divergenceBilin`).
-Compact support of `ψ` cannot be dropped from Green's identity
-(`EinsteinScalarTest.green_deleted_false`).
+On the flat line take `φ(x) = x` and let `ψ` be a primitive of a compactly supported
+function of integral one. Then `ψ Δφ` vanishes but the gradient pairing integrates to
+one, illustrating the role of compact support of `ψ` in Green's identity.
 
 ## ii. Key results
 
@@ -103,16 +104,9 @@ lemma divergence_eq_zero_of_isClosed [IsManifold I 1 M]
     (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) {X : Π x : M, TangentSpace I x}
     {K : Set M} (hK : IsClosed K) (hXK : ∀ x ∉ K, X x = 0) {x : M} (hx : x ∉ K) :
     cov.divergence X x = 0 := by
-  have h0 : X =ᶠ[𝓝 x] 0 := by
-    filter_upwards [hK.isOpen_compl.mem_nhds hx] with y hy
-    exact hXK y hy
-  have hd : MDiffAt (T% X) x := by
-    refine (mdifferentiableAt_zeroSection ℝ (TangentSpace I : M → Type _)).congr_of_eventuallyEq ?_
-    filter_upwards [hK.isOpen_compl.mem_nhds hx] with y hy
-    rw [hXK y hy]
-    rfl
-  rw [cov.divergence_congr_of_eventuallyEq hd (mdifferentiableAt_zeroSection ℝ _) h0]
-  exact congrFun cov.divergence_zero x
+  apply cov.divergence_eq_zero_of_eventuallyEq_zero
+  filter_upwards [hK.isOpen_compl.mem_nhds hx] with y hy
+  exact hXK y hy
 
 variable [IsManifold I 1 M] [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _))

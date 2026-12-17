@@ -111,6 +111,17 @@ lemma divergence_congr_of_eventuallyEq (hX : MDiffAt (T% X) x)
   unfold divergence
   rw [cov.isCovariantDerivativeOnUniv.congr_of_eventuallyEq hX hY Filter.univ_mem hXY]
 
+/-- A field that vanishes near a point has zero divergence there. Differentiability
+at that point follows from agreement with the zero section. -/
+lemma divergence_eq_zero_of_eventuallyEq_zero (h : X =ᶠ[𝓝 x] 0) : cov.divergence X x = 0 := by
+  have hd : MDiffAt (T% X) x := by
+    refine (mdifferentiableAt_zeroSection 𝕜 (TangentSpace I : M → Type _)).congr_of_eventuallyEq ?_
+    filter_upwards [h] with y hy
+    rw [hy]
+    rfl
+  rw [cov.divergence_congr_of_eventuallyEq hd (mdifferentiableAt_zeroSection 𝕜 _) h]
+  exact congrFun cov.divergence_zero x
+
 variable [FiniteDimensional 𝕜 E]
 
 /-- The Leibniz rule `div (f X) = f div X + df (X)`. -/
