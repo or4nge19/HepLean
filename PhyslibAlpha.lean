@@ -717,6 +717,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Stre
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.StressEnergy.DustTransport
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Submanifold
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.SubmanifoldExpansion
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Surface
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Temporal
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.TimeOrientation
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.TimeSeparation
