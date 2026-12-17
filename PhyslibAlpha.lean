@@ -594,6 +594,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.MFDeriv.Inclusion
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.MFDeriv.LocallyConstant
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.MFDeriv.NormedSpace
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.MFDeriv.Opens
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.MFDeriv.Scalar
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.MFDeriv.SpecificFunctions
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.MFDeriv.Tangent
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.MFDeriv.VectorValued
