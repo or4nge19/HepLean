@@ -1561,6 +1561,7 @@ public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RicciCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.RiemannCurv
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Schwarzschild
 public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Tables
+public import PhyslibAlpha.Relativity.General.Metrics.Spherical.Vacuum
 public import PhyslibAlpha.Relativity.General.PpWave
 public import PhyslibAlpha.Relativity.General.PpWave.EinsteinScalar
 public import PhyslibAlpha.Relativity.General.PpWave.Primitive

@@ -269,9 +269,8 @@ lemma deriv_gComp_phiphi_polar (S : StaticSphericalMetric) (x : SpaceTime 3) :
 
 ## C. Smoothness of the metric components
 
-Each covariant component is built from `f ∘ r`, `(f ∘ r)⁻¹`, `r²` and `r² sin²θ`, so it is `C²` at a
-regular point whenever the radial profile is. This is what makes the curvature forget the analytic
-hypotheses: the algebraic symmetries of the Riemann tensor only need the components to be `C²`.
+The components are built from `f ∘ r`, `(f ∘ r)⁻¹`, `r²` and `r² sin²θ`.
+The time component recovers the radial profile along a line through the point.
 
 -/
 
@@ -281,33 +280,49 @@ lemma contDiffAt_two_metricFn_radius (S : StaticSphericalMetric) (x : SpaceTime 
     ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radius y)) x :=
   hc2.comp x (contDiffAt_coord (Sum.inr 0) 2 x)
 
+open scoped ContDiff in
+/-- The profile and the spacetime metric have precisely the same regularity where the lapse
+is nonzero. Restricting the time component to a radial line recovers the profile. -/
+lemma contDiffAt_gComp_iff {n : ℕ∞ω} (S : StaticSphericalMetric) (x : SpaceTime 3)
+    (hx : S.metricFn (radius x) ≠ 0) :
+    (∀ i j, ContDiffAt ℝ n (fun y ↦ gComp S y i j) x) ↔
+      ContDiffAt ℝ n S.metricFn (radius x) := by
+  constructor
+  · intro h
+    let l := fun r : ℝ ↦ x + (r - radius x) • Lorentz.Vector.basis (Sum.inr 0)
+    have hl : ContDiffAt ℝ n l (radius x) :=
+      contDiffAt_const.add ((contDiffAt_id.sub contDiffAt_const).smul contDiffAt_const)
+    have hlx : l (radius x) = x := by simp [l]
+    have hr (r : ℝ) : radius (l r) = r := by
+      simp [l, radius, Lorentz.Vector.basis_apply]
+    have ht := h (Sum.inl 0) (Sum.inl 0)
+    rw [← hlx] at ht
+    simpa only [Function.comp_def, gComp_tt, hr, neg_neg] using (ht.comp _ hl).neg
+  · intro hf i j
+    by_cases hij : i = j
+    · subst j
+      have hr : ContDiffAt ℝ n radius x :=
+        (Lorentz.Vector.coordCLM (Sum.inr 0 : Fin 1 ⊕ Fin 3)).contDiff.contDiffAt
+      have hp : ContDiffAt ℝ n polar x :=
+        (Lorentz.Vector.coordCLM (Sum.inr 1 : Fin 1 ⊕ Fin 3)).contDiff.contDiffAt
+      rcases i with i | i
+      · simp_rw [gComp_tt]
+        exact (hf.comp x hr).neg
+      · rcases show i = 0 ∨ i = 1 ∨ i = 2 from by fin_cases i <;> simp with rfl | rfl | rfl
+        · simp_rw [gComp_rr]
+          exact (hf.comp x hr).inv hx
+        · simp_rw [gComp_thetatheta]
+          exact hr.pow 2
+        · simp_rw [gComp_phiphi]
+          exact (hr.pow 2).mul (hp.sin.pow 2)
+    · simp_rw [gComp_off _ _ hij]
+      exact contDiffAt_const
+
 /-- The covariant metric components are `C²` at a regular point whose radial profile is. -/
 lemma contDiffAt_two_gComp (S : StaticSphericalMetric) (x : SpaceTime 3) (hx : x ∈ regular S)
     (hc2 : ContDiffAt ℝ 2 S.metricFn (radius x)) :
-    ∀ i j, ContDiffAt ℝ 2 (fun y : SpaceTime 3 => gComp S y i j) x := by
-  have hf : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => S.metricFn (radius y)) x :=
-    contDiffAt_two_metricFn_radius S x hc2
-  have hr : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => radius y) x := contDiffAt_coord (Sum.inr 0) 2 x
-  have hs : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => Real.sin (polar y)) x :=
-    Real.contDiff_sin.contDiffAt.comp x (contDiffAt_coord (Sum.inr 1) 2 x)
-  have htt : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => -(S.metricFn (radius y))) x := hf.neg
-  have hrr : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => (S.metricFn (radius y))⁻¹) x :=
-    hf.inv hx.2.1
-  have hthth : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => (radius y) ^ 2) x := hr.pow 2
-  have hphph : ContDiffAt ℝ 2 (fun y : SpaceTime 3 => (radius y) ^ 2 * Real.sin (polar y) ^ 2) x :=
-    (hr.pow 2).mul (hs.pow 2)
-  intro i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [gComp, StaticDiagonal.gComp, components, spatialDiag, Sum.elim_inl, Sum.elim_inr,
-      reduceIte, Fin.reduceFinMk,
-      Fin.isValue, Fin.reduceEq, Sum.inr.injEq, Sum.inl_ne_inr, Sum.inr_ne_inl,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] <;>
-    first
-      | exact contDiffAt_const
-      | exact htt
-      | exact hrr
-      | exact hthth
-      | exact hphph
+    ∀ i j, ContDiffAt ℝ 2 (fun y : SpaceTime 3 => gComp S y i j) x :=
+  (contDiffAt_gComp_iff S x hx.2.1).mpr hc2
 
 end Metrics.Spherical
 
