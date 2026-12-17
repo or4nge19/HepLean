@@ -151,6 +151,25 @@ lemma mvfderiv_comp_extChartAt [IsManifold I 1 M] {G : Type*} [NormedAddCommGrou
     mvfderiv_eq_fderiv, VectorField.mfderiv_extChartAt_apply_eq_trivializationAt hx]
   rfl
 
+/-- Differentiating a vector-valued function in the inverse chart, including
+at boundary points, recovers its intrinsic derivative on coordinate vectors. -/
+lemma fderivWithin_comp_extChartAt_symm [IsManifold I 1 M] {G : Type*}
+    [NormedAddCommGroup G] [NormedSpace ℝ G] {g : M → G} {x₀ : M} {z : E}
+    (hz : z ∈ (extChartAt I x₀).target) (hg : MDiffAt g ((extChartAt I x₀).symm z))
+    (v : TangentSpace I ((extChartAt I x₀).symm z)) :
+    fderivWithin ℝ (g ∘ (extChartAt I x₀).symm) (range I) z
+        ((trivializationAt E (TangentSpace I) x₀).continuousLinearMapAt ℝ
+          ((extChartAt I x₀).symm z) v) = mvfderiv I g ((extChartAt I x₀).symm z) v := by
+  have hx : (extChartAt I x₀).symm z ∈ (chartAt H x₀).source := by
+    simpa using (extChartAt I x₀).map_target hz
+  rw [← VectorField.mfderiv_extChartAt_apply_eq_trivializationAt hx]
+  refine (DFunLike.congr_fun (mfderivWithin_eq_fderivWithin
+    (f := g ∘ (extChartAt I x₀).symm) (s := range I) (x := z)) _).symm.trans ?_
+  rw [mfderiv_comp_mfderivWithin z hg (mdifferentiableWithinAt_extChartAt_symm hz)
+    (I.uniqueMDiffOn z (extChartAt_target_subset_range x₀ hz))]
+  exact congrArg (mfderiv I 𝓘(ℝ, G) g ((extChartAt I x₀).symm z))
+    (DFunLike.congr_fun (mfderivWithin_extChartAt_symm_comp_mfderiv_extChartAt hz) v)
+
 end
 
 /-!
@@ -274,6 +293,40 @@ public section
 
 variable [BoundarylessManifold I M] (cov : CovariantDerivative I F V) {x₀ x : M}
 
+omit [BoundarylessManifold I M] in
+/-- The coordinate formula for a covariant derivative within the model range. -/
+lemma continuousLinearMapAt_apply_eq_connectionCoeffWithin
+    (hx : x ∈ (chartAt H x₀).source)
+    (hxV : x ∈ (trivializationAt F V x₀).baseSet) {σ : Π x, V x} (hσ : MDiffAt (T% σ) x)
+    (u : TangentSpace I x) :
+    (trivializationAt F V x₀).continuousLinearMapAt ℝ x (cov σ x u) =
+      fderivWithin ℝ (fun z ↦ (trivializationAt F V x₀).continuousLinearMapAt ℝ
+          ((extChartAt I x₀).symm z) (σ ((extChartAt I x₀).symm z))) (range I) (extChartAt I x₀ x)
+          ((trivializationAt E (TangentSpace I) x₀).continuousLinearMapAt ℝ x u) +
+        cov.connectionCoeff x₀ (extChartAt I x₀ x)
+          ((trivializationAt E (TangentSpace I) x₀).continuousLinearMapAt ℝ x u)
+          ((trivializationAt F V x₀).continuousLinearMapAt ℝ x (σ x)) := by
+  set eV := trivializationAt F V x₀
+  set eT := trivializationAt E (TangentSpace I) x₀
+  set φ := extChartAt I x₀
+  have hxs : x ∈ φ.source := by rwa [extChartAt_source]
+  have hxT : x ∈ eT.baseSet := by simpa [eT] using hx
+  have hd := eV.mdifferentiableAt_continuousLinearMapAt_section hxV hσ
+  have hg (z : E) (hz : z ∈ φ.target)
+      (hg' : MDiffAt (fun y ↦ eV.continuousLinearMapAt ℝ y (σ y)) (φ.symm z))
+      (v : TangentSpace I (φ.symm z)) :=
+    fderivWithin_comp_extChartAt_symm hz hg' v
+  have he := hg (φ x) (φ.map_source hxs)
+  rw [φ.left_inv hxs] at he
+  rw [eq_flatCovariantDerivative_add_localConnectionForm eV cov.isCovariantDerivativeOn hxV hσ,
+    add_apply, map_add]
+  congr 1
+  · simp only [Bundle.Trivialization.flatCovariantDerivative, comp_apply]
+    rw [eV.continuousLinearMapAt_symmL hxV, ← he hd u]
+    rfl
+  · rw [connectionCoeff_apply cov hx hxV, eV.symmL_continuousLinearMapAt hxV,
+      eT.symmL_continuousLinearMapAt hxT]
+
 /-- The covariant derivative in coordinates (O'Neill, Proposition 3.13(1)): the readout of
 `∇_u σ` is the derivative of the readout of `σ`, as a function of the chart coordinate, along the
 readout of `u`, plus `Γ(u, σ)`. -/
@@ -287,32 +340,12 @@ lemma continuousLinearMapAt_apply_eq_connectionCoeff (hx : x ∈ (chartAt H x₀
         cov.connectionCoeff x₀ (extChartAt I x₀ x)
           ((trivializationAt E (TangentSpace I) x₀).continuousLinearMapAt ℝ x u)
           ((trivializationAt F V x₀).continuousLinearMapAt ℝ x (σ x)) := by
-  set eV := trivializationAt F V x₀
-  set eT := trivializationAt E (TangentSpace I) x₀
-  set φ := extChartAt I x₀
-  have hxs : x ∈ φ.source := by rwa [extChartAt_source]
-  have hxT : x ∈ eT.baseSet := by simpa [eT] using hx
-  have hev : (fun y ↦ eV.continuousLinearMapAt ℝ y (σ y)) =ᶠ[𝓝 x]
-      (fun z ↦ eV.continuousLinearMapAt ℝ (φ.symm z) (σ (φ.symm z))) ∘ φ := by
-    filter_upwards [(isOpen_extChartAt_source x₀).mem_nhds hxs] with y hy
-    rw [Function.comp_apply, φ.left_inv hy]
-  have hg : DifferentiableAt ℝ (fun z ↦ eV.continuousLinearMapAt ℝ (φ.symm z) (σ (φ.symm z)))
-      (φ x) := by
-    have hsymm : MDiffAt φ.symm (φ x) :=
-      ((contMDiffOn_extChartAt_symm (n := 1) x₀).contMDiffAt
-        ((BoundarylessManifold.isOpen_extChartAt_target (J := I) x₀).mem_nhds
-          (φ.map_source hxs))).mdifferentiableAt one_ne_zero
-    have hr : MDiffAt (fun y ↦ eV.continuousLinearMapAt ℝ y (σ y)) (φ.symm (φ x)) := by
-      rw [φ.left_inv hxs]
-      exact eV.mdifferentiableAt_continuousLinearMapAt_section hxV hσ
-    exact mdifferentiableAt_iff_differentiableAt.mp (hr.comp (φ x) hsymm)
-  rw [eq_flatCovariantDerivative_add_localConnectionForm eV cov.isCovariantDerivativeOn hxV hσ,
-    add_apply, map_add]
-  congr 1
-  · simp only [Bundle.Trivialization.flatCovariantDerivative, comp_apply]
-    rw [eV.continuousLinearMapAt_symmL hxV, hev.mvfderiv_eq, mvfderiv_comp_extChartAt hx hg]
-  · rw [connectionCoeff_apply cov hx hxV, eV.symmL_continuousLinearMapAt hxV,
-      eT.symmL_continuousLinearMapAt hxT]
+  have hs : x ∈ (extChartAt I x₀).source := by simpa using hx
+  have hr : range I ∈ 𝓝 (extChartAt I x₀ x) :=
+    mem_of_superset ((BoundarylessManifold.isOpen_extChartAt_target (J := I) x₀).mem_nhds
+      ((extChartAt I x₀).map_source hs)) (extChartAt_target_subset_range _)
+  rw [cov.continuousLinearMapAt_apply_eq_connectionCoeffWithin hx hxV hσ,
+    fderivWithin_of_mem_nhds hr]
 
 end
 

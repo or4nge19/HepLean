@@ -623,6 +623,7 @@ public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Conf
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Constraints
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Coordinates
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.Covariance
+public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.CriticalPoints
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.CurvatureInChart
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.CurvatureInChart.Jet
 public import PhyslibAlpha.Mathematics.ForMathlib.Manifold.PseudoRiemannian.CurvatureInChart.OpenSubset
